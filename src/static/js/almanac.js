@@ -463,6 +463,29 @@ function upgradeInteractiveFigures() {
   }
 }
 
+// Picks the label that matches the plural category of the comment count.
+// Languages with a separate form for "few" (like pl, ru and uk) provide it
+// in .comment-plural-alt, all others fall back to .comment-plural.
+function getCommentLabelClass(comments) {
+  let category;
+  try {
+    category = new Intl.PluralRules(document.documentElement.lang).select(comments);
+  } catch {
+    category = comments === 1 ? 'one' : 'other';
+  }
+
+  if (category === 'one') {
+    return 'comment-singular';
+  }
+
+  const pluralAlt = document.querySelector('.comment-plural-alt');
+  if (category === 'few' && pluralAlt && pluralAlt.textContent.trim()) {
+    return 'comment-plural-alt';
+  }
+
+  return 'comment-plural';
+}
+
 function setDiscussionCount() {
   try {
     if (window.discussion_url && window.fetch) {
@@ -481,15 +504,9 @@ function setDiscussionCount() {
             el.textContent = comments;
           });
 
-          if (comments === 1) {
-            document.querySelectorAll('.comment-singular').forEach(el => {
-              el.removeAttribute('data-translation');
-            });
-          } else {
-            document.querySelectorAll('.comment-plural').forEach(el => {
-              el.removeAttribute('data-translation');
-            });
-          }
+          document.querySelectorAll('.' + getCommentLabelClass(comments)).forEach(el => {
+            el.removeAttribute('data-translation');
+          });
           document.querySelector('#cta-container').classList.remove('invisible');
           document.querySelector('.discuss-cta').classList.remove('hidden');
           gtag('event', 'discussion-count', { 'event_category': 'user', 'event_label': 'enabled', 'value': 1 });
