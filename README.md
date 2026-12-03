@@ -17,6 +17,7 @@ The Web Almanac is available in the original [English](https://almanac.httparchi
 - [Hindi](https://almanac.httparchive.org/hi/)
 - [Italian](https://almanac.httparchive.org/it/)
 - [Japanese](https://almanac.httparchive.org/ja/)
+- [Polish](https://almanac.httparchive.org/pl/)
 - [Portuguese](https://almanac.httparchive.org/pt/)
 - [Russian](https://almanac.httparchive.org/ru/)
 - [Spanish](https://almanac.httparchive.org/es/)
