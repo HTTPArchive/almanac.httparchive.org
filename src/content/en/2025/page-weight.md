@@ -730,7 +730,7 @@ At the 50th percentile, desktop made 17 and mobile made 15 images requests. Desk
 
 When comparing home pages to inner pages, the difference remains consistent: the median home page loads 19 images versus 13 on an inner page. This pattern holds across the full distribution range and closely mirrors 2024"s data, where home pages averaged 20 image requests and inner pages 14.
 
-Although there"s a slight decrease in image requests, a trend also reflected at the 75th and 90th percentiles, the minimal changes suggest no major shift in how site owners or publishers approach imagery. Instead, it appears to be business as usual in web image usage.
+Although there's a slight decrease in image requests, a trend also reflected at the 75th and 90th percentiles, the minimal changes suggest no major shift in how site owners or publishers approach imagery. Instead, it appears to be business as usual in web image usage.
 
 ### CSS request volume
 
@@ -841,7 +841,7 @@ Broadly it would be expected that different fonts are not used on individual pag
 
 ### Other request volume
 
-The request volume of "utility" files—including HTML fragments, JSON data, and third-party assets—creates a significant, cumulative "latency tax." In modern web architecture, particularly with the rise of microservices and modular design, a single page load can trigger dozens of requests for small, disparate files. Even if these files are lightweight in terms of bytes, the sheer quantity of requests can overwhelm the browser"s network stack and delay the rendering of the page.
+The request volume of "utility" files—including HTML fragments, JSON data, and third-party assets—creates a significant, cumulative "latency tax." In modern web architecture, particularly with the rise of microservices and modular design, a single page load can trigger dozens of requests for small, disparate files. Even if these files are lightweight in terms of bytes, the sheer quantity of requests can overwhelm the browser's network stack and delay the rendering of the page.
 
 The median page made 2 requests for HTML and 2 other file types. At the 90th percentile, this climbs to 12 HTML and 12 other file types. Still, there are some out there committed to setting new records for innocuous file types. Somewhere out there, there's a desktop inner page requesting 17,065 other file types for a page load. They have achieved the dream of being the 100th percentile. You did it, buddy. Put the JSON down.
 
@@ -929,7 +929,7 @@ However, for many resources, such as CSS or JavaScript, minification can be hand
 
 2025's analysis shows that 61% of desktop, 62% of mobile home page loads, and 61% of desktop and mobile inner page loads passed lighthouse's [Minify CSS](https://developer.chrome.com/docs/lighthouse/performance/unminified-css/) audit.
 
-This means a slight decline from 2024, with each metric dropping by 1%, a small but unfortunate trend
+This means a slight decline from 2024, with each metric dropping by 1%, a small but unfortunate trend.
 
 {{ figure_markup(
   image="minified-javascript-usage.png",
@@ -953,7 +953,7 @@ Although this year's slight decline in correctly minified CSS is somewhat, it is
 
 The sensible use of caching rules can help mitigate excessive page weight. When a common resource is cached locally by the browser, it does not need to be downloaded again as visitors navigate that website or even when they return later. This results in fewer network requests and faster page loads.
 
-Naturally, this doesn't entirely mitigate the issue of heavy resources, they still have to be requested and downloaded at least once.
+Naturally, this doesn't entirely mitigate the issue of heavy resources which still have to be requested and downloaded at least once.
 
 Caching is most effective for static resources, ones that are unlikely to change between requests.
 
@@ -981,11 +981,11 @@ Lighthouse offers a [use efficient cache lifetimes](https://developer.chrome.com
 
 The data shows that many websites could reduce page weight by making better use of browser caching. For desktop home pages, the median site could save around 303 KB, while mobile home pages could save approximately 270 KB if resources were consistently loaded from cache.
 
-Inner pages perform slightly better, but there"s still room for improvement. The median potential savings are 220 KB on desktop and 201 KB on mobile.
+Inner pages perform slightly better, but there's still room for improvement. The median potential savings are 220 KB on desktop and 201 KB on mobile.
 
-These numbers represent potential savings. They don"t apply to first-time visitors and there"s no guarantee that any given resource will be cached or subsequently retrieved from the browser cache.
+These numbers represent potential savings. They don't apply to first-time visitors and there's no guarantee that any given resource will be cached or subsequently retrieved from the browser cache.
 
-However, given the potential savings, it may be worth reviewing your cache strategy. For example, consider looking at cache timings and review the guidance in [Prevent unnecessary network requests with the HTTP Cache](https://web.dev/articles/http-cache) article on eb.dev. Some adjustments may lead to faster experiences for returning users and reduce unnecessary network activity.
+However, given the potential savings, it may be worth reviewing your cache strategy. For example, consider looking at cache timings and review the guidance in [Prevent unnecessary network requests with the HTTP Cache](https://web.dev/articles/http-cache) article on web.dev. Some adjustments may lead to faster experiences for returning users and reduce unnecessary network activity.
 
 ### CDNs
 
