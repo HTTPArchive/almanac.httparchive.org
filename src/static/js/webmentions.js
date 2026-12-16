@@ -58,9 +58,9 @@ function setReactionsLabel(length, reactionLabel) {
     return;
   }
 
-  // Few - alternative plural (Used by "ru" and "uk")
-  if (reactionLabel.dataset.plural_alt !== "" && plural_rules.select(length) === "few") {
-    reactionLabel.textContent = reactionLabel.dataset.plural_alt;
+  // Few - alternative plural (Used by "pl", "ru" and "uk")
+  if (reactionLabel.dataset.pluralAlt && plural_rules.select(length) === "few") {
+    reactionLabel.textContent = reactionLabel.dataset.pluralAlt;
     return;
   }
 
