@@ -1,0 +1,253 @@
+{% extends "base/base.html" %}
+{% block dir_attribute %}dir="rtl"{% endblock %}
+{% block description %}تقرير Web Almanac هو تقرير سنوي عن حالة الويب، يجمع بين خبرة مجتمع الويب وبيانات HTTP Archive واتجاهاته.{% endblock %}
+
+{% block twitter_image_alt %}تقرير Web Almanac لعام {{ year }}{% endblock %}
+
+{% block skip_navigation %}تخطَّ قائمة التنقل{% endblock %}
+
+{% block organization %}Web Almanac من HTTP Archive{% endblock %}
+{% block web_almanac_logo %}
+  <span class="wa">Web Almanac</span>
+  <span class="line-group">
+    <span class="pre">من</span>
+    <span class="ha">HTTP Archive</span>
+  </span>
+{% endblock %}
+
+{% block intro_title %}Web Almanac{% endblock %}
+{% block intro_sub_title %}تقرير HTTP Archive السنوي<br> عن <b>حالة الويب</b>{% endblock %}
+
+{% block announcement_text -%}
+{%- if year < DEFAULT_YEAR -%}
+<p>
+  أنت تتصفح إصدارًا سابقًا من Web Almanac.
+  اطّلع على <a href="/{{ lang }}/{{ DEFAULT_YEAR }}/{% if chapter_lang_exists(lang, DEFAULT_YEAR, slug) or page_lang_exists(lang, DEFAULT_YEAR, slug) %}{{ slug }}{% endif %}">إصدار {{ DEFAULT_YEAR }}!</a>
+</p>
+{%- elif self.call_for_contributors_link() | trim | length > 0 -%}
+<p>
+  📣 <a hreflang="en" href="{{ self.call_for_contributors_link() }}"><b>دعوة إلى المساهمة</b></a>:
+ساعد في إعداد Web Almanac لعام {{ now().year }} وكن ضمن الفريق الذي يصنع إصدار هذا العام!
+</p>
+{%- endif -%}
+{% endblock %}
+
+{% block mission %}
+<p>
+مهمتنا هي الجمع بين إحصاءات HTTP Archive واتجاهاته وخبرة مجتمع الويب. وWeb Almanac تقرير شامل عن حالة الويب، تدعمه بيانات حقيقية وخبراء ويب موثوقون. وتتناول فصول إصدار {{ year }}، وعددها {{ supported_chapters | length }}، جوانب محتوى الصفحات وتجربة المستخدم والنشر والتوزيع.
+</p>
+{% endblock %}
+
+{% block read_last_years_almanac %}اقرأ Web Almanac لعام {{ previous_year }}{% endblock %}
+
+{% block http_archive_link %}الصفحة الرئيسية لموقع HTTP Archive{% endblock %}
+
+{% block page_navigation %}التنقل في الصفحة{% endblock %}
+
+{% block help_translate %}ساعد في الترجمة{% endblock %}
+{% block translation_not_available %}بالإنجليزية - غير متاح بالعربية{% endblock %}
+{% block in_english %} (بالإنجليزية){% endblock %}
+{% block language_switcher %}تبديل اللغة{% endblock %}
+{% block year_switcher %}تبديل السنة{% endblock %}
+{% block table_of_contents_switcher %}التنقل بين المحتويات{% endblock %}
+
+{% block home %}الرئيسية{% endblock %}
+{% block table_of_contents_title %}جدول المحتويات{% endblock %}
+{% block contributors_title %}المساهمون{% endblock %}
+{% block methodology_title %}المنهجية{% endblock %}
+{% block search_title %}بحث{% endblock %}
+
+{% block part %}الجزء{% endblock %}
+{% block chapter %}الفصل{% endblock %}
+
+{% block start_exploring %}ابدأ الاستكشاف{% endblock %}
+
+{% block menu_title %}قائمة الصفحة{% endblock %}
+{% block open_the_menu %}افتح القائمة{% endblock %}
+{% block close_the_menu %}أغلق القائمة{% endblock %}
+
+{% block index_nav_title %}محتويات الفصل{% endblock %}
+{% block index_title %}الفهرس{% endblock %}
+{% block open_the_index %}افتح جدول المحتويات{% endblock %}
+{% block close_the_index %}أغلق جدول المحتويات{% endblock %}
+
+{% block and %} و{% endblock %}
+{% block comma %}، {% endblock %}
+{% block oxford_comma %} {% endblock %}
+
+{% block open %}افتح{% endblock %}
+{% block close %}أغلق{% endblock %}
+
+{% macro figure_text(metadata, chapter_config, id) %}الشكل {{ figure_id(metadata, chapter_config, id) }}.{% endmacro %}
+{% macro show_description(metadata, chapter_config, id) %}أظهر وصف الشكل {{ figure_id(metadata, chapter_config, id) }}{% endmacro %}
+{% macro hide_description(metadata, chapter_config, id) %}أخفِ وصف الشكل {{ figure_id(metadata, chapter_config, id) }}{% endmacro %}
+
+{% block written_by_before %}كتبه{% endblock %}
+{% block reviewed_by_before %}راجعه{% endblock %}
+{% block translated_by_before %}ترجمه{% endblock %}
+{% block analysis_by_before %}حلّل بياناته{% endblock %}
+{% block edited_by_before %}حرّره{% endblock %}
+{% block reviewed_and_analyzed_by_before %}راجعه وحلّل بياناته{% endblock %}
+{% block analysis_and_editing_by_before %}حلّل بياناته وحرّره{% endblock %}
+{% block written_by_after %}{% endblock %}
+{% block reviewed_by_after %}{% endblock %}
+{% block translated_by_after %}{% endblock %}
+{% block analysis_by_after %}{% endblock %}
+{% block edited_by_after %}{% endblock %}
+{% block reviewed_and_analyzed_by_after %}{% endblock %}
+{% block analysis_and_editing_by_after %}{% endblock %}
+
+{% block date_published %}تاريخ النشر: {% endblock %}
+{% block date_updated %}آخر تحديث: {% endblock %}
+
+{% block unedited %}[لم يُحرَّر]{% endblock %}
+
+{% block author %}الكاتب{% endblock %}
+{% block authors %}الكتّاب{% endblock %}
+
+{% block reaction %}تفاعل{% endblock %}
+{% block reactions %}تفاعلات{% endblock %}
+{% block reactionsTitle %}التفاعلات{% endblock %}
+{% block reactionsAlt %}{% endblock %}
+{% block source %}اعرض المصدر{% endblock %}
+{% block share %}شارك{% endblock %}
+
+{% block like %}إعجاب{% endblock %}
+{% block repost %}إعادة نشر{% endblock %}
+{% block reply %}رد{% endblock %}
+{% block mention %}إشارة{% endblock %}
+{% block likes %}إعجابات{% endblock %}
+{% block reposts %}مرات إعادة النشر{% endblock %}
+{% block replies %}ردود{% endblock %}
+{% block mentions %}إشارات{% endblock %}
+{% block likesAlt %}{% endblock %}
+{% block repostsAlt %}{% endblock %}
+{% block repliesAlt %}{% endblock %}
+{% block mentionsAlt %}{% endblock %}
+
+{% macro onTwitter(twitterHandle) %}{{twitterHandle}}@ على Twitter/X{% endmacro %}
+{% macro onMastodon(mastodonHandle) %}{{mastodonHandle}} على Mastodon{% endmacro %}
+{% macro onBluesky(blueskyHandle) %}{{blueskyHandle}} على BlueSky{% endmacro %}
+{% macro onGitHub(gitHubHandle) %}{{gitHubHandle}} على GitHub{% endmacro %}
+{% macro onLinkedIn(authorName) %}{{authorName}} على LinkedIn{% endmacro %}
+{% macro website(authorName) %}موقع {{authorName}}{% endmacro %}
+
+{% block citation %}الاقتباس{% endblock %}
+
+{% macro edition(year) %}إصدار {{ year }}{% endmacro %}
+
+{% block footer_title %}التنقل في تذييل الصفحة{% endblock %}
+{% block copyright %}© Web Almanac. مرخّص بموجب <a hreflang="en" href="https://github.com/HTTPArchive/almanac.httparchive.org/blob/main/LICENSE">Apache 2.0</a>.{% endblock %}
+{% block accessibility_statement %}بيان إتاحة الوصول{% endblock %}
+{% block rss_feed %}خلاصة RSS{% endblock %}
+
+{% block featured_chapter %}فصل مختار{% endblock %}
+{% block featured_chapter_last_year %}فصل مختار<br>من Web Almanac لعام {{ previous_year }}{% endblock %}
+
+{# Check if read_chapter already defined in child template as macros can't be overridden #}
+{% if not read_chapter %}
+{% macro read_chapter(chapter) %}اقرأ فصل <span class="featured-chapter-name">{{ chapter }}</span>{% endmacro %}
+{% endif %}
+{% if not read_last_years_chapter %}
+{% macro read_last_years_chapter(chapter) %}اقرأ فصل <span class="featured-chapter-name">{{ chapter }}</span> من إصدار {{ previous_year }}{% endmacro %}
+{% endif %}
+
+{% block contributors_description %}
+أصبح Web Almanac ممكنًا بفضل العمل الجاد لمجتمع الويب. وشارك في إصدار {{ year }} متطوعون عددهم {{ self.contributors() }}، قدموا ساعات لا تُحصى في مراحل التخطيط والبحث والكتابة والإنتاج.
+{% endblock %}
+{% block contributors_link %}تعرّف على المساهمين{% endblock %}
+
+{% block methodology_stat_1_title %}المواقع المختبَرة{% endblock %}
+{% block methodology_stat_2_title %}البيانات المعالَجة{% endblock %}
+{% block methodology_link %}تعرّف على منهجيتنا{% endblock %}
+{% block methodology_description %}
+ما لم يُذكر خلاف ذلك، فإن المقاييس في جميع فصول Web Almanac لعام {{ year }} (وعددها {{ supported_chapters | length }}) مأخوذة من بيانات HTTP Archive. وHTTP Archive مشروع يديره المجتمع، ويتتبع طريقة بناء الويب منذ عام 2010. وباستخدام WebPageTest وLighthouse، تُختبر شهريًا بيانات {{ self.total_websites() }} وتُضاف إلى قاعدة بيانات BigQuery عامة لتحليلها. وقد استندت مقاييس Web Almanac لعام {{ year }} إلى بيانات {{ self.dataset() }}. ولمزيد من المعلومات راجع صفحة المنهجية.
+{% endblock %}
+
+{% block introduction %}مقدمة{% endblock %}
+
+{% block foreword_title %}تمهيد{% endblock %}
+
+{% block coming_soon %}قريبًا!{% endblock %}
+
+{% block appendix %}ملحق{% endblock %}
+{% block appendices %}الملاحق{% endblock %}
+
+{% block ebook_title %}كتاب إلكتروني{% endblock %}
+{% block ebook_download_short %}كتاب إلكتروني PDF ({{ ebook_size_in_mb }} م.ب){% endblock %}
+{% block ebook_download %}نزّل Web Almanac لعام {{ year }} كاملًا بصيغة PDF ({{ ebook_size_in_mb }} م.ب){% endblock %}
+{% block ebook_download_note %}(أُنشئ باستخدام <a href="https://www.princexml.com/">www.princexml.com</a>){% endblock %}
+
+{%
+  set localizedPartTitles = {
+    "I. Page Content": "I. محتوى الصفحة",
+    "II. User Experience": "II. تجربة المستخدم",
+    "III. Content Publishing": "III. نشر المحتوى",
+    "IV. Content Distribution": "IV. توزيع المحتوى"
+  }
+%}
+
+{%
+  set localizedChapterTitles = {
+    "javascript": "JavaScript",
+    "css": "CSS",
+    "cookies": "ملفات تعريف الارتباط",
+    "markup": "لغة الترميز",
+    "media": "الوسائط",
+    "third-parties": "الجهات الخارجية",
+    "fonts": "الخطوط",
+    "performance": "الأداء",
+    "security": "الأمان",
+    "accessibility": "إتاحة الوصول",
+    "seo": "تحسين محركات البحث",
+    "pwa": "تطبيقات الويب التقدمية",
+    "mobile-web": "الويب على الهاتف المحمول",
+    "ecommerce": "التجارة الإلكترونية",
+    "cms": "أنظمة إدارة المحتوى",
+    "compression": "الضغط",
+    "caching": "التخزين المؤقت",
+    "cdn": "شبكات توصيل المحتوى",
+    "page-weight": "حجم الصفحة",
+    "resource-hints": "تلميحات الموارد",
+    "http": "HTTP",
+    "privacy": "الخصوصية",
+    "capabilities": "إمكانات الويب",
+    "jamstack": "Jamstack",
+    "webassembly": "WebAssembly",
+    "structured-data": "البيانات المنظَّمة",
+    "sustainability": "الاستدامة",
+    "interoperability": "قابلية التشغيل المتبادل",
+    "generative-ai": "الذكاء الاصطناعي التوليدي"
+  }
+%}
+{% if (year == "2019" or year == "2020") %}
+{% set _dummy = localizedChapterTitles.__setitem__("http", "HTTP/2") %}
+{% endif %}
+
+{% set localizedTeamNames = {
+  "analysts": "المحللون",
+  "authors": "الكتّاب",
+  "brainstormers": "أصحاب الأفكار",
+  "designers": "المصممون",
+  "developers": "المطوّرون",
+  "editors": "المحررون",
+  "leads": "قادة المشروع",
+  "committee": "اللجنة المنظِّمة",
+  "reviewers": "المراجعون",
+  "translators": "المترجمون",
+  }
+%}
+
+{% set localizedTeamRole = {
+  "analysts": "محلل بيانات",
+  "authors": "كاتب",
+  "brainstormers": "صاحب أفكار",
+  "designers": "مصمم",
+  "developers": "مطوّر",
+  "editors": "محرر",
+  "leads": "قائد مشروع",
+  "committee": "عضو اللجنة المنظِّمة",
+  "reviewers": "مراجع",
+  "translators": "مترجم",
+  }
+%}
