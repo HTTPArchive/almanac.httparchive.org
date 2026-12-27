@@ -1,0 +1,253 @@
+{% extends "base/base.html" %}
+
+{% block description %}Web Almanac är en årlig rapport om läget på webben. Den förenar webbvärldens expertis med data och trender från HTTP Archive.{% endblock %}
+
+{% block twitter_image_alt %}Web Almanac {{ year }}{% endblock %}
+
+{% block skip_navigation %}Hoppa över navigeringen{% endblock %}
+
+{% block organization %}Web Almanac från HTTP Archive{% endblock %}
+{% block web_almanac_logo %}
+  <span class="wa">Web Almanac</span>
+  <span class="line-group">
+    <span class="pre">Från</span>
+    <span class="ha">HTTP Archive</span>
+  </span>
+{% endblock %}
+
+{% block intro_title %}Web Almanac{% endblock %}
+{% block intro_sub_title %}HTTP Archives årliga rapport<br> om <b>läget på webben</b>{% endblock %}
+
+{% block announcement_text -%}
+{%- if year < DEFAULT_YEAR -%}
+<p>
+  Du läser en äldre utgåva av Web Almanac.
+  Se <a href="/{{ lang }}/{{ DEFAULT_YEAR }}/{% if chapter_lang_exists(lang, DEFAULT_YEAR, slug) or page_lang_exists(lang, DEFAULT_YEAR, slug) %}{{ slug }}{% endif %}">{{ DEFAULT_YEAR }} års utgåva!</a>
+</p>
+{%- elif self.call_for_contributors_link() | trim | length > 0 -%}
+<p>
+  📣 <a hreflang="en" href="{{ self.call_for_contributors_link() }}"><b>Vi söker medverkande</b></a>:
+Hjälp till att skapa {{ now().year }} års Web Almanac och bli en del av teamet bakom årets utgåva!
+</p>
+{%- endif -%}
+{% endblock %}
+
+{% block mission %}
+<p>
+Vårt uppdrag är att förena rådata och trender från HTTP Archive med webbvärldens expertis. Web Almanac är en omfattande rapport om läget på webben, med verkliga data som grund och erkända webbexperter som författare. {{ year }} års utgåva består av {{ supported_chapters | length }} kapitel om bland annat sidinnehåll, användarupplevelse, publicering och distribution.
+</p>
+{% endblock %}
+
+{% block read_last_years_almanac %}Läs {{ previous_year }} års Web Almanac{% endblock %}
+
+{% block http_archive_link %}HTTP Archives startsida{% endblock %}
+
+{% block page_navigation %}Sidnavigering{% endblock %}
+
+{% block help_translate %}Hjälp till att översätta{% endblock %}
+{% block translation_not_available %}Engelska – finns inte på svenska{% endblock %}
+{% block in_english %} (på engelska){% endblock %}
+{% block language_switcher %}Välj språk{% endblock %}
+{% block year_switcher %}Välj år{% endblock %}
+{% block table_of_contents_switcher %}Välj kapitel{% endblock %}
+
+{% block home %}Startsida{% endblock %}
+{% block table_of_contents_title %}Innehållsförteckning{% endblock %}
+{% block contributors_title %}Medverkande{% endblock %}
+{% block methodology_title %}Metod{% endblock %}
+{% block search_title %}Sök{% endblock %}
+
+{% block part %}Del{% endblock %}
+{% block chapter %}Kapitel{% endblock %}
+
+{% block start_exploring %}Börja utforska{% endblock %}
+
+{% block menu_title %}Sidmeny{% endblock %}
+{% block open_the_menu %}Öppna menyn{% endblock %}
+{% block close_the_menu %}Stäng menyn{% endblock %}
+
+{% block index_nav_title %}Kapitlets innehållsförteckning{% endblock %}
+{% block index_title %}Innehåll{% endblock %}
+{% block open_the_index %}Öppna innehållsförteckningen{% endblock %}
+{% block close_the_index %}Stäng innehållsförteckningen{% endblock %}
+
+{% block and %} och {% endblock %}
+{% block comma %}, {% endblock %}
+{% block oxford_comma %}{% endblock %}
+
+{% block open %}Öppna{% endblock %}
+{% block close %}Stäng{% endblock %}
+
+{% macro figure_text(metadata, chapter_config, id) %}Figur {{ figure_id(metadata, chapter_config, id) }}.{% endmacro %}
+{% macro show_description(metadata, chapter_config, id) %}Visa beskrivning av figur {{ figure_id(metadata, chapter_config, id) }}{% endmacro %}
+{% macro hide_description(metadata, chapter_config, id) %}Dölj beskrivning av figur {{ figure_id(metadata, chapter_config, id) }}{% endmacro %}
+
+{% block written_by_before %}Skrivet av{% endblock %}
+{% block reviewed_by_before %}Granskat av{% endblock %}
+{% block translated_by_before %}Översatt av{% endblock %}
+{% block analysis_by_before %}Analyserat av{% endblock %}
+{% block edited_by_before %}Redigerat av{% endblock %}
+{% block reviewed_and_analyzed_by_before %}Granskat och analyserat av{% endblock %}
+{% block analysis_and_editing_by_before %}Analyserat och redigerat av{% endblock %}
+{% block written_by_after %}{% endblock %}
+{% block reviewed_by_after %}{% endblock %}
+{% block translated_by_after %}{% endblock %}
+{% block analysis_by_after %}{% endblock %}
+{% block edited_by_after %}{% endblock %}
+{% block reviewed_and_analyzed_by_after %}{% endblock %}
+{% block analysis_and_editing_by_after %}{% endblock %}
+
+{% block date_published %}Publicerat: {% endblock %}
+{% block date_updated %}Senast uppdaterat: {% endblock %}
+
+{% block unedited %}[Oredigerat]{% endblock %}
+
+{% block author %}Författare{% endblock %}
+{% block authors %}Författare{% endblock %}
+
+{% block reaction %}reaktion{% endblock %}
+{% block reactions %}reaktioner{% endblock %}
+{% block reactionsTitle %}Reaktioner{% endblock %}
+{% block reactionsAlt %}{% endblock %}
+{% block source %}Visa källa{% endblock %}
+{% block share %}Dela{% endblock %}
+
+{% block like %}gilla-markering{% endblock %}
+{% block repost %}delning{% endblock %}
+{% block reply %}svar{% endblock %}
+{% block mention %}omnämnande{% endblock %}
+{% block likes %}gilla-markeringar{% endblock %}
+{% block reposts %}delningar{% endblock %}
+{% block replies %}svar{% endblock %}
+{% block mentions %}omnämnanden{% endblock %}
+{% block likesAlt %}{% endblock %}
+{% block repostsAlt %}{% endblock %}
+{% block repliesAlt %}{% endblock %}
+{% block mentionsAlt %}{% endblock %}
+
+{% macro onTwitter(twitterHandle) %}@{{twitterHandle}} på Twitter/X{% endmacro %}
+{% macro onMastodon(mastodonHandle) %}{{mastodonHandle}} på Mastodon{% endmacro %}
+{% macro onBluesky(blueskyHandle) %}{{blueskyHandle}} på Bluesky{% endmacro %}
+{% macro onGitHub(gitHubHandle) %}{{gitHubHandle}} på GitHub{% endmacro %}
+{% macro onLinkedIn(authorName) %}{{authorName}} på LinkedIn{% endmacro %}
+{% macro website(authorName) %}Webbplats för {{authorName}}{% endmacro %}
+
+{% block citation %}Citera{% endblock %}
+
+{% macro edition(year) %}{{ year }} års utgåva{% endmacro %}
+
+{% block footer_title %}Navigering i sidfoten{% endblock %}
+{% block copyright %}© Web Almanac. Licensierad enligt <a hreflang="en" href="https://github.com/HTTPArchive/almanac.httparchive.org/blob/main/LICENSE">Apache 2.0</a>.{% endblock %}
+{% block accessibility_statement %}Tillgänglighetsredogörelse{% endblock %}
+{% block rss_feed %}RSS-flöde{% endblock %}
+
+{% block featured_chapter %}Utvalt kapitel{% endblock %}
+{% block featured_chapter_last_year %}Utvalt kapitel<br>ur {{ previous_year }} års Web Almanac{% endblock %}
+
+{# Check if read_chapter already defined in child template as macros can't be overridden #}
+{% if not read_chapter %}
+{% macro read_chapter(chapter) %}Läs kapitlet <span class="featured-chapter-name">{{ chapter }}</span>{% endmacro %}
+{% endif %}
+{% if not read_last_years_chapter %}
+{% macro read_last_years_chapter(chapter) %}Läs kapitlet <span class="featured-chapter-name">{{ chapter }}</span> från {{ previous_year }}{% endmacro %}
+{% endif %}
+
+{% block contributors_description %}
+Web Almanac är möjlig tack vare webbvärldens hårda arbete. {{ self.contributors() }} personer har ideellt lagt otaliga timmar på planering, research, skrivande och produktion av {{ year }} års Web Almanac.
+{% endblock %}
+{% block contributors_link %}Se alla medverkande{% endblock %}
+
+{% block methodology_stat_1_title %}Testade webbplatser{% endblock %}
+{% block methodology_stat_2_title %}Bearbetade data{% endblock %}
+{% block methodology_link %}Läs om vår metod{% endblock %}
+{% block methodology_description %}
+Om inget annat anges kommer mätvärdena i alla {{ supported_chapters | length }} kapitel i {{ year }} års Web Almanac från HTTP Archives dataset. HTTP Archive är ett projekt som drivs av webbgemenskapen och som sedan 2010 har följt hur webben är byggd. Med hjälp av WebPageTest och Lighthouse testas {{ self.total_websites() }} webbplatser varje månad, och metadata om dem läggs i en öppen BigQuery-databas för analys. Datasetet från {{ self.dataset() }} ligger till grund för mätvärdena i {{ year }} års Web Almanac. Läs mer på metodsidan.
+{% endblock %}
+
+{% block introduction %}Inledning{% endblock %}
+
+{% block foreword_title %}Förord{% endblock %}
+
+{% block coming_soon %}Kommer snart!{% endblock %}
+
+{% block appendix %}Bilaga{% endblock %}
+{% block appendices %}Bilagor{% endblock %}
+
+{% block ebook_title %}E-bok{% endblock %}
+{% block ebook_download_short %}E-bok i PDF ({{ ebook_size_in_mb }}&nbsp;MB){% endblock %}
+{% block ebook_download %}Ladda ner hela {{ year }} års Web Almanac som PDF ({{ ebook_size_in_mb }}&nbsp;MB){% endblock %}
+{% block ebook_download_note %}(skapad med <a hreflang="en" href="https://www.princexml.com/">www.princexml.com</a>){% endblock %}
+
+{%
+  set localizedPartTitles = {
+    "I. Page Content": "I. Sidinnehåll",
+    "II. User Experience": "II. Användarupplevelse",
+    "III. Content Publishing": "III. Innehållspublicering",
+    "IV. Content Distribution": "IV. Innehållsdistribution"
+  }
+%}
+
+{%
+  set localizedChapterTitles = {
+    "javascript": "JavaScript",
+    "css": "CSS",
+    "cookies": "Cookies",
+    "markup": "Uppmärkning",
+    "media": "Media",
+    "third-parties": "Tredjepartsresurser",
+    "fonts": "Typsnitt",
+    "performance": "Prestanda",
+    "security": "Säkerhet",
+    "accessibility": "Tillgänglighet",
+    "seo": "SEO",
+    "pwa": "PWA",
+    "mobile-web": "Mobil webb",
+    "ecommerce": "E-handel",
+    "cms": "CMS",
+    "compression": "Komprimering",
+    "caching": "Cachning",
+    "cdn": "CDN",
+    "page-weight": "Sidvikt",
+    "resource-hints": "Resource Hints",
+    "http": "HTTP",
+    "privacy": "Integritet",
+    "capabilities": "Webbens förmågor",
+    "jamstack": "Jamstack",
+    "webassembly": "WebAssembly",
+    "structured-data": "Strukturerade data",
+    "sustainability": "Hållbarhet",
+    "interoperability": "Interoperabilitet",
+    "generative-ai": "Generativ AI"
+  }
+%}
+{% if (year == "2019" or year == "2020") %}
+{% set _dummy = localizedChapterTitles.__setitem__("http", "HTTP/2") %}
+{% endif %}
+
+{% set localizedTeamNames = {
+  "analysts": "Analytiker",
+  "authors": "Författare",
+  "brainstormers": "Idégivare",
+  "designers": "Formgivare",
+  "developers": "Utvecklare",
+  "editors": "Redaktörer",
+  "leads": "Projektledare",
+  "committee": "Organisationskommitté",
+  "reviewers": "Granskare",
+  "translators": "Översättare",
+  }
+%}
+
+{% set localizedTeamRole = {
+  "analysts": "Analytiker",
+  "authors": "Författare",
+  "brainstormers": "Idégivare",
+  "designers": "Formgivare",
+  "developers": "Utvecklare",
+  "editors": "Redaktör",
+  "leads": "Projektledare",
+  "committee": "Organisationskommitté",
+  "reviewers": "Granskare",
+  "translators": "Översättare",
+  }
+%}
