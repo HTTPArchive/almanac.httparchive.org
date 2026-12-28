@@ -46,6 +46,10 @@ jobs:
         working-directory: src
         run: npm ci
 
+      - name: Update asset timestamps
+        working-directory: src
+        run: npm run timestamps
+
       - name: Build website
         working-directory: src
         run: npm run build
