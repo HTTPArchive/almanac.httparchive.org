@@ -1,0 +1,11 @@
+{% extends "base/contributors.html" %}
+
+{% block title %}Medverkande {{ year }} | Web Almanac från HTTP Archive{% endblock %}
+
+{% block description %}De {{ config.contributors.items() | length }} personer som har bidragit till {{ year }} års Web Almanac som analytiker, författare, formgivare, utvecklare, redaktörer, projektledare, granskare och översättare.{% endblock %}
+
+{% block filter_by_team %}Filtrera efter team: <span id="filtered-contributors">{{ self.contributors() }}</span><span id="contributors-total-text" class="hidden"> av <span id="contributors-total">{{ config.contributors.items() | length }}</span></span> medverkande.{% endblock %}
+{% block filter_by %}Filtrera efter{% endblock %}
+
+{% block join_the_team_title%}Gå med i Web Almanac-teamet{% endblock %}
+{% block join_the_team_text%}Gå med i teamet!{% endblock %}

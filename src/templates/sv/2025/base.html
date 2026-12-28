@@ -1,0 +1,29 @@
+{% extends "%s/base.html" % lang %}
+
+{% block methodology_stat_1 %}16,2&nbsp;milj.{% endblock %}
+{% block methodology_stat_2 %}244&nbsp;TB{% endblock %}
+{% block total_websites %}över 16 miljoner{% endblock %}
+{% block dataset %}juli 2025{% endblock %}
+{% block almanacMonthDigit %}07{% endblock %}
+
+{% block foreword %}
+<div>
+  <p>
+    Webben är i dag en självklar del av vår digitala infrastruktur. Webbapplikationer finns i nästan alla tekniska miljöer som påverkar vår vardag, från mobilappar till ändpunkter i satellitkommunikation. Med Web Almanac vill vi förstå webbens trender och utveckling. Som webbentusiaster är vi glada att presentera den sjätte utgåvan av en av de stora tekniska rapporterna om webben: 2025 års Web Almanac.
+  </p>
+  <p>
+    Web Almanac är ett projekt med öppen källkod där experter (forskare, utvecklare, konsulter och redaktörer) från hela världen bidrar. Det har blivit ännu en fantastisk utgåva med spännande bidrag från den här gemenskapen. Det är gemenskapens engagemang som har gjort rapporten möjlig.
+  </p>
+  <p>
+    Det gemenskapsdrivna projektet analyserar 17,2 miljoner webbplatser och bearbetar 244&nbsp;TB öppna data från HTTP Archive. I rapporten analyserar vi olika områden (som tillgänglighet, prestanda och säkerhet), försöker förstå hur webben utvecklas och får insikt i strukturella, tekniska och samhälleliga förändringar.
+  </p>
+  <p>
+    Vi hoppas att rapporten hjälper fler att förstå hur webben mår i dag, och vi uppmuntrar dig att utforska hela det omfattande arbetet.
+  </p>
+  <p>
+    <em>
+      —<a href="{{ url_for('contributors', year=year, lang=lang, _anchor='nrllh') }}">Nurullah Demir</a>, chefredaktör för 2025 års Web Almanac<br>
+    </em>
+  </p>
+</div>
+{% endblock %}

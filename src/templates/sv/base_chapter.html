@@ -1,0 +1,27 @@
+{% extends "base/base_chapter.html" %}
+
+{% block title %}{{ metadata.get('title') }} | {{ year }} | Web Almanac från HTTP Archive{% endblock %}
+{% block citation_title %}Web Almanac {{ year }}: {{ metadata.get('title') }}{% endblock %}
+{% block citation_journal_title %}Web Almanac {{ year }}{% endblock %}
+
+{% block description %}{{ metadata.get('description','Kapitlet ' + metadata.get('title') + ' i Web Almanac ' + year + ' undersöker hur ' + metadata.get('title') + ' används på webben.') }}{% endblock %}
+
+{% block twitter_image_alt %}Kapitelbild för {{ metadata.get('title') }} i Web Almanac {{ year }}{% endblock %}
+
+{% block prev_next_title %}Navigering till föregående och nästa kapitel{% endblock %}
+
+{% block explore_the_results %}Utforska resultaten{% endblock %}
+{% block discuss_this_chapter %}Diskutera kapitlet{% endblock %}
+{% block comment %}kommentar{% endblock %}
+{% block comments %}kommentarer{% endblock %}
+{% block commentsAlt %}{% endblock %}
+{% block comments_fallback %}Kommentarer{% endblock %}
+{% block queries %}Visa SQL-frågor{% endblock %}
+{% block results %}Visa resultat{% endblock %}
+{% block suggest_edit %}Föreslå ändring{% endblock %}
+{% block figure_sql %}Visa SQL-fråga{% endblock %}
+{% block figure_data %}Visa data{% endblock %}
+{% block figure_image %}Visa bild{% endblock %}
+
+{% block previous %}Föregående kapitel (tryck på 'p' eller ','){% endblock %}
+{% block next %}Nästa kapitel (tryck på 'n' eller '.'){% endblock %}

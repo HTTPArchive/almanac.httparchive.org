@@ -54,6 +54,7 @@ class Language(object):
     PL = _Language("Polski", "pl")
     PT = _Language("Português", "pt")
     RU = _Language("Русский", "ru")
+    SV = _Language("Svenska", "sv")
     TR = _Language("Türkçe", "tr")
     UK = _Language("Українська", "uk")
     ZH_CN = _Language("简体中文", "zh-CN")

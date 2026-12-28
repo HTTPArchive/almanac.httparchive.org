@@ -1,0 +1,24 @@
+{% extends "base/error.html" %}
+
+{% block unknown_error %}Okänt fel{% endblock %}
+
+{%
+  set localizedStatusCode = {
+    400: "Felaktig begäran",
+    404: "Sidan hittades inte",
+    500: "Internt serverfel",
+    502: "Tillfälligt serverfel"
+  }
+%}
+{% macro expandedTitle(errorTitle) %}Fel: {{ errorTitle }}{% endmacro %}
+{%
+  set localizedErrorMessage = {
+    "Unsupported year requested": "Året finns inte",
+    "Unsupported chapter requested": "Kapitlet finns inte",
+    "Unsupported language requested": "Språket finns inte",
+    "Not Found": "Adressen finns inte på servern. Om du skrev in den själv kan du kontrollera stavningen och försöka igen."
+  }
+%}
+{% macro expandedErrorMessage(errorCode, errorDescription, errorMessage) %}
+{{ errorCode }} {{ errorDescription }}: {{ errorMessage }}
+{% endmacro %}
