@@ -9,13 +9,12 @@ name: Generate and Upload Ebooks
 
 on:
   workflow_dispatch:
-  # Phase 2 cutover: uncomment once the Cloud Build trigger is disabled.
-  # push:
-  #   branches:
-  #     - main
-  #   paths:
-  #     - 'src/content/**'
-  #     - 'src/config/**'
+  push:
+    branches:
+      - main
+    paths:
+      - 'src/content/**'
+      - 'src/config/**'
 
 permissions:
   contents: read
@@ -98,3 +97,11 @@ jobs:
           else
             echo "Warning: no ebooks found to upload"
           fi
+
+      - name: Upload PDF artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: pdfs
+          path: ./src/static/pdfs/*.pdf
+          if-no-files-found: warn
+          retention-days: 5

@@ -8,10 +8,8 @@
   "scripts": {
     "test": "node ./tools/test",
     "test:astro": "node --test astro/tests/*.test.mjs",
-    "test:server": "node --test server/tests/*.test.mjs",
     "dev": "astro dev",
     "build": "npm run astro:build",
-    "gcp-build": "",
     "astro:build": "astro build && npx pagefind --site dist --exclude-selectors \"[data-pagefind-ignore]\"",
     "figure-images": "node ./tools/generate/generate_figure_images",
     "figure-descriptions": "node ./tools/generate/generate_figure_descriptions",
@@ -21,9 +19,7 @@
     "lint": "node -e \"require('node:child_process').execFileSync('docker',['container','run','--rm',...(process.stdout.isTTY?['-it']:[]),'-v',require('node:path').resolve('..')+':/app','-w','/app/src','--entrypoint=./tools/scripts/run_linter_locally.sh','ghcr.io/super-linter/super-linter:slim-latest',...process.argv.slice(1)],{stdio:'inherit'})\" --",
     "lint:html": "htmlhint --config ../.github/linters/.htmlhintrc \"dist/**/*.html\"",
     "lint:i18n": "node ./tools/scripts/check_translations.mjs",
-    "stage": "./tools/scripts/deploy.sh -n",
-    "deploy": "./tools/scripts/deploy.sh",
-    "start": "node server/index.mjs",
+    "start": "npm run firebase:emulate",
     "firebase:emulate": "npx -y firebase-tools@latest emulators:start --only hosting --config ../firebase.json --project httparchive",
     "firebase:stage": "npm run build && npx -y firebase-tools@latest hosting:channel:deploy staging --only almanac-httparchive --config ../firebase.json --project httparchive --non-interactive",
     "firebase:deploy": "npm run build && npx -y firebase-tools@latest deploy --only hosting:almanac-httparchive --config ../firebase.json --project httparchive --non-interactive"

@@ -65,16 +65,16 @@ jobs:
       if: ${{ github.event.inputs.ebooks == 'true' }}
       working-directory: src
       run: npm run astro:build
-    - name: Start server
+    - name: Start Firebase Hosting emulator
       if: ${{ github.event.inputs.ebooks == 'true' }}
-      working-directory: src
       run: |
-        nohup node server/index.mjs > "${RUNNER_TEMP}/almanac-server.log" 2>&1 &
+        nohup npx -y firebase-tools@latest emulators:start --only hosting --project httparchive \
+          > "${RUNNER_TEMP}/almanac-server.log" 2>&1 &
         SERVER_PID=$!
         echo "${SERVER_PID}" > "${RUNNER_TEMP}/almanac-server.pid"
         for i in $(seq 1 30); do
           if curl -sf http://127.0.0.1:8080/en/2025/ > /dev/null; then
-            echo "Server ready (PID ${SERVER_PID})"
+            echo "Emulator ready (PID ${SERVER_PID})"
             exit 0
           fi
           if ! kill -0 "${SERVER_PID}" 2>/dev/null; then
@@ -83,7 +83,7 @@ jobs:
           fi
           sleep 1
         done
-        echo "Server failed to become ready in time"
+        echo "Emulator failed to become ready in time"
         cat "${RUNNER_TEMP}/almanac-server.log"
         exit 1
     - name: Generating Ebooks
