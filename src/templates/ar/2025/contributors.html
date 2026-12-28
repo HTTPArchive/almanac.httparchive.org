@@ -1,0 +1,11 @@
+{% extends "base/contributors.html" %}
+
+{% block title %}المساهمون في إصدار {{ year }} | Web Almanac من HTTP Archive{% endblock %}
+
+{% block description %}المساهمون في Web Almanac لعام {{ year }}، وعددهم {{ config.contributors.items() | length }}، من محللين وكتّاب ومصممين ومطوّرين ومحررين وقادة ومراجعين ومترجمين.{% endblock %}
+
+{% block filter_by_team %}التصفية بحسب الفريق: <span id="filtered-contributors">{{ self.contributors() }}</span><span id="contributors-total-text" class="hidden"> من أصل <span id="contributors-total">{{ config.contributors.items() | length }}</span></span> من المساهمين.{% endblock %}
+{% block filter_by %}التصفية بحسب{% endblock %}
+
+{% block join_the_team_title%}انضم إلى فريق Web Almanac{% endblock %}
+{% block join_the_team_text%}انضم إلى الفريق!{% endblock %}

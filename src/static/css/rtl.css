@@ -1,0 +1,423 @@
+/*
+  Right-to-left overrides. Loaded after the other stylesheets, and only when a
+  language sets the dir_attribute block to dir="rtl" (e.g. Arabic).
+*/
+
+/* Letter spacing breaks the joins between Arabic letters, and slanted Arabic is hard to read */
+.navigation-logo .pre {
+  letter-spacing: 0;
+}
+
+aside,
+blockquote,
+blockquote p,
+div.table,
+em,
+figure,
+.article-dates,
+.byline,
+.chapter .todo,
+.error-message,
+.not-translated,
+.note,
+#chapter-navigation .chapter-no {
+  font-style: normal;
+}
+
+/* Arabic letters go further below the line, and the logo cuts off what does */
+.navigation-logo .line-group {
+  padding-bottom: 0.3em;
+}
+
+.navigation-logo .line-group::after {
+  bottom: calc(0.7em - 1px);
+}
+
+/* Code and citations stay left-to-right */
+pre,
+code {
+  direction: ltr;
+  text-align: left;
+}
+
+/* Header */
+#skiptocontent a,
+#skiptocontent a:focus {
+  left: auto;
+  right: 0;
+  border-right: 0;
+  border-left: 1px solid white;
+  border-bottom-right-radius: 0;
+  border-bottom-left-radius: 8px;
+}
+
+.navigation-logo {
+  margin-right: 0;
+  margin-left: 40px;
+}
+
+header nav li li,
+footer nav li li {
+  text-align: right;
+}
+
+header nav > ul > li > * {
+  margin-right: 0;
+  margin-left: 1.5em;
+}
+
+header nav > ul > li:last-child > * {
+  margin-left: 0;
+}
+
+.table-of-contents-switcher::after,
+.language-switcher::after,
+.year-switcher::after {
+  right: auto;
+  left: 22px;
+}
+
+.table-of-contents-switcher select,
+.language-switcher select,
+.year-switcher select {
+  padding: 20px 20px 20px 38px;
+}
+
+.nav-dropdown-btn {
+  padding: 18px 20px 18px 45px;
+}
+
+.nav-dropdown-btn::after,
+.nav-dropdown-list-current::after,
+.search-nav .nav-dropdown-btn.dropdown-open::after,
+.table-of-contents .nav-dropdown-btn.dropdown-open::after {
+  right: auto;
+  left: 23px;
+}
+
+.nav-dropdown-btn.dropdown-open::after,
+.nav-dropdown-list-current::after {
+  left: 16px;
+}
+
+.nav-dropdown-list {
+  border-radius: 29px 0 29px 29px;
+}
+
+.footer .nav-dropdown-list {
+  border-radius: 29px 29px 0 29px;
+}
+
+.nav-dropdown-list.align-right {
+  right: auto;
+  left: 0;
+  border-radius: 0 29px 29px;
+}
+
+.footer .nav-dropdown-list.align-right {
+  border-radius: 29px 29px 29px 0;
+}
+
+.nav-dropdown-list a {
+  padding: 15px 20px 15px 45px;
+}
+
+.nav-dropdown-list-part {
+  padding: 16px 16px 8px 8px;
+}
+
+.header-search .nav-dropdown-list-part,
+.footer .footer-search .nav-dropdown-list-part {
+  padding: 16px;
+}
+
+.nav-dropdown-list-part a,
+.nav-dropdown-list-chapter small a {
+  padding: 0;
+}
+
+.nav-dropdown-list-chapter a,
+.nav-dropdown-list-chapter span {
+  padding: 8px 24px 8px 8px;
+}
+
+.nav-dropdown-list-chapter a span {
+  padding: 0;
+}
+
+.footer .nav-dropdown-list-part {
+  padding: 8px 16px 16px 8px;
+}
+
+/* Footer */
+footer .nav-items > ul > li > * {
+  margin-right: 0;
+  margin-left: 2vw;
+}
+
+footer .nav-items > ul > li:last-child > * {
+  margin-left: 0;
+}
+
+.social-media li a {
+  margin-right: 0;
+  margin-left: 30px;
+}
+
+.social-media li:last-child a {
+  margin-left: 0;
+}
+
+/* Chapters */
+blockquote::before {
+  left: auto;
+  right: -7rem;
+}
+
+.index-box .index-btn {
+  text-align: right;
+}
+
+.index ul {
+  padding-right: 0;
+}
+
+.index li li a {
+  padding-left: 1rem;
+  padding-right: 2rem;
+}
+
+.index li li li a {
+  padding-right: 3rem;
+}
+
+.index li li li li a {
+  padding-right: 4rem;
+}
+
+.index li li li li li a {
+  padding-right: 5rem;
+}
+
+.content {
+  margin-left: 0;
+  margin-right: 40px;
+}
+
+.content ul li::before {
+  margin-left: 0;
+  margin-right: -1em;
+}
+
+.content .authors li::before {
+  margin-right: 0;
+}
+
+.chapter-cta {
+  margin-left: 0;
+  margin-right: 1em;
+}
+
+.chapter-links svg {
+  margin-right: 0;
+  margin-left: 0.625rem;
+}
+
+.authors .name {
+  margin-right: 0;
+  margin-left: 1rem;
+}
+
+.authors .social a {
+  margin: 0.25rem 0 0.25rem 1rem;
+}
+
+.authors .social a:last-child {
+  margin-left: 0;
+}
+
+/* Handles and web addresses: "@name", not "name@" */
+.authors .social a {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+#previous-chapter .arrow {
+  transform: rotate(90deg);
+  left: auto;
+  right: -1.5rem;
+}
+
+#next-chapter {
+  text-align: left;
+  float: left;
+}
+
+#next-chapter .arrow {
+  transform: rotate(-90deg);
+  right: auto;
+  left: -1.5rem;
+}
+
+.anchor-link {
+  padding-left: 0;
+  margin-left: 0;
+  padding-right: 30px;
+  margin-right: -30px;
+}
+
+.anchor-link:hover::before,
+.anchor-link:focus::before {
+  left: auto;
+  right: -25px;
+  float: right;
+}
+
+.figure-dropdown {
+  right: auto;
+  left: -50px;
+}
+
+.webmentions .reactions ul > li {
+  margin-right: 0;
+  margin-left: 1rem;
+}
+
+.webmentions .reactions .webmention-replies-item,
+.webmentions .reactions .webmention-mentions-item {
+  padding: 1rem 60px 1rem 0;
+}
+
+.webmention-replies-item .webmention-author .webmention-author-avatar,
+.webmention-mentions-item .webmention-author .webmention-author-avatar {
+  left: auto;
+  right: 0;
+}
+
+/* Home page */
+.intro-image-wrapper svg {
+  direction: ltr;
+}
+
+.intro {
+  padding-left: 0;
+  padding-right: 20px;
+}
+
+.contributors-container {
+  background-image: none;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+#character-markup {
+  right: auto;
+  left: 100px;
+}
+
+#character-star {
+  left: auto;
+  right: 200px;
+}
+
+#character-hat {
+  right: auto;
+  left: 0;
+}
+
+.websites-tested {
+  margin-right: 0;
+  margin-left: 40px;
+}
+
+.data-processed {
+  margin-left: 0;
+  margin-right: 40px;
+}
+
+@media (max-width: 87.5em) and (min-width: 56.26em) {
+  #character-markup {
+    left: 10%;
+  }
+
+  #character-star {
+    right: 30%;
+  }
+}
+
+@media (max-width: 72em) {
+  header nav > ul > li > *,
+  footer .nav-items > ul > li > * {
+    margin-left: 0;
+  }
+
+  .menu-btn-bar:nth-child(2) {
+    margin-left: 0;
+    margin-right: auto;
+  }
+}
+
+@media (max-width: 56.25em) {
+  .main .content {
+    margin-right: 0;
+  }
+
+  .index-box .index-btn::after {
+    float: left;
+  }
+
+  .table-wrap {
+    justify-content: right;
+  }
+
+  .figure-dropdown {
+    left: -2rem;
+  }
+
+  .anchor-link {
+    padding-right: 0;
+    margin-right: 0;
+  }
+
+  .intro {
+    padding-right: 0;
+  }
+
+  #character-markup {
+    left: 50px;
+  }
+
+  #character-star {
+    right: 150px;
+  }
+
+  .websites-tested,
+  .data-processed {
+    margin-left: 0;
+    margin-right: 0;
+    text-align: center;
+  }
+}
+
+@media (max-width: 37.5em) {
+  .navigation-logo {
+    margin-left: 0;
+  }
+
+  #menu {
+    margin-left: 0;
+    margin-right: 40px;
+  }
+
+  .contributors-container {
+    padding: 0 min(60px, 5vw) 21.25rem;
+  }
+
+  #character-markup {
+    left: 60px;
+  }
+
+  #character-star {
+    right: min(130px, 35vw);
+  }
+}

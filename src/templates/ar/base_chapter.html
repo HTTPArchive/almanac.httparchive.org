@@ -1,0 +1,27 @@
+{% extends "base/base_chapter.html" %}
+
+{% block title %}{{ metadata.get('title') }} | {{ year }} | Web Almanac من HTTP Archive{% endblock %}
+{% block citation_title %}Web Almanac لعام {{ year }}: {{ metadata.get('title') }}{% endblock %}
+{% block citation_journal_title %}Web Almanac لعام {{ year }}{% endblock %}
+
+{% block description %}{{ metadata.get('description','فصل ' + metadata.get('title') + ' من Web Almanac لعام ' + year + '، يبحث في استخدام ' + metadata.get('title') + ' على الويب.') }}{% endblock %}
+
+{% block twitter_image_alt %}صورة فصل {{ metadata.get('title') }} من Web Almanac لعام {{ year }}{% endblock %}
+
+{% block prev_next_title %}التنقل بين الفصل السابق والتالي{% endblock %}
+
+{% block explore_the_results %}استكشف النتائج{% endblock %}
+{% block discuss_this_chapter %}ناقش هذا الفصل{% endblock %}
+{% block comment %}تعليق{% endblock %}
+{% block comments %}تعليقات{% endblock %}
+{% block commentsAlt %}{% endblock %}
+{% block comments_fallback %}التعليقات{% endblock %}
+{% block queries %}اعرض الاستعلامات{% endblock %}
+{% block results %}اعرض النتائج{% endblock %}
+{% block suggest_edit %}اقترح تعديلًا{% endblock %}
+{% block figure_sql %}اعرض الاستعلام{% endblock %}
+{% block figure_data %}اعرض البيانات{% endblock %}
+{% block figure_image %}اعرض الصورة{% endblock %}
+
+{% block previous %}الفصل السابق (اضغط 'p' أو ','){% endblock %}
+{% block next %}الفصل التالي (اضغط 'n' أو '.'){% endblock %}

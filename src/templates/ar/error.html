@@ -1,0 +1,24 @@
+{% extends "base/error.html" %}
+
+{% block unknown_error %}خطأ غير معروف{% endblock %}
+
+{%
+  set localizedStatusCode = {
+    400: "طلب غير صالح",
+    404: "الصفحة غير موجودة",
+    500: "خطأ داخلي في الخادم",
+    502: "خطأ مؤقت في الخادم"
+  }
+%}
+{% macro expandedTitle(errorTitle) %}خطأ: {{ errorTitle }}{% endmacro %}
+{%
+  set localizedErrorMessage = {
+    "Unsupported year requested": "السنة المطلوبة غير متاحة",
+    "Unsupported chapter requested": "الفصل المطلوب غير متاح",
+    "Unsupported language requested": "اللغة المطلوبة غير متاحة",
+    "Not Found": "لم يُعثر على العنوان المطلوب على الخادم. إذا كتبت العنوان بنفسك فراجع كتابته وحاول مرة أخرى."
+  }
+%}
+{% macro expandedErrorMessage(errorCode, errorDescription, errorMessage) %}
+<bdi dir="ltr">{{ errorCode }} {{ errorDescription }}</bdi>: {{ errorMessage }}
+{% endmacro %}

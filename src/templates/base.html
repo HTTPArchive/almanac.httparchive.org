@@ -8,6 +8,9 @@
       <title>{% block title %}The Web Almanac{% endblock %}</title>
       <link rel="stylesheet" href="{{ get_versioned_filename('/static/css/normalize.css') }}">
       {% block styles %}{% endblock %}
+      {% if self.dir_attribute() %}
+      <link rel="stylesheet" href="{{ get_versioned_filename('/static/css/rtl.css') }}">
+      {% endif %}
       <link rel="preload" href="/static/fonts/Lato-Regular.woff2" as="font" type="font/woff2" crossorigin>
       <link rel="preload" href="/static/fonts/Poppins-Bold.woff2" as="font" type="font/woff2" crossorigin>
       <link rel="preload" href="/static/fonts/Lato-Black.woff2" as="font" type="font/woff2" crossorigin>
