@@ -27,6 +27,9 @@ jobs:
     name: Build and Test Template Changes
     runs-on: ubuntu-latest
     if: github.repository == 'HTTPArchive/almanac.httparchive.org'
+    permissions:
+      contents: read
+      pull-requests: write
     steps:
     - name: Checkout Code
       uses: actions/checkout@v7
