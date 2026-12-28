@@ -2,7 +2,7 @@
 #See https://github.com/HTTPArchive/almanac.httparchive.org/wiki/Authors'-Guide#metadata-to-add-at-the-top-of-your-chapters
 title: Capacidades
 description: Capítulo "Capacidades" do Web Almanac de 2022 abordando APIs inovadoras e poderosas da plataforma web que proporcionam acesso a interfaces de hardware para aplicativos web, aprimoram aplicativos de produtividade baseados na web e muito mais.
-hero_alt: Hero image of Web Almanac characters with superhero capes plugging various capabilities into a web page.
+hero_alt: Imagem de destaque de personagens do Web Almanac com capas de super-herói conectando diversas capacidades a uma página web.
 authors: [MichaelSolati]
 reviewers: [tomayac, christianliebel]
 analysts: [tunetheweb]
@@ -201,32 +201,32 @@ navigator.mediaSession.metadata = new MediaMetadata({
   album: "Pablo Honey",
   artwork: [
     {
-      src: "https://via.placeholder.com/96",
+      src: "https://www.example.com/artwork-96.png",
       sizes: "96x96",
       type: "image/png",
     },
     {
-      src: "https://via.placeholder.com/128",
+      src: "https://www.example.com/artwork-128.png",
       sizes: "128x128",
       type: "image/png",
     },
     {
-      src: "https://via.placeholder.com/192",
+      src: "https://www.example.com/artwork-192.png",
       sizes: "192x192",
       type: "image/png",
     },
     {
-      src: "https://via.placeholder.com/256",
+      src: "https://www.example.com/artwork-256.png",
       sizes: "256x256",
       type: "image/png",
     },
     {
-      src: "https://via.placeholder.com/384",
+      src: "https://www.example.com/artwork-384.png",
       sizes: "384x384",
       type: "image/png",
     },
     {
-      src: "https://via.placeholder.com/512",
+      src: "https://www.example.com/artwork-512.png",
       sizes: "512x512",
       type: "image/png",
     },

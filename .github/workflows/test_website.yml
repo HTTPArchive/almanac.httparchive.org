@@ -26,11 +26,11 @@ jobs:
         # Full git history is needed to get a proper list of changed files within `super-linter`
         fetch-depth: 0
     - name: Setup Node.js for use with actions
-      uses: actions/setup-node@v6
+      uses: actions/setup-node@v7
       with:
         node-version: '24'
     - name: Set up Python 3.12
-      uses: actions/setup-python@v6
+      uses: actions/setup-python@v7
       with:
         python-version: '3.12'
     - name: Run the website
@@ -40,7 +40,7 @@ jobs:
     - name: Use more complete checks for generated HTML linting
       run: cp -f .github/linters/.htmlhintrc_morechecks .github/linters/.htmlhintrc
     - name: Lint Generated HTML
-      uses: super-linter/super-linter/slim@v8
+      uses: super-linter/super-linter/slim@v9
       env:
         ENABLE_GITHUB_PULL_REQUEST_SUMMARY_COMMENT: false
         FILTER_REGEX_INCLUDE: src/static/html/.*
@@ -87,11 +87,7 @@ jobs:
 
       - name: Enable auto-merge for Dependabot PRs
         if: |
-          (
-            steps.metadata.outputs.update-type == 'version-update:semver-patch' ||
-            steps.metadata.outputs.update-type == 'version-update:semver-minor' ||
-            steps.metadata.outputs.update-type == ''
-          ) && !(
+          steps.metadata.outputs.update-type != 'version-update:semver-major' && !(
             contains(steps.metadata.outputs.dependency-names, 'prettier') ||
             contains(steps.metadata.outputs.dependency-names, 'sqlfluff') ||
             contains(steps.metadata.outputs.dependency-names, 'super-linter')

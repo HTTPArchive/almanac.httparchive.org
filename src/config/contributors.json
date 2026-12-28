@@ -2908,6 +2908,17 @@
     "twitter": "vdwijngaert",
     "website": "https://www.neok.be/"
   },
+  "kbajsarowicz": {
+    "avatar_url": "1508110",
+    "github": "kbajsarowicz",
+    "name": "Konrad Bajsarowicz",
+    "teams": {
+      "2025": [
+        "translators"
+      ]
+    },
+    "website": "https://bajsarowicz.pl/"
+  },
   "kushaldas": {
     "avatar_url": "272303",
     "github": "kushaldas",
@@ -3206,6 +3217,18 @@
     },
     "twitter": "g33konaut",
     "website": "http://geekonaut.de"
+  },
+  "markksantos": {
+    "avatar_url": "24554186",
+    "github": "markksantos",
+    "name": "Mark Santos",
+    "teams": {
+      "2025": [
+        "translators"
+      ]
+    },
+    "twitter": "markksantos",
+    "website": "https://www.markstudios.com"
   },
   "martinakraus": {
     "avatar_url": "6086902",
@@ -3640,6 +3663,17 @@
       ]
     }
   },
+  "MuslumYilmaz": {
+    "avatar_url": "46666748",
+    "github": "MuslumYilmaz",
+    "name": "Müslim Yılmaz",
+    "teams": {
+      "2025": [
+        "translators"
+      ]
+    },
+    "website": "https://frontendatlas.com"
+  },
   "natedame": {
     "avatar_url": "67608345",
     "github": "natedame",
@@ -3677,7 +3711,7 @@
   "nick-mccord": {
     "avatar_url": "102171522",
     "github": "nick-mccord",
-    "linkedin": "nicholasmccord",
+    "linkedin": "npmccord",
     "name": "Nick McCord",
     "teams": {
       "2025": [
