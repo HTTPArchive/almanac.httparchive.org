@@ -2,21 +2,16 @@
 ## Custom Web Almanac GitHub action ##
 ######################################
 #
-# Phase 2 placeholder: deploys the static Astro build to a dedicated Firebase Hosting
-# site inside the `httparchive` GCP project (separate from the default `httparchive.org` site).
-#
-# Before enabling `push` on `main`:
-#   1. Apply the WIF pool (`HTTPArchive/infra/terraform/wif`).
-#   2. Apply `almanac_wif_firebase_hosting` IAM bindings (`tech-report-apis/terraform/iam.tf`).
+# Deploys the static Astro build to the `almanac-httparchive` Firebase Hosting site
+# inside the `httparchive` GCP project on every push to `main` (keyless WIF).
 #
 name: Deploy to Production (Firebase Hosting)
 
 on:
   workflow_dispatch:
-  # Phase 2 cutover: uncomment once Direct WIF is applied and verified.
-  # push:
-  #   branches:
-  #     - main
+  push:
+    branches:
+      - main
 
 permissions:
   checks: write

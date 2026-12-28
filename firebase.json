@@ -124,13 +124,13 @@
         "type": 301
       },
       {
-        "regex": "^/static/images/20(\\d{2})/http2/(.+)$",
-        "destination": "/static/images/20$1/http/$2",
+        "source": "/static/images/:year/http2/:rest*",
+        "destination": "/static/images/:year/http/:rest*",
         "type": 301
       },
       {
-        "regex": "^/static/images/2019/(privacy|jamstack|capabilities)/(.+)$",
-        "destination": "/static/images/2020/$1/$2",
+        "regex": "^/static/images/2019/(?<chap>privacy|jamstack|capabilities)/(?<rest>.+)$",
+        "destination": "/static/images/2020/:chap/:rest",
         "type": 301
       },
       {
@@ -144,18 +144,23 @@
         "type": 301
       },
       {
-        "regex": "^/(zh|zh-hans|zh-chs|zh-cn|ZH|ZH-HANS|ZH-CHS|ZH-CN)/?$",
+        "regex": "^/(zh|zh-hans|zh-chs|zh-cn|ZH|ZH-HANS|ZH-CHS|ZH-CN|zh-HANS|zh-CHS)/?$",
         "destination": "/zh-CN/",
         "type": 302
       },
       {
-        "regex": "^/(zh-hant|zh-cht|zh-tw|ZH-HANT|ZH-CHT|ZH-TW)/?$",
+        "regex": "^/(zh-hant|zh-cht|zh-tw|ZH-HANT|ZH-CHT|ZH-TW|zh-HANT|zh-CHT)/?$",
         "destination": "/zh-TW/",
         "type": 302
       },
       {
-        "regex": "^/(de|en|es|fr|hi|it|ja|nl|pl|pt|ru|tr|uk|zh-CN|zh-TW)/?$",
-        "destination": "/$1/2025/",
+        "regex": "^/(EN|en-[A-Za-z]+|EN-[A-Za-z]+)/?$",
+        "destination": "/en/",
+        "type": 302
+      },
+      {
+        "regex": "^/(?<lang>de|en|es|fr|hi|it|ja|nl|pl|pt|ru|tr|uk|zh-CN|zh-TW)/?$",
+        "destination": "/:lang/2025/",
         "type": 302
       },
       {

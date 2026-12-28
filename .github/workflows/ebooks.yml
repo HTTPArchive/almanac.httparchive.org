@@ -1,0 +1,100 @@
+######################################
+## Custom Web Almanac GitHub action ##
+######################################
+#
+# Generates PDF ebooks using Prince + CJK fonts + pdftk against the local
+# Firebase Hosting emulator and uploads them to gs://httparchive/almanac/ebooks/.
+#
+name: Generate and Upload Ebooks
+
+on:
+  workflow_dispatch:
+  # Phase 2 cutover: uncomment once the Cloud Build trigger is disabled.
+  # push:
+  #   branches:
+  #     - main
+  #   paths:
+  #     - 'src/content/**'
+  #     - 'src/config/**'
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  ebooks:
+    name: Build and Upload PDF Ebooks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    if: github.repository == 'HTTPArchive/almanac.httparchive.org'
+    steps:
+      - name: Checkout branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '26'
+          cache: 'npm'
+          cache-dependency-path: src/package-lock.json
+
+      - name: Install dependencies
+        working-directory: src
+        run: npm ci
+
+      - name: Update asset timestamps
+        working-directory: src
+        run: npm run timestamps
+
+      - name: Build Astro site
+        working-directory: src
+        run: npm run astro:build
+
+      - name: Install Prince, CJK fonts, and pdftk
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y fonts-ipafont-gothic fonts-arphic-uming fonts-unfonts-core pdftk gdebi-core wget
+          PRINCE_DEB="prince_16.2-1_ubuntu24.04_amd64.deb"
+          wget -q "https://www.princexml.com/download/${PRINCE_DEB}" -P /tmp
+          sudo gdebi --non-interactive "/tmp/${PRINCE_DEB}"
+
+      - name: Generate PDF ebooks via Firebase Hosting emulator
+        run: |
+          set -euo pipefail
+          npx -y firebase-tools@latest emulators:start --only hosting --project httparchive \
+            > "${RUNNER_TEMP}/firebase-emulator.log" 2>&1 &
+          EMU_PID=$!
+          trap 'kill "${EMU_PID}" 2>/dev/null || true; wait "${EMU_PID}" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do
+            if curl -sf http://127.0.0.1:8080/robots.txt > /dev/null; then
+              break
+            fi
+            if ! kill -0 "${EMU_PID}" 2>/dev/null; then
+              cat "${RUNNER_TEMP}/firebase-emulator.log"
+              exit 1
+            fi
+            sleep 1
+          done
+          mkdir -p src/static/pdfs
+          npm --prefix src run ebooks
+
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3
+        with:
+          project_id: httparchive
+          service_account: firebase-hosting-deploy@httparchive.iam.gserviceaccount.com
+          workload_identity_provider: >-
+            projects/390347019852/locations/global/workloadIdentityPools/httparchive/providers/github-actions
+
+      - name: Upload ebooks to GCS
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          pdfs=(src/static/pdfs/web_almanac_*.pdf)
+          if [[ ${#pdfs[@]} -gt 0 ]]; then
+            gcloud storage cp "${pdfs[@]}" gs://httparchive/almanac/ebooks/
+            echo "Uploaded ${#pdfs[@]} PDF(s) to GCS"
+          else
+            echo "Warning: no ebooks found to upload"
+          fi
