@@ -11,6 +11,7 @@
     "test:server": "node --test server/tests/*.test.mjs",
     "dev": "astro dev",
     "build": "npm run astro:build",
+    "gcp-build": "",
     "astro:build": "astro build && npx pagefind --site dist --exclude-selectors \"[data-pagefind-ignore]\"",
     "figure-images": "node ./tools/generate/generate_figure_images",
     "figure-descriptions": "node ./tools/generate/generate_figure_descriptions",
