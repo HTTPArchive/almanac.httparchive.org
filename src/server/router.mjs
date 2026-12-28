@@ -660,7 +660,7 @@ export function createRequestHandler(options = {}) {
       if (file) {
         sendFile(res, req, file, pathname, {
           contentType: 'text/html; charset=utf-8',
-          routeType: page === 'search' ? 'search' : 'default',
+          routeType: 'default',
           fileIndex,
         });
       } else {
@@ -801,7 +801,37 @@ export function createRequestHandler(options = {}) {
         return;
       }
 
-      // 12c. Known year pages: table-of-contents, contributors, methodology, ebook
+      // 12c. Static ebook variant routes: /<lang>/<year>/ebook/(print|printer|cover)
+      const ebookVariantMatch = rest.match(/^ebook\/(print|printer|cover)(\/?)$/);
+      if (ebookVariantMatch) {
+        const [, variant, trailingSlash] = ebookVariantMatch;
+        if (trailingSlash === '/') {
+          sendRedirect(res, 302, `/${lang}/${year}/ebook/${variant}`);
+          return;
+        }
+        const file = resolvePageFile(distDir, `${lang}/${year}/ebook/${variant}`, fileIndex);
+        if (file) {
+          sendFile(res, req, file, pathname, {
+            contentType: 'text/html; charset=utf-8',
+            routeType: 'default',
+            fileIndex,
+          });
+          return;
+        }
+        const enFile = resolvePageFile(
+          distDir,
+          `${config.defaultLanguage}/${year}/ebook/${variant}`,
+          fileIndex
+        );
+        if (lang !== config.defaultLanguage && enFile) {
+          sendRedirect(res, 302, `/${config.defaultLanguage}/${year}/ebook/${variant}${search}`);
+          return;
+        }
+        send404(res, req, lang, distDir, config, fileIndex);
+        return;
+      }
+
+      // 12d. Known year pages: table-of-contents, contributors, methodology, ebook
       const pageSlashMatch = rest.match(/^([^/]+)(\/?)$/);
       if (pageSlashMatch && YEAR_PAGES.has(pageSlashMatch[1])) {
         const [, page, trailingSlash] = pageSlashMatch;

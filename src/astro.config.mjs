@@ -62,7 +62,8 @@ function almanacStaticAssets() {
         });
       },
       'astro:build:done': async ({ dir }) => {
-        const outStaticDir = path.join(fileURLToPath(dir), 'static');
+        const outDir = fileURLToPath(dir);
+        const outStaticDir = path.join(outDir, 'static');
         await fs.promises.rm(outStaticDir, { recursive: true, force: true });
         await fs.promises.cp(STATIC_SRC_DIR, outStaticDir, {
           recursive: true,
@@ -73,6 +74,10 @@ function almanacStaticAssets() {
             return !EXCLUDED_STATIC_DIRS.has(top);
           },
         });
+        const en404 = path.join(outDir, 'en', '404', 'index.html');
+        if (fs.existsSync(en404)) {
+          await fs.promises.copyFile(en404, path.join(outDir, '404.html'));
+        }
       },
     },
   };

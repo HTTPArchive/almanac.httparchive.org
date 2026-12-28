@@ -90,7 +90,7 @@ export function loadConfig(options = {}) {
   }
 
   const config = {
-    defaultYear: DEFAULT_YEAR,
+    defaultYear: supportedYears.at(-1) || DEFAULT_YEAR,
     defaultLanguage,
     languageAliases,
     supportedYears,

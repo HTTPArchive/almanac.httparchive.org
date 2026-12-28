@@ -1,5 +1,5 @@
 /**
- * Entrypoint for the pure Node.js 24 HTTP server for almanac.httparchive.org.
+ * Entrypoint for the pure Node.js 26 HTTP server for almanac.httparchive.org.
  * Exports createServer() and handleRequest() for testing without open ports.
  */
 

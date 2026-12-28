@@ -1,7 +1,7 @@
 /**
  * Route-specific Content-Security-Policy and security headers.
- * Mirrors the Python Flask-Talisman policies while adding 'wasm-unsafe-eval'
- * on /<lang>/search for Pagefind WebAssembly execution.
+ * Mirrors the Python Flask-Talisman policies while running Pagefind search
+ * under DEFAULT_CSP ('wasm-unsafe-eval').
  */
 
 export const DEFAULT_CSP = {
@@ -30,47 +30,6 @@ export const DEFAULT_CSP = {
     'www.googletagmanager.com',
   ],
   'object-src': ["'self'"],
-  'base-uri': ["'none'"],
-};
-
-export const SEARCH_CSP = {
-  'default-src': ["'self'"],
-  'style-src': ["'self'", "'unsafe-inline'"],
-  'script-src': [
-    "'self'",
-    '*.google-analytics.com',
-    'www.googletagmanager.com',
-    "'unsafe-inline'",
-    "'wasm-unsafe-eval'",
-  ],
-  'font-src': ["'self'"],
-  'connect-src': [
-    "'self'",
-    '*.google-analytics.com',
-    'syndicatedsearch.goog',
-    'www.googletagmanager.com',
-    '*.adtrafficquality.google',
-  ],
-  'img-src': [
-    "'self'",
-    '*.google-analytics.com',
-    'www.google.com',
-    'www.googletagmanager.com',
-    'www.googleapis.com',
-    '*.google.com',
-    '*.gstatic.com',
-    'ssl.gstatic.com',
-    '*.adtrafficquality.google',
-    'data:',
-  ],
-  'frame-src': [
-    "'self'",
-    'cse.google.com',
-    'syndicatedsearch.goog',
-    'www.googletagmanager.com',
-    '*.adtrafficquality.google',
-  ],
-  'object-src': ["'none'"],
   'base-uri': ["'none'"],
 };
 
@@ -141,7 +100,6 @@ export const XML_CSP = {
 
 const CSP_BY_ROUTE_TYPE = {
   default: DEFAULT_CSP,
-  search: SEARCH_CSP,
   stories: STORIES_CSP,
   embeds: EMBEDS_CSP,
   xml: XML_CSP,
@@ -165,7 +123,7 @@ export function formatCsp(policy) {
 
 /**
  * Return security headers for the given route type.
- * @param {'default' | 'search' | 'stories' | 'embeds' | 'xml'} [routeType='default']
+ * @param {'default' | 'stories' | 'embeds' | 'xml'} [routeType='default']
  * @returns {Record<string, string>}
  */
 export function getSecurityHeaders(routeType = 'default') {
@@ -178,7 +136,7 @@ export function getSecurityHeaders(routeType = 'default') {
     'Referrer-Policy': 'strict-origin-when-cross-origin',
   };
 
-  if (routeType !== 'stories' && routeType !== 'search') {
+  if (routeType !== 'stories') {
     headers['X-Frame-Options'] = 'SAMEORIGIN';
   }
 

@@ -286,7 +286,8 @@ describe('HTTP routes and redirects', () => {
     const search = await assertRoute('/en/search', 200);
     const csp = search.headers.get('content-security-policy');
     assert.ok(csp.includes("'wasm-unsafe-eval'"), 'search CSP must allow wasm-unsafe-eval');
-    assert.equal(search.headers.get('x-frame-options'), null);
+    assert.ok(!csp.includes('cse.google.com'), 'search CSP must not include legacy Google CSE');
+    assert.equal(search.headers.get('x-frame-options'), 'SAMEORIGIN');
 
     await assertRoute('/en/search/', 301, '/en/search');
     await assertRoute('/en/2020/search', 301, '/en/search');
@@ -308,11 +309,16 @@ describe('HTTP routes and redirects', () => {
     assert.ok(body.length > 0);
   });
 
-  it('routes ebook query params to built variants', async () => {
+  it('routes ebook query params and static variant paths to built variants', async () => {
     const base = await assertRoute('/en/2025/ebook', 200);
     const cover = await assertRoute('/en/2025/ebook?cover', 200);
     const print = await assertRoute('/en/2025/ebook?print', 200);
     const printer = await assertRoute('/en/2025/ebook?print&printer', 200);
+
+    await assertRoute('/en/2025/ebook/cover', 200);
+    await assertRoute('/en/2025/ebook/print', 200);
+    await assertRoute('/en/2025/ebook/printer', 200);
+    await assertRoute('/en/2025/ebook/print/', 302, '/en/2025/ebook/print');
 
     const [baseLen, coverLen, printLen, printerLen] = await Promise.all([
       (await base.text()).length,
