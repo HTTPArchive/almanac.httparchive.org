@@ -1228,6 +1228,8 @@ p.copyright a {
     position: absolute;
     display: none;
     flex-direction: column;
+    align-items: center;
+    margin: 0;
     top: 100%;
     left: -20px; /* overcome the parent container's 20px side padding */
     right: -20px; /* overcome the parent container's 20px side padding */
@@ -1423,29 +1425,6 @@ p.copyright a {
   display: flex;
 }
 
-@supports (position-area: block-end) {
-  .nav-dropdown-list[popover] {
-    inset: auto;
-    margin: 0;
-    position-area: block-end span-inline-end;
-    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
-  }
-
-  .footer .nav-dropdown-list[popover] {
-    position-area: block-start span-inline-end;
-  }
-}
-
-@supports not (position-area: block-end) {
-  .nav-dropdown-list[popover] {
-    position: fixed;
-    inset: 0;
-    margin: auto;
-    max-height: 80dvh;
-    overflow-y: auto;
-  }
-}
-
 .footer .nav-dropdown-list[popover]:popover-open,
 .footer .nav-dropdown-list {
   bottom: 56px;
@@ -1468,6 +1447,40 @@ p.copyright a {
 
 .footer .nav-dropdown-list.align-center {
   border-radius: 29px 29px 0 0;
+}
+
+@supports (position-area: block-end) {
+  .nav-dropdown-list[popover] {
+    inset: auto;
+    margin: -1px 0 0;
+    max-height: min(75dvh, 600px);
+    overflow-y: auto;
+    position-area: block-end span-inline-end;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+  }
+
+  .nav-dropdown-list.align-right[popover] {
+    position-area: block-end span-inline-start;
+  }
+
+  .footer .nav-dropdown-list[popover] {
+    margin: 0 0 -1px;
+    position-area: block-start span-inline-end;
+  }
+
+  .footer .nav-dropdown-list.align-right[popover] {
+    position-area: block-start span-inline-start;
+  }
+}
+
+@supports not (position-area: block-end) {
+  .nav-dropdown-list[popover] {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    max-height: 80dvh;
+    overflow-y: auto;
+  }
 }
 
 .nav-dropdown-list li {

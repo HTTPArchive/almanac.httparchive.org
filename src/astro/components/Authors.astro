@@ -80,7 +80,7 @@ function normalizeBio(raw: unknown): string {
                       <title id={`author-${author}-mastodon`}>{t(lang, 'onMastodon', { mastodonHandle: authordata.mastodon })}</title>
                       <use href="#mastodon-logo"></use>
                     </svg>
-                    @{authordata.mastodon}
+                    {authordata.mastodon.startsWith('http') ? authordata.mastodon : `@${authordata.mastodon}`}
                   </a>
                 )}
                 {authordata.bluesky && (

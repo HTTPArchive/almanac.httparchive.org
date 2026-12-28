@@ -76,7 +76,7 @@ const logoHtml = t(lang, 'web_almanac_logo') || `<span class="logo-text">The Web
       <span set:html={t(lang, 'copyright')} />
       <br />
       <a class="accessibility-statement" href={`/${lang}/accessibility-statement`}>{t(lang, 'accessibility_statement')}</a>
-      <span class="footer-bullet">&bull;</span>
+      {' '}<span class="footer-bullet">&bull;</span>{' '}
       <a class="rss-feed" href={`/${lang}/rss.xml`}>{t(lang, 'rss_feed')}</a>
     </p>
     <a class="ha-logo not-mobile" href="https://httparchive.org/" aria-labelledby="ha-logo-footer">
