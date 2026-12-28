@@ -5,7 +5,13 @@ import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const STATIC_SRC_DIR = path.join(__dirname, 'static');
-const WEB_VITALS_SRC = path.join(__dirname, 'node_modules', 'web-vitals', 'dist', 'web-vitals.iife.js');
+const WEB_VITALS_SRC = path.join(
+  __dirname,
+  'node_modules',
+  'web-vitals',
+  'dist',
+  'web-vitals.attribution.iife.js'
+);
 const EXCLUDED_STATIC_DIRS = new Set(['html', 'pdfs']);
 
 const MIME_TYPES = {

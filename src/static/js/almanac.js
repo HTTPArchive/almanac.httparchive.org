@@ -22,13 +22,16 @@ function handleSelectSwitchers() {
       let selectedValue = e.target.value;
       const safeMatch =
         /^\/(?:[a-zA-Z0-9._~/-]*)(?:#[a-zA-Z0-9._~-]*)?$/.exec(selectedValue);
-      if (
-        safeMatch &&
-        !safeMatch[0].startsWith('//') &&
-        safeMatch[0] !== window.location.pathname
-      ) {
-        e.target.value = window.location.pathname;
-        window.location.assign(safeMatch[0]);
+      if (safeMatch && !safeMatch[0].startsWith('//')) {
+        const targetUrl = new URL(safeMatch[0], window.location.origin);
+        if (targetUrl.origin === window.location.origin) {
+          e.target.value = window.location.pathname;
+          if (targetUrl.pathname !== window.location.pathname) {
+            window.location.pathname = targetUrl.pathname;
+          } else if (targetUrl.hash && targetUrl.hash !== window.location.hash) {
+            window.location.hash = targetUrl.hash;
+          }
+        }
       }
     });
   }
