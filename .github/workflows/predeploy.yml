@@ -29,15 +29,18 @@ jobs:
   build:
     name: Update Timestamps and Generate Ebooks
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
     steps:
     - name: Checkout branch
       uses: actions/checkout@v7
     - name: Setup Node.js for use with actions
-      uses: actions/setup-node@v6
+      uses: actions/setup-node@v7
       with:
         node-version: '24'
     - name: Set up Python 3.12
-      uses: actions/setup-python@v6
+      uses: actions/setup-python@v7
       with:
         python-version: '3.12'
     - name: Install Asian Fonts
