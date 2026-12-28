@@ -19,9 +19,6 @@ jobs:
     name: Build and Test Website
     runs-on: ubuntu-latest
     if: github.repository == 'HTTPArchive/almanac.httparchive.org'
-    permissions:
-      contents: read
-      pull-requests: write
     steps:
     - name: Checkout branch
       uses: actions/checkout@v7
@@ -87,19 +84,56 @@ jobs:
         configPath: .github/lighthouse/lighthouse-config-dev.json
         uploadArtifacts: true # save results as an action artifacts
         temporaryPublicStorage: true # upload lighthouse report to the temporary storage
-    - name: Authenticate to Google Cloud
+    - name: Upload dist artifact for preview
       if: |
         github.event_name == 'pull_request' &&
         github.event.pull_request.head.repo.full_name == github.repository &&
         github.actor != 'dependabot[bot]'
+      uses: actions/upload-artifact@v7
+      with:
+        name: almanac-dist
+        path: src/dist
+        retention-days: 1
+    - name: Show Lighthouse outputs
+      run: |
+        # All results by URL:
+        echo '${{ steps.LHCIAction.outputs.manifest }}' | jq -r '.[] | (.summary|tostring) + " - " + .url'
+    - name: Stop server
+      if: always()
+      run: |
+        if [ -f "${RUNNER_TEMP}/almanac-server.pid" ]; then
+          kill "$(cat "${RUNNER_TEMP}/almanac-server.pid")" 2>/dev/null || true
+          rm -f "${RUNNER_TEMP}/almanac-server.pid"
+        fi
+
+  preview:
+    name: Deploy Firebase Hosting Preview
+    runs-on: ubuntu-latest
+    needs: build
+    if: |
+      github.event_name == 'pull_request' &&
+      github.repository == 'HTTPArchive/almanac.httparchive.org' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.actor != 'dependabot[bot]'
+    environment:
+      name: preview
+      url: ${{ steps.firebase-preview.outputs.url }}
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+    - name: Checkout branch
+      uses: actions/checkout@v7
+    - name: Download built site artifact
+      uses: actions/download-artifact@v7
+      with:
+        name: almanac-dist
+        path: src/dist
+    - name: Authenticate to Google Cloud
       uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3
       with:
         credentials_json: '${{ secrets.GCP_SA_KEY }}'
     - name: Deploy to Firebase Hosting Preview Channel
-      if: |
-        github.event_name == 'pull_request' &&
-        github.event.pull_request.head.repo.full_name == github.repository &&
-        github.actor != 'dependabot[bot]'
       id: firebase-preview
       run: |
         set -o pipefail
@@ -126,17 +160,6 @@ jobs:
           ${{ steps.firebase-preview.outputs.url }}
 
           <sub>(expires in 7 days)</sub>
-    - name: Show Lighthouse outputs
-      run: |
-        # All results by URL:
-        echo '${{ steps.LHCIAction.outputs.manifest }}' | jq -r '.[] | (.summary|tostring) + " - " + .url'
-    - name: Stop server
-      if: always()
-      run: |
-        if [ -f "${RUNNER_TEMP}/almanac-server.pid" ]; then
-          kill "$(cat "${RUNNER_TEMP}/almanac-server.pid")" 2>/dev/null || true
-          rm -f "${RUNNER_TEMP}/almanac-server.pid"
-        fi
 
   dependabot:
     name: Dependabot auto-merge
