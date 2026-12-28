@@ -143,11 +143,16 @@ jobs:
         CHANNEL_ID="pr${{ github.event.pull_request.number }}-${{ github.head_ref }}"
         CHANNEL_ID="${CHANNEL_ID//[^a-zA-Z0-9_-]/-}"
         CHANNEL_ID="${CHANNEL_ID:0:30}"
-        npx -y firebase-tools@latest hosting:channel:deploy "$CHANNEL_ID" \
+        if ! npx -y firebase-tools@latest hosting:channel:deploy "$CHANNEL_ID" \
           --only almanac-httparchive \
           --expires 7d \
           --project httparchive \
-          --non-interactive 2>&1 | tee /tmp/firebase-deploy.log
+          --non-interactive 2>&1 | tee /tmp/firebase-deploy.log; then
+          echo "::group::firebase-debug.log"
+          tail -n 80 firebase-debug.log 2>/dev/null || true
+          echo "::endgroup::"
+          exit 1
+        fi
         PREVIEW_URL=$(grep -oE 'https://almanac-httparchive--[^ ]+\.web\.app' \
           /tmp/firebase-deploy.log | head -n 1 || true)
         echo "url=$PREVIEW_URL" >> "$GITHUB_OUTPUT"
