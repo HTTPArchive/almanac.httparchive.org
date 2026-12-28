@@ -55,4 +55,8 @@ jobs:
           credentials_json: '${{ secrets.GCP_SA_KEY }}'
 
       - name: Deploy to Firebase Hosting (Live)
-        run: npx -y firebase-tools@latest deploy --only "hosting:${FIREBASE_HOSTING_SITE}" --project httparchive --non-interactive
+        run: |
+          npx -y firebase-tools@latest deploy \
+            --only "hosting:${FIREBASE_HOSTING_SITE}" \
+            --project httparchive \
+            --non-interactive
