@@ -68,14 +68,9 @@ if [ "${production}" == "1" ]; then
 
 elif [ "${RUN_TYPE}" == "pull_request" ] && [ -n "${COMMIT_SHA}" ]; then
 
-    # If this is part of pull request then get list of changed files
-    git pull --quiet
-    git checkout main
-    CHANGED_FILES=$(git diff --name-only "main...${COMMIT_SHA}" --diff-filter=d content astro | grep -Ev '(\.(json|mjs|js|ts|css|scss)$|base_|sitemap|error|stories|/embeds/|/components/|/layouts/|/lib/|/tests/|/i18n/)' || true)
+    # Diff against origin/main directly without switching branches (works on detached HEAD)
+    CHANGED_FILES=$(git diff --name-only "origin/main...HEAD" --diff-filter=d content astro | grep -Ev '(\.(json|mjs|js|ts|css|scss)$|base_|sitemap|error|stories|/embeds/|/components/|/layouts/|/lib/|/tests/|/i18n/)' || true)
     echo "Changed files: ${CHANGED_FILES}"
-
-    # Switch back to the pull request commit
-    git checkout --progress --force "${COMMIT_SHA}"
 
     if [ -n "${CHANGED_FILES}" ]; then
       # Transform src/content/ and src/astro/ files to http://127.0.0.1:8080 URLs

@@ -58,11 +58,13 @@ jobs:
     - name: Install pdftk
       if: ${{ github.event.inputs.ebooks == 'true' }}
       run: sudo apt install pdftk
-    - name: Install dependencies and build site
+    - name: Install dependencies
       working-directory: src
-      run: |
-        npm ci
-        npm run astro:build
+      run: npm ci
+    - name: Build Astro site
+      if: ${{ github.event.inputs.ebooks == 'true' }}
+      working-directory: src
+      run: npm run astro:build
     - name: Start server
       if: ${{ github.event.inputs.ebooks == 'true' }}
       working-directory: src
