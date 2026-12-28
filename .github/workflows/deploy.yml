@@ -6,14 +6,14 @@
 # site inside the `httparchive` GCP project (separate from the default `httparchive.org` site).
 #
 # Before enabling `push` on `main`:
-#   1. Add `firebase.json` (with `"site": "almanac-httparchive"`) and `.firebaserc`.
-#   2. Add the `GCP_SA_KEY` repository secret (Firebase Hosting Admin on `httparchive`).
+#   1. Apply the WIF pool (`HTTPArchive/infra/terraform/wif`).
+#   2. Apply `almanac_wif_firebase_hosting` IAM bindings (`tech-report-apis/terraform/iam.tf`).
 #
 name: Deploy to Production (Firebase Hosting)
 
 on:
   workflow_dispatch:
-  # Phase 2 cutover: uncomment once the Hosting site, firebase.json, and GCP_SA_KEY are ready.
+  # Phase 2 cutover: uncomment once Direct WIF is applied and verified.
   # push:
   #   branches:
   #     - main
@@ -21,6 +21,7 @@ on:
 permissions:
   checks: write
   contents: read
+  id-token: write
 
 env:
   FIREBASE_HOSTING_SITE: 'almanac-httparchive'
@@ -30,9 +31,6 @@ jobs:
     name: Build and Deploy to Firebase Hosting (Production)
     runs-on: ubuntu-latest
     if: github.repository == 'HTTPArchive/almanac.httparchive.org'
-    environment:
-      name: production
-      url: https://almanac-httparchive.web.app
     steps:
       - name: Checkout branch
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -55,7 +53,9 @@ jobs:
       - name: Authenticate to Google Cloud
         uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3
         with:
-          credentials_json: '${{ secrets.GCP_SA_KEY }}'
+          project_id: httparchive
+          workload_identity_provider: >-
+            projects/390347019852/locations/global/workloadIdentityPools/httparchive/providers/github-actions
 
       - name: Deploy to Firebase Hosting (Live)
         run: |
