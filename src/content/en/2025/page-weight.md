@@ -953,7 +953,7 @@ Although this year's slight decline in correctly minified CSS is somewhat, it is
 
 The sensible use of caching rules can help mitigate excessive page weight. When a common resource is cached locally by the browser, it does not need to be downloaded again as visitors navigate that website or even when they return later. This results in fewer network requests and faster page loads.
 
-Naturally, this doesn't entirely mitigate the issue of heavy resources which still have to be requested and downloaded at least once.
+Naturally, this doesn't entirely mitigate the issue of heavy resources, which still have to be requested and downloaded at least once.
 
 Caching is most effective for static resources, ones that are unlikely to change between requests.
 
