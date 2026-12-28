@@ -86,8 +86,8 @@ tocHtml: |-
         </p>
 
         <div class="code-block floating-card">
-          
-          
+
+
           <pre role="region" aria-label="color-contrast.sql" tabindex="0"><code class="sql language-sql"><span class="keyword">SELECT</span>
   client,
   is_root_page,
@@ -122,7 +122,7 @@ tocHtml: |-
     <section>
         <h3 id="websites"><a href="#websites" class="anchor-link">Сайты</a></h3>
 
-        
+
         <p>
           В наборе данных содержится 16 935 953 веб-сайта. Из них 16 130 357 - это мобильные сайты, а 12 740 973 - десктопные. Большинство сайтов присутствуют в обеих категориях.
         </p>
@@ -198,7 +198,7 @@ tocHtml: |-
             <td>Эмулятор Moto G4</td>
           </tr>
 
-          
+
           <tr>
             <td>Пользовательский агент</td>
             <td>

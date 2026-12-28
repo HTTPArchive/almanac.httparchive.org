@@ -34,7 +34,13 @@ export function escapeAttr(value: string): string {
 }
 
 export function stripTags(html: string): string {
-  return html.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+  let result = html;
+  let prev: string;
+  do {
+    prev = result;
+    result = result.replace(/<[^>]*>/g, '');
+  } while (result !== prev);
+  return result.replace(/[<>]/g, '').replace(/\s+/g, ' ').trim();
 }
 
 /**

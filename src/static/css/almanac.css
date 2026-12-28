@@ -544,7 +544,7 @@ footer .nav {
   align-items: center;
 }
 
-header nav ul:not([popover]):not(.menu),
+header nav ul:not([popover], .menu),
 footer nav ul:not([popover]) {
   display: flex;
   align-items: center;

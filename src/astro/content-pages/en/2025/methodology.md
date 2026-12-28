@@ -117,8 +117,8 @@ tocHtml: |-
         </p>
 
         <div class="code-block floating-card">
-          
-          
+
+
           <pre role="region" aria-label="color-contrast.sql" tabindex="0"><code class="sql language-sql"><span class="keyword">SELECT</span>
   client,
   is_root_page,

@@ -86,8 +86,8 @@ tocHtml: |-
         </p>
 
         <div class="code-block floating-card">
-          
-          
+
+
           <pre role="region" aria-label="color-contrast.sql" tabindex="0"><code class="sql language-sql"><span class="keyword">SELECT</span>
   client,
   is_root_page,
@@ -122,7 +122,7 @@ tocHtml: |-
     <section>
         <h3 id="websites"><a href="#websites" class="anchor-link">ウェブサイト</a></h3>
 
-        
+
         <p>
           データセットには16,935,953のウェブサイトが含まれています。そのうち、16,130,357はモバイルウェブサイトで、12,740,973はデスクトップウェブサイトです。ほとんどのウェブサイトは、モバイルおよびデスクトップの両方のサブセットに含まれています。
         </p>
@@ -198,7 +198,7 @@ tocHtml: |-
             <td>エミュレートされたMoto G4</td>
           </tr>
 
-          
+
           <tr>
             <td>ユーザーエージェント</td>
             <td>

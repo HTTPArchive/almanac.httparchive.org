@@ -86,14 +86,16 @@ tocHtml: |-
         </p>
 
         <div class="code-block floating-card">
-          
-          
+
+
           <pre role="region" aria-label="bytes_2021.sql" tabindex="0"><code class="sql language-sql"><span class="comment">#standardSQL</span>
 <span class="comment"># 1ページあたりのJSリクエストバイトの合計(2021)</span>
 <span class="keyword">SELECT</span>
   percentile,
   _TABLE_SUFFIX <span class="keyword">AS</span> client,
+<!-- markdownlint-disable MD011 -->
   <span class="function call">APPROX_QUANTILES</span>(bytesJs / <span class="constant numeric">1024</span>, <span class="constant numeric">1000</span>)[<span class="function call">OFFSET</span>(percentile <span class="keyword operator">*</span> <span class="constant numeric">10</span>)] <span class="keyword">AS</span> js_kilobytes
+<!-- markdownlint-enable MD011 -->
 <span class="keyword">FROM</span>
   <span class="string">`httparchive.summary_pages.2021_07_01_*`</span>,
   <span class="function call">UNNEST</span>([<span class="constant numeric">10</span>, <span class="constant numeric">25</span>, <span class="constant numeric">50</span>, <span class="constant numeric">75</span>, <span class="constant numeric">90</span>, <span class="constant numeric">100</span>]) <span class="keyword">AS</span> percentile

@@ -86,8 +86,8 @@ tocHtml: |-
         </p>
 
         <div class="code-block floating-card">
-          
-          
+
+
           <pre role="region" aria-label="color-contrast.sql" tabindex="0"><code class="sql language-sql"><span class="keyword">SELECT</span>
   client,
   is_root_page,
@@ -122,7 +122,7 @@ tocHtml: |-
     <section>
         <h3 id="websites"><a href="#websites" class="anchor-link">Websites</a></h3>
 
-        
+
         <p>
           There are 16,935,953 websites in the dataset. Among those, 16,130,357 are mobile websites and 12,740,973 are desktop websites. Most websites are included in both the mobile and desktop subsets.
         </p>
@@ -198,7 +198,7 @@ tocHtml: |-
             <td>Emulated Moto G4</td>
           </tr>
 
-          
+
           <tr>
             <td>User Agent</td>
             <td>

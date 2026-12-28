@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const STATIC_SRC_DIR = path.join(__dirname, 'static');
+const WEB_VITALS_SRC = path.join(__dirname, 'node_modules', 'web-vitals', 'dist', 'web-vitals.iife.js');
 const EXCLUDED_STATIC_DIRS = new Set(['html', 'pdfs']);
 
 const MIME_TYPES = {
@@ -58,6 +59,11 @@ function almanacStaticAssets() {
             fs.createReadStream(filePath).pipe(res);
             return;
           }
+          if (urlPath === '/static/js/web-vitals.js' && fs.existsSync(WEB_VITALS_SRC)) {
+            res.setHeader('Content-Type', MIME_TYPES['.js']);
+            fs.createReadStream(WEB_VITALS_SRC).pipe(res);
+            return;
+          }
           return next();
         });
       },
@@ -77,6 +83,11 @@ function almanacStaticAssets() {
         const en404 = path.join(outDir, 'en', '404', 'index.html');
         if (fs.existsSync(en404)) {
           await fs.promises.copyFile(en404, path.join(outDir, '404.html'));
+        }
+        if (fs.existsSync(WEB_VITALS_SRC)) {
+          const outWebVitals = path.join(outStaticDir, 'js', 'web-vitals.js');
+          await fs.promises.mkdir(path.dirname(outWebVitals), { recursive: true });
+          await fs.promises.copyFile(WEB_VITALS_SRC, outWebVitals);
         }
       },
     },

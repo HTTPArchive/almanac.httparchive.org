@@ -12,13 +12,6 @@ export const getStaticPaths: GetStaticPaths = () => {
   return EMBEDS.map((embed) => ({ params: { embed } }));
 };
 
-function extractBlock(source: string, blockName: string): string {
-  const match = source.match(
-    new RegExp(`\\{%\\s*block\\s+${blockName}\\s*%\\}([\\s\\S]*?)\\{%\\s*endblock\\s*%\\}`)
-  );
-  return match ? match[1].trim() : '';
-}
-
 export const GET: APIRoute = ({ params }) => {
   const embed = params.embed || '';
   const templatePath = path.join(ASTRO_ROOT, 'legacy', 'en', '2022', 'embeds', `${embed}.html`);
@@ -26,35 +19,7 @@ export const GET: APIRoute = ({ params }) => {
     return new Response('Embed not found', { status: 404 });
   }
 
-  const raw = fs.readFileSync(templatePath, 'utf-8');
-  const title = extractBlock(raw, 'title') || 'Web Almanac Embed';
-  const description = extractBlock(raw, 'description') || '';
-  const body = extractBlock(raw, 'body').replace(/\s*nonce="\{\{\s*csp_nonce\(\)\s*\}\}"/g, '');
-
-  const html = `<!doctype html>
-<html lang="en" dir="ltr">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>${title}</title>
-    <meta name="description" content="${description.replaceAll('"', '&quot;')}" />
-    <meta name="robots" content="indexifembedded" />
-    <style>
-      main {
-        width: 600px;
-        max-width: 100%;
-        overflow: scroll;
-      }
-    </style>
-  </head>
-  <body data-pagefind-ignore>
-    <main>
-      ${body}
-    </main>
-  </body>
-</html>
-`;
-
+  const html = fs.readFileSync(templatePath, 'utf-8');
   return new Response(html, {
     headers: { 'Content-Type': 'text/html; charset=utf-8' },
   });

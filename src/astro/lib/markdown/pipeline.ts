@@ -204,10 +204,16 @@ export function parseFrontmatter(markdown: string): {
 }
 
 function slugifyHeading(text: string): string {
-  return text
+  let stripped = text;
+  let prev: string;
+  do {
+    prev = stripped;
+    stripped = stripped.replace(/<[^>]*>/g, '');
+  } while (stripped !== prev);
+  return stripped
+    .replace(/[<>]/g, '')
     .toLowerCase()
     .trim()
-    .replace(/<[^>]*>/g, '')
     .replace(/[^\p{L}\p{N}\s-]/gu, '')
     .replace(/\s+/g, '-')
     .replace(/-+/g, '-')

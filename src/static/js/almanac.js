@@ -20,9 +20,14 @@ function handleSelectSwitchers() {
 
       //Reset the selector back in case user uses Back button
       let selectedValue = e.target.value;
-      if (selectedValue && selectedValue !== window.location.pathname) {
+      if (
+        selectedValue &&
+        selectedValue.startsWith('/') &&
+        !selectedValue.startsWith('//') &&
+        selectedValue !== window.location.pathname
+      ) {
         e.target.value = window.location.pathname;
-        window.location = selectedValue;
+        window.location.assign(selectedValue);
       }
     });
   }

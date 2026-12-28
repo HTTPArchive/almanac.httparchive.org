@@ -1,16 +1,25 @@
-{% extends "base/embed.html" %}
-
-{% block title %}Structured Data : Sankey Chart | The Web Almanac by HTTP Archive{% endblock %}
-
-{% block description %}Sankey chart from 2022 Web Almanac Structure Data Chapter.{% endblock %}
-
-{% set metadata = {"authors":["cyberandy"]} %}
-
-{% block body %}
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Structured Data : Sankey Chart | The Web Almanac by HTTP Archive</title>
+    <meta name="description" content="Sankey chart from 2022 Web Almanac Structure Data Chapter." />
+    <meta name="robots" content="indexifembedded" />
+    <style>
+      main {
+        width: 600px;
+        max-width: 100%;
+        overflow: scroll;
+      }
+    </style>
+  </head>
+  <body data-pagefind-ignore>
+    <main>
 <div id="sankey_basic"></div>
 
-<script nonce="{{ csp_nonce() }}" src="https://www.gstatic.com/charts/loader.js"></script>
-<script nonce="{{ csp_nonce() }}">
+<script src="https://www.gstatic.com/charts/loader.js"></script>
+<script>
   google.charts.load('current', {'packages':['sankey']});
   google.charts.setOnLoadCallback(drawChart);
 
@@ -133,4 +142,6 @@
     chart.draw(data, options);
   }
 </script>
-{% endblock %}
+    </main>
+  </body>
+</html>
