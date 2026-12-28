@@ -19,6 +19,9 @@ jobs:
     name: Build and Test Website
     runs-on: ubuntu-latest
     if: github.repository == 'HTTPArchive/almanac.httparchive.org'
+    permissions:
+      contents: read
+      pull-requests: write
     steps:
     - name: Checkout branch
       uses: actions/checkout@v7
@@ -84,6 +87,45 @@ jobs:
         configPath: .github/lighthouse/lighthouse-config-dev.json
         uploadArtifacts: true # save results as an action artifacts
         temporaryPublicStorage: true # upload lighthouse report to the temporary storage
+    - name: Authenticate to Google Cloud
+      if: |
+        github.event_name == 'pull_request' &&
+        github.event.pull_request.head.repo.full_name == github.repository &&
+        github.actor != 'dependabot[bot]'
+      uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3
+      with:
+        credentials_json: '${{ secrets.GCP_SA_KEY }}'
+    - name: Deploy to Firebase Hosting Preview Channel
+      if: |
+        github.event_name == 'pull_request' &&
+        github.event.pull_request.head.repo.full_name == github.repository &&
+        github.actor != 'dependabot[bot]'
+      id: firebase-preview
+      run: |
+        set -o pipefail
+        CHANNEL_ID="pr${{ github.event.pull_request.number }}-${{ github.head_ref }}"
+        CHANNEL_ID="${CHANNEL_ID//[^a-zA-Z0-9_-]/-}"
+        CHANNEL_ID="${CHANNEL_ID:0:30}"
+        npx -y firebase-tools@latest hosting:channel:deploy "$CHANNEL_ID" \
+          --only almanac-httparchive \
+          --expires 7d \
+          --project httparchive \
+          --non-interactive 2>&1 | tee /tmp/firebase-deploy.log
+        PREVIEW_URL=$(grep -oE 'https://almanac-httparchive--[^ ]+\.web\.app' \
+          /tmp/firebase-deploy.log | head -n 1 || true)
+        echo "url=$PREVIEW_URL" >> "$GITHUB_OUTPUT"
+    - name: Comment Preview URL on PR
+      if: steps.firebase-preview.outputs.url != ''
+      uses: mshick/add-pr-comment@ec328af66588ab8f77cdeb2c264f14aba45bbf59 # v3
+      with:
+        message-id: firebase-preview
+        refresh-message-position: true
+        message: |
+          Visit the preview URL for this PR (updated for commit ${{ github.event.pull_request.head.sha }}):
+
+          ${{ steps.firebase-preview.outputs.url }}
+
+          <sub>(expires in 7 days)</sub>
     - name: Show Lighthouse outputs
       run: |
         # All results by URL:
