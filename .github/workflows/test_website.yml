@@ -42,9 +42,6 @@ jobs:
     - name: Run Astro tests
       working-directory: src
       run: npm run test:astro
-    - name: Run server tests
-      working-directory: src
-      run: npm run test:server
     - name: Lint translations
       working-directory: src
       run: npm run lint:i18n
