@@ -1,0 +1,383 @@
+---
+import type { LanguageConfig, YearConfig } from '../lib/types.ts';
+import { getContentIndex } from '../lib/content-index.ts';
+import {
+  getLocalizedChapterTitle,
+  getLocalizedPartTitle,
+  getYearOverride,
+  sortByLocale,
+  t,
+} from '../lib/i18n.ts';
+
+interface Props {
+  switcherName: 'header' | 'mobile' | 'footer' | 'mobile-footer';
+  lang: string;
+  year: string;
+  language: LanguageConfig;
+  yearConfig: YearConfig;
+  currentPath: string;
+  currentSlug?: string;
+  currentTitle?: string;
+  supportedLanguages: LanguageConfig[];
+  supportedYears: string[];
+  enSupportedYears: string[];
+  /** Function to build the URL for another lang or year of the current route */
+  buildUrl: (targetLang: string, targetYear: string) => string;
+}
+
+const {
+  switcherName,
+  lang,
+  year,
+  language,
+  yearConfig,
+  currentPath,
+  currentSlug = '',
+  currentTitle,
+  supportedLanguages,
+  supportedYears,
+  enSupportedYears,
+  buildUrl,
+} = Astro.props;
+
+const index = getContentIndex();
+const defaultYear = index.defaultYear;
+const allSupportedYears = [...index.getSupportedYears()].sort((a, b) => b.localeCompare(a));
+const isMobile = switcherName === 'mobile' || switcherName === 'mobile-footer';
+const isHome = currentPath === `/${lang}/${year}/` || currentPath === `/${lang}/${year}`;
+const isToc = currentSlug === 'table-of-contents';
+const isMethodology = currentSlug === 'methodology';
+const isContributors = currentSlug === 'contributors';
+const isSearch = currentSlug === 'search';
+const ebookSizeInMb = index.getEbookSizeInMb(lang, year);
+const foreword = String(getYearOverride(lang, year, 'foreword') ?? '').trim();
+
+const sortedLanguages = sortByLocale(
+  lang,
+  supportedLanguages.map((l) => ({ key: l.code, label: l.localName, lang: l }))
+).map((entry) => entry.lang);
+
+const showNonChapterNavLinks = year <= defaultYear;
+---
+{showNonChapterNavLinks && (
+  <>
+    <li><a href={`/${lang}/${year}/contributors`}>{t(lang, 'contributors_title')}</a></li>
+    <li><a href={`/${lang}/${year}/methodology`}>{t(lang, 'methodology_title')}</a></li>
+  </>
+)}
+
+<li>
+  {isMobile ? (
+    <form class="search-nav" action={`/${lang}/search`}>
+      <label for={`${switcherName}-search-box`} class="visually-hidden">{t(lang, 'search_title')}</label>
+      <input
+        id={`${switcherName}-search-box`}
+        class="search-input"
+        type="search"
+        name="q"
+        placeholder={t(lang, 'search_title')}
+        title={t(lang, 'search_title')}
+        aria-label={t(lang, 'search_title')}
+      />
+      <button class="search-button" type="submit">
+        <svg width="13" height="13" role="img" aria-labelledby={`${switcherName}-search-icon`}>
+          <title id={`${switcherName}-search-icon`}>{t(lang, 'search_title')}</title>
+          <use href="#search-logo"></use>
+        </svg>
+      </button>
+    </form>
+  ) : (
+    <>
+      <div class={`nav-dropdown ${switcherName} search-nav`}>
+        <button type="button" class="nav-dropdown-btn search-button" popovertarget={`${switcherName}-search-popover`}>
+          {t(lang, 'search_title')}
+        </button>
+        <ul id={`${switcherName}-search-popover`} popover="auto" class={`nav-dropdown-list align-right ${switcherName}-search`}>
+          <li class="nav-dropdown-list-part">
+            <form action={`/${lang}/search`}>
+              <label for={`${switcherName}-search-box`} class="visually-hidden">{t(lang, 'search_title')}</label>
+              <input
+                id={`${switcherName}-search-box`}
+                class="search-input"
+                type="search"
+                name="q"
+                placeholder={t(lang, 'search_title')}
+                title={t(lang, 'search_title')}
+                aria-label={t(lang, 'search_title')}
+              />
+              <button class="search-button" type="submit">
+                <svg width="13" height="13" role="img" aria-labelledby={`${switcherName}-search-icon`}>
+                  <title id={`${switcherName}-search-icon`}>{t(lang, 'search_title')}</title>
+                  <use href="#search-logo"></use>
+                </svg>
+              </button>
+            </form>
+          </li>
+        </ul>
+      </div>
+    </>
+  )}
+</li>
+
+{showNonChapterNavLinks && (
+  <li>
+    {isMobile ? (
+      <>
+        <a class="js-hide" href={`/${lang}/${year}/table-of-contents`}>{t(lang, 'table_of_contents_title')}</a>
+        <div class="table-of-contents-switcher js-enable hidden">
+          <label for={`table-of-contents-switcher-${switcherName}`} class="visually-hidden">
+            {t(lang, 'table_of_contents_switcher')}
+          </label>
+          <select id={`table-of-contents-switcher-${switcherName}`} data-label="toc-menu-mobile">
+            <option selected={isHome} disabled={isHome} value={`/${lang}/${year}/`}>{t(lang, 'home')}</option>
+            <option selected={isToc} disabled={isToc} value={`/${lang}/${year}/table-of-contents`}>{t(lang, 'table_of_contents_title')}</option>
+            {foreword.length > 0 && (
+              <option value={`/${lang}/${year}/table-of-contents#foreword`}>{t(lang, 'foreword_title')}</option>
+            )}
+            {yearConfig.outline.map((partConfig) =>
+              partConfig.chapters.map((chapterConfig) => {
+                const title = getLocalizedChapterTitle(lang, chapterConfig.slug, year) || chapterConfig.title;
+                if (chapterConfig.todo) {
+                  return <option disabled>{t(lang, 'chapter')} {chapterConfig.chapter_number}: {title}</option>;
+                }
+                const targetLang = index.chapterExists(lang, year, chapterConfig.slug) ? lang : 'en';
+                const isCurrent = currentTitle === title || currentSlug === chapterConfig.slug;
+                return (
+                  <option
+                    disabled={isCurrent}
+                    selected={isCurrent}
+                    value={`/${targetLang}/${year}/${chapterConfig.slug}`}
+                  >
+                    {t(lang, 'chapter')} {chapterConfig.chapter_number}: {title}
+                  </option>
+                );
+              })
+            )}
+            <option selected={isMethodology} disabled={isMethodology} value={`/${lang}/${year}/methodology`}>
+              {t(lang, 'methodology_title')}
+            </option>
+            <option selected={isContributors} disabled={isContributors} value={`/${lang}/${year}/contributors`}>
+              {t(lang, 'contributors_title')}
+            </option>
+            <option selected={isSearch} disabled={isSearch} value={`/${lang}/search`}>
+              {t(lang, 'search_title')}
+            </option>
+            {ebookSizeInMb > 0 && (
+              <option value={`https://cdn.httparchive.org/v1/static/almanac/ebooks/web_almanac_${year}_${lang}.pdf`} data-event="ebook-click">
+                {t(lang, 'ebook_download_short', { ebookSizeMb: ebookSizeInMb })}
+              </option>
+            )}
+          </select>
+        </div>
+      </>
+    ) : (
+      <>
+        <div class={`nav-dropdown ${switcherName} table-of-contents`}>
+          <button type="button" class="nav-dropdown-btn" popovertarget={`${switcherName}-toc-popover`} aria-label={t(lang, 'table_of_contents_title')}>
+            {t(lang, 'table_of_contents_title')}
+          </button>
+          <ul id={`${switcherName}-toc-popover`} popover="auto" class={`nav-dropdown-list ${switcherName}-list`}>
+            {isHome ? (
+              <li class="nav-dropdown-list-part nav-dropdown-list-current"><span>{t(lang, 'home')}</span></li>
+            ) : (
+              <li class="nav-dropdown-list-part"><a href={`/${lang}/${year}/`}>{t(lang, 'home')}</a></li>
+            )}
+            {isToc ? (
+              <li class="nav-dropdown-list-part nav-dropdown-list-current"><span>{t(lang, 'table_of_contents_title')}</span></li>
+            ) : (
+              <li class="nav-dropdown-list-part"><a href={`/${lang}/${year}/table-of-contents`}>{t(lang, 'table_of_contents_title')}</a></li>
+            )}
+            {foreword.length > 0 && (
+              <li class="nav-dropdown-list-chapter foreword">
+                <a href={`/${lang}/${year}/table-of-contents#foreword`}>{t(lang, 'foreword_title')}</a>
+              </li>
+            )}
+            {yearConfig.outline.map((partConfig) => (
+              <>
+                <li class="nav-dropdown-list-part">
+                  <a href={`/${lang}/${year}/table-of-contents#part-${partConfig.part_number}`}>
+                    {t(lang, 'part')} {getLocalizedPartTitle(lang, partConfig.part) || partConfig.part}
+                  </a>
+                </li>
+                {partConfig.chapters.map((chapterConfig) => {
+                  const title = getLocalizedChapterTitle(lang, chapterConfig.slug, year) || chapterConfig.title;
+                  const existsInLang = index.chapterExists(lang, year, chapterConfig.slug);
+                  const isCurrent = currentTitle === title || currentSlug === chapterConfig.slug;
+                  if (chapterConfig.todo) {
+                    return (
+                      <li class={`nav-dropdown-list-chapter${isCurrent ? ' nav-dropdown-list-current' : ''}`}>
+                        <span class="nav-dropdown-list-todo">{t(lang, 'chapter')} {chapterConfig.chapter_number}: {title}</span>
+                      </li>
+                    );
+                  }
+                  if (isCurrent) {
+                    return (
+                      <li class="nav-dropdown-list-chapter nav-dropdown-list-current">
+                        <span>
+                          {t(lang, 'chapter')} {chapterConfig.chapter_number}: {title}
+                          {!existsInLang && <>{' '}<span class="not-translated">({t(lang, 'translation_not_available')})</span></>}
+                        </span>
+                      </li>
+                    );
+                  }
+                  return (
+                    <li class="nav-dropdown-list-chapter">
+                      <a href={`/${existsInLang ? lang : 'en'}/${year}/${chapterConfig.slug}`}>
+                        {t(lang, 'chapter')} {chapterConfig.chapter_number}: {title}
+                        {!existsInLang && <>{' '}<span class="not-translated">({t(lang, 'translation_not_available')})</span></>}
+                      </a>
+                    </li>
+                  );
+                })}
+              </>
+            ))}
+            <li class="nav-dropdown-list-part">
+              <a href={`/${lang}/${year}/table-of-contents#appendices`}>{t(lang, 'appendices')}</a>
+            </li>
+            {isMethodology ? (
+              <li class="nav-dropdown-list-chapter nav-dropdown-list-current"><span>{t(lang, 'methodology_title')}</span></li>
+            ) : (
+              <li class="nav-dropdown-list-chapter">
+                {index.pageExists(lang, year, 'methodology') ? (
+                  <a href={`/${lang}/${year}/methodology`}>{t(lang, 'methodology_title')}</a>
+                ) : (
+                  <a href={`/en/${year}/methodology`}>{t(lang, 'methodology_title')} <span class="not-translated">({t(lang, 'translation_not_available')})</span></a>
+                )}
+              </li>
+            )}
+            {isContributors ? (
+              <li class="nav-dropdown-list-chapter nav-dropdown-list-current"><span>{t(lang, 'contributors_title')}</span></li>
+            ) : (
+              <li class="nav-dropdown-list-chapter">
+                {index.pageExists(lang, year, 'contributors') ? (
+                  <a href={`/${lang}/${year}/contributors`}>{t(lang, 'contributors_title')}</a>
+                ) : (
+                  <a href={`/en/${year}/contributors`}>{t(lang, 'contributors_title')} <span class="not-translated">({t(lang, 'translation_not_available')})</span></a>
+                )}
+              </li>
+            )}
+            {isSearch ? (
+              <li class="nav-dropdown-list-part nav-dropdown-list-current"><span>{t(lang, 'search_title')}</span></li>
+            ) : (
+              <li class="nav-dropdown-list-part"><a href={`/${lang}/search`}>{t(lang, 'search_title')}</a></li>
+            )}
+            {ebookSizeInMb > 0 && (
+              <>
+                <li class="nav-dropdown-list-part">
+                  <a href={`/${lang}/${year}/table-of-contents#ebook`}>{t(lang, 'ebook_title')}</a>
+                </li>
+                <li class="nav-dropdown-list-chapter ebook">
+                  <a
+                    href={`https://cdn.httparchive.org/v1/static/almanac/ebooks/web_almanac_${year}_${lang}.pdf`}
+                    data-event="ebook-click"
+                    data-label="toc-menu"
+                  >
+                    {t(lang, 'ebook_download_short', { ebookSizeMb: ebookSizeInMb })}
+                  </a>
+                </li>
+              </>
+            )}
+          </ul>
+        </div>
+      </>
+    )}
+  </li>
+)}
+
+{allSupportedYears.length > 1 && (
+  <li>
+    {isMobile ? (
+      <div class="year-switcher js-show">
+        <label for={`year-switcher-${switcherName}`} class="visually-hidden">{t(lang, 'year_switcher')}</label>
+        <select id={`year-switcher-${switcherName}`}>
+          {allSupportedYears.map((y) => {
+            if (supportedYears.includes(y)) {
+              if (y === year) {
+                return <option selected value={buildUrl(lang, y)}>{y}</option>;
+              }
+              if (y <= defaultYear || isHome) {
+                return <option value={buildUrl(lang, y)}>{y}</option>;
+              }
+              return <option value={`/${lang}/${y}/`}>{y} {t(lang, 'home')}</option>;
+            }
+            if (enSupportedYears.includes(y) && y <= defaultYear) {
+              return <option value={buildUrl('en', y)}>{y} {t(lang, 'in_english')}</option>;
+            }
+            return <option value={`/${lang}/${y}/`}>{y} {t(lang, 'home')}</option>;
+          })}
+        </select>
+      </div>
+    ) : (
+      <div class={`nav-dropdown ${switcherName}`}>
+        <button type="button" class="nav-dropdown-btn" popovertarget={`${switcherName}-year-popover`} aria-label={t(lang, 'year_switcher')}>
+          {year}
+        </button>
+        <ul id={`${switcherName}-year-popover`} popover="auto" class={`nav-dropdown-list ${switcherName}-list`}>
+          {allSupportedYears.map((y) => {
+            if (y === year && supportedYears.includes(y)) return null;
+            if (supportedYears.includes(y)) {
+              if (y <= defaultYear || isHome) {
+                return <li><a href={buildUrl(lang, y)}>{y}</a></li>;
+              }
+              return <li><a href={`/${lang}/${y}/`}>{y} {t(lang, 'home')}</a></li>;
+            }
+            if (enSupportedYears.includes(y) && y <= defaultYear) {
+              return (
+                <li class="unsupported-year">
+                  <a href={buildUrl('en', y)}>{y} {t(lang, 'translation_not_available')}</a>
+                </li>
+              );
+            }
+            return (
+              <li class="unsupported-year">
+                <a href={`/${lang}/${y}/`}>{y} {t(lang, 'home')}</a>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    )}
+  </li>
+)}
+
+<li>
+  {isMobile ? (
+    <div class="language-switcher js-show">
+      <label for={`language-switcher-${switcherName}`} class="visually-hidden">{t(lang, 'language_switcher')}</label>
+      <select id={`language-switcher-${switcherName}`}>
+        {sortedLanguages.map((l) => (
+          <option selected={l.code === language.code} lang={l.code} value={buildUrl(l.code, year)}>
+            {l.localName}
+          </option>
+        ))}
+        <hr />
+        <option value="https://github.com/HTTPArchive/almanac.httparchive.org/wiki/Translators'-Guide">
+          {t(lang, 'help_translate')}
+        </option>
+      </select>
+    </div>
+  ) : (
+    <div class={`nav-dropdown ${switcherName}`}>
+      <button type="button" class="nav-dropdown-btn" popovertarget={`${switcherName}-lang-popover`} aria-label={t(lang, 'language_switcher')}>
+        {language.localName}
+      </button>
+      <ul id={`${switcherName}-lang-popover`} popover="auto" class={`nav-dropdown-list ${switcherName}-list`}>
+        {sortedLanguages
+          .filter((l) => l.code !== language.code)
+          .map((l) => (
+            <li>
+              <a lang={l.code} href={buildUrl(l.code, year)}>{l.localName}</a>
+            </li>
+          ))}
+        <li>
+          <a
+            class={sortedLanguages.length > 1 ? 'help-translate' : undefined}
+            href="https://github.com/HTTPArchive/almanac.httparchive.org/wiki/Translators'-Guide"
+          >
+            <em>{t(lang, 'help_translate')}</em>
+          </a>
+        </li>
+      </ul>
+    </div>
+  )}
+</li>

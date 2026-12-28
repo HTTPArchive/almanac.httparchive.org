@@ -1,15 +1,12 @@
 const fs = require('fs-extra');
-const { find_markdown_files } = require('./shared');
-const { find_asset_files } = require('./shared');
-const { get_yearly_configs } = require('./shared');
-const { get_static_lang_year_files } = require('./shared');
-const { get_static_lang_files } = require('./shared');
+const {
+  find_markdown_files,
+  find_content_page_files,
+  find_asset_files
+} = require('./shared');
 const crypto = require('crypto');
 
 const path = "config/last_updated.json";
-
-let supported_languages = {};
-let configs = {};
 
 let file_dates = {};
 
@@ -17,8 +14,9 @@ let now = "";
 
 const check_and_update_date = (file, hash, size) => {
 
-  //file = convert_file_name(file);
-  file=file.replace(/content\/(.*)\/([0-9]*)\/(.*)\.md$/,"$1/$2/chapters/$3.html");
+  file = file
+    .replace(/\\/g, '/')
+    .replace(/content\/(.*)\/([0-9]*)\/(.*)\.md$/, "$1/$2/chapters/$3.html");
 
   if (file_dates[file]) {
 
@@ -58,8 +56,23 @@ const get_chapter_dates = async () => {
 
     // Read the content of the file
     let content = await fs.readFile(file, 'utf-8');
-    let hash = crypto.createHash('md5').update(content).digest("hex")
+    let hash = crypto.createHash('md5').update(content).digest("hex");
     check_and_update_date(file, hash, null);
+
+  }
+};
+
+const get_content_pages_dates = async () => {
+
+  for (const file of await find_content_page_files()) {
+
+    let content = await fs.readFile(file, 'utf-8');
+    let hash = crypto.createHash('md5').update(content).digest("hex");
+    const key = file
+      .replace(/\\/g, '/')
+      .replace(/^astro\/content-pages\//, '')
+      .replace(/\.md$/, '.html');
+    check_and_update_date(key, hash, null);
 
   }
 };
@@ -70,46 +83,15 @@ const get_asset_file_dates = async () => {
 
     // Read the content of the file
     let content = await fs.readFile(file, 'utf-8');
-    let hash = crypto.createHash('md5').update(content).digest("hex")
+    let hash = crypto.createHash('md5').update(content).digest("hex");
     let size = null;
     if (file.endsWith('.pdf')) {
-      size = Math.round(fs.statSync(file).size / (1024*1024),0);
+      size = Math.round(fs.statSync(file).size / (1024*1024));
     }
-    check_and_update_date('/' + file, hash, size);
+    check_and_update_date('/' + file.replace(/\\/g, '/'), hash, size);
 
   }
 };
-
-const get_template_pages_dates = async (supported_languages) => {
-
-  // Get all of the static pages for each combination of language and year
-  const files = get_static_lang_year_files(supported_languages);
-
-  // Get the sitemap entries for those pages
-  let static_pages_dates = [];
-
-  for (const file of await files) {
-    if (fs.existsSync(`templates/${file}`)) {
-      let content = await fs.readFile(`templates/${file}`, 'utf-8');
-      let hash = crypto.createHash('md5').update(content).digest("hex");
-      check_and_update_date(file, hash, null);
-    }
-  }
-
-  // Get all of the static pages with no year for each language
-  const files_no_year = get_static_lang_files(supported_languages);
-
-  for (const file of await files_no_year) {
-    if (fs.existsSync(`templates/${file}`)) {
-      let content = await fs.readFile(`templates/${file}`, 'utf-8');
-      let hash = crypto.createHash('md5').update(content).digest("hex");
-      check_and_update_date(file, hash, null);
-    }
-  }
-
-  return static_pages_dates;
-};
-
 
 const write_files_dates_file = async () => {
 
@@ -120,12 +102,10 @@ const write_files_dates_file = async () => {
   });
   file_dates = sorted_dates;
 
-  console.log("Writing file")
+  console.log("Writing file");
 
   try {
-    fs.writeFile(path, JSON.stringify(file_dates, null, 2) + '\n', (err) => {
-      if (err) console.log('Error')
-    });
+    await fs.writeFile(path, JSON.stringify(file_dates, null, 2) + '\n');
   } catch(err) {
     console.error('  Failed to generate file' + err);
   }
@@ -134,18 +114,13 @@ const write_files_dates_file = async () => {
 const generate_timestamps = async () => {
 
   now = new Date(Date.now());
-  now = new Date (Date.UTC(now.getFullYear(),now.getMonth(), now.getDate())).toISOString();
+  now = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())).toISOString();
   if (fs.existsSync(path)) {
     file_dates = JSON.parse(await fs.readFile(path, 'utf8'));
   }
 
-  configs = await get_yearly_configs();
-  for (const year in configs) {
-    supported_languages[year] = configs[year].settings[0].supported_languages;
-  }
-
   await get_chapter_dates();
-  await get_template_pages_dates(supported_languages);
+  await get_content_pages_dates();
   await get_asset_file_dates();
   await write_files_dates_file();
 

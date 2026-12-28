@@ -1,0 +1,456 @@
+---
+import { getContentIndex } from '../../../lib/content-index.ts';
+import {
+  getLocalizedTeamName,
+  getLocalizedTeamRole,
+  sortByLocale,
+  t,
+} from '../../../lib/i18n.ts';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+
+export async function getStaticPaths() {
+  const index = getContentIndex();
+  const paths: Array<{ params: { lang: string; year: string } }> = [];
+  for (const year of index.getSupportedYears()) {
+    for (const lang of index.getSupportedLanguagesForYear(year)) {
+      paths.push({ params: { lang: lang.code, year } });
+    }
+  }
+  return paths;
+}
+
+const { lang, year } = Astro.params;
+const index = getContentIndex();
+const yearConfig = index.getYearConfig(year)!;
+const supportedLanguages = index.getSupportedLanguagesForYear(year);
+const supportedYears = index.getSupportedYears();
+const currentPath = `/${lang}/${year}/contributors`;
+const SITE_ORIGIN = 'https://almanac.httparchive.org';
+
+const title = `${t(lang, 'contributors_title')} | ${year} | ${t(lang, 'organization') || 'The Web Almanac by HTTP Archive'}`;
+const contributorCount = Object.keys(yearConfig.contributors).length;
+const description = t(lang, 'contributors_description', { year, contributorCount }) || title;
+const dateInfo = index.getFileDateInfo(`${lang}/${year}/contributors.html`);
+
+const teamIds = Object.keys(yearConfig.teams);
+const sortedTeams = sortByLocale(
+  lang,
+  teamIds.map((id) => ({
+    key: id,
+    label: getLocalizedTeamName(lang, id) || yearConfig.teams[id]?.name || id,
+  }))
+);
+
+// Deterministic build order sorted by contributor ID
+const contributorsList = Object.entries(yearConfig.contributors).sort(([a], [b]) =>
+  a.localeCompare(b)
+);
+
+const dynamicTeamCss = teamIds
+  .map(
+    (id) => `
+.contributors.${id} .contributor.${id} { display: flex; }
+.contributors.${id} button.${id} { background: #f7f779; color: #333; }
+@media (max-width: 600px) {
+  .contributors.${id} .contributor.${id} { display: grid; }
+}`
+  )
+  .join('\n');
+
+function resolveAvatarSrc(avatarUrl: string): string {
+  return /^\d+$/.test(avatarUrl)
+    ? `https://avatars.githubusercontent.com/u/${avatarUrl}?v=4&s=200`
+    : avatarUrl;
+}
+
+const comma = t(lang, 'comma') || ', ';
+const oxfordComma = t(lang, 'oxford_comma') || ', ';
+const andWord = t(lang, 'and') || 'and ';
+function separatorFor(idx: number, len: number): string {
+  if (len <= 1 || idx === len - 1) return '';
+  if (idx === len - 2) {
+    return `${len > 2 ? oxfordComma : ''}${andWord}`;
+  }
+  return comma;
+}
+
+const filterByTeamHtml = t(lang, 'filter_by_team', {
+  contributors: String(contributorsList.length),
+  count: String(contributorsList.length),
+  total: String(contributorsList.length),
+  contributorCount: String(contributorsList.length),
+});
+---
+<BaseLayout
+  lang={lang}
+  year={year}
+  title={title}
+  description={description}
+  currentPath={currentPath}
+  currentSlug="contributors"
+  imageUrl={`${SITE_ORIGIN}/static/images/methodology-characters-bg.png`}
+  imageWidth={984}
+  imageHeight={354}
+  datePublished={dateInfo.date_published}
+  dateModified={dateInfo.date_modified}
+  supportedLanguages={supportedLanguages}
+  supportedYears={supportedYears}
+  enSupportedYears={supportedYears}
+  prefetchPageCss={true}
+>
+  <Fragment slot="head">
+    <style is:inline>
+      .team {
+        display: flex;
+        flex-direction: row;
+        flex-wrap: wrap;
+        overflow: hidden;
+        height: 200px;
+        justify-content: space-between;
+        margin: 0 0 24px 0;
+      }
+      .team img { height: 200px; width: 200px; }
+      .contributors {
+        margin: 0 0 100px 0;
+        display: flex;
+        flex-direction: column;
+        position: relative;
+      }
+      .filter-container { margin-bottom: 30px; }
+      .filter-container ul { padding: 0; }
+      .filter-container li { list-style-type: none; display: inline-block; }
+      .filter-container button {
+        font-size: 1rem;
+        font-family: inherit;
+        line-height: 1.2;
+        background: none;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        margin: 0 8px 8px 0;
+        padding: 8px 16px;
+        -webkit-font-smoothing: antialiased;
+      }
+      .contributor-grid {
+        display: flex;
+        align-items: stretch;
+        flex-direction: row;
+        flex-wrap: wrap;
+        margin: 0 -15px;
+        justify-content: center;
+        padding: 0;
+      }
+      .contributor-grid li { list-style-type: none; }
+      .contributor-grid:not([data-rendered='true']) .contributor {
+        transform: translateY(30px);
+        opacity: 0;
+        will-change: opacity;
+      }
+      .contributor-grid[data-rendered='true'] .contributor {
+        animation-name: fade-in;
+        animation-duration: 750ms;
+      }
+      .contributor, .contributor-join {
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        border-radius: 15px;
+        box-shadow: 0 0 16px 0 rgba(78, 85, 100, 0.2);
+        padding: 20px 18px;
+        width: 250px;
+        min-width: 250px;
+        margin: 10px;
+      }
+      .contributor:focus .contributor-avatar { transform: scale(1.1); }
+      .contributor:focus { border: 2px solid #f7f779; outline: none; }
+      .contributor-avatar {
+        border-radius: 50px;
+        background-color: #f7f779;
+        margin-bottom: 10px;
+        width: 100px;
+        height: auto;
+        transition-duration: .3s;
+      }
+      .contributor-name {
+        text-align: center;
+        font-style: italic;
+        font-size: 1.0625rem;
+        margin-bottom: 0.588em;
+      }
+      .contributor-social, .contributor-search { text-align: center; margin: 0 5px; }
+      .contributor-social a, .contributor-search a { display: inline-block; margin: 0 5px; }
+      .contributor-teams { margin: 5px 0; text-align: center; color: #757575; font-size: 0.875rem; }
+      .contributor-team { font-size: 0.875rem; white-space: nowrap; }
+      .contributor-join {
+        display: flex;
+        border: 5px dashed #5e687c;
+        justify-content: center;
+        text-align: center;
+      }
+      .contributor-join:hover { transform: scale(1.05); }
+      .contributor-join svg { margin-bottom: -25px; position: relative; z-index: 1; display: block; }
+      .contributor-join path { fill: #5e687c; }
+      .contributor-join text { fill: #fff; font-weight: bold; text-anchor: middle; font-size: .9rem; }
+      @media (max-width: 600px) {
+        .team { height: 100px; }
+        .team img { width: 100px; height: 100px; }
+        .filter-container { margin: 0; }
+        .contributor {
+          flex: 1;
+          display: none;
+          grid-template-columns: 100px 3fr;
+          grid-column-gap: 10px;
+          grid-row-gap: 0;
+          padding: 20px 16px;
+        }
+        .contributor div { text-align: left; }
+        .contributor-avatar {
+          grid-column-start: 1;
+          grid-column-end: 1;
+          grid-row-start: 1;
+          grid-row-end: 4;
+          width: 80px;
+          height: auto;
+          margin: 0;
+        }
+        .contributor-join { flex: 1; padding: 20px 16px; }
+      }
+      @keyframes fade-in {
+        0% { transform: translateY(30px); opacity: 0; }
+        30% { opacity: 0; }
+        100% { transform: translateY(0); opacity: 1; }
+      }
+    </style>
+    <style set:html={dynamicTeamCss} />
+    <noscript>
+      <style>
+        .contributor-grid:not([data-rendered='true']) .contributor {
+          transform: translateY(0);
+          opacity: 1;
+        }
+      </style>
+    </noscript>
+  </Fragment>
+
+  <main id="maincontent" class="main" data-pagefind-ignore>
+    <h1 class="title title-lg">{t(lang, 'contributors_title')}</h1>
+    <div class="team">
+      <img src="/static/images/avatars/1.jpg" alt="" height="100" width="100" />
+      <img src="/static/images/avatars/8.jpg" alt="" height="100" width="100" />
+      <img src="/static/images/avatars/4.jpg" alt="" height="100" width="100" />
+      <img src="/static/images/avatars/0.jpg" alt="" height="100" width="100" />
+      <img src="/static/images/avatars/11.jpg" alt="" height="100" width="100" />
+      <img src="/static/images/avatars/9.jpg" alt="" height="100" width="100" />
+    </div>
+
+    <div class={`contributors ${teamIds.join(' ')}`}>
+      <form class="filter-container">
+        <p aria-live="polite" aria-atomic="true" set:html={filterByTeamHtml} />
+        <ul>
+          {sortedTeams.map((team) => (
+            <li>
+              <button
+                type="button"
+                class={team.key}
+                aria-pressed="false"
+                title={`${t(lang, 'filter_by')} ${team.label}`}
+              >
+                {team.label}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </form>
+
+      <ul class="contributor-grid">
+        <li class="contributor-join">
+          <a href="https://github.com/HTTPArchive/almanac.httparchive.org/blob/main/CONTRIBUTING.md" aria-labelledby="jointheteam">
+            <svg xmlns="http://www.w3.org/2000/svg" role="img" width="174" height="100" viewBox="0 0 173 96">
+              <title id="jointheteam">{t(lang, 'join_the_team_title')}</title>
+              <path d="M0,0l8.4,75.1l88.7,0.8L93.3,96l24.9-19.1l50.6-1.8l3.7-67.5L0,0z" />
+              <text x="50%" y="47%">{t(lang, 'join_the_team_text')}</text>
+            </svg>
+            <img src="/static/images/avatars/12.jpg" alt="" height="100" width="100" />
+          </a>
+        </li>
+
+        {contributorsList.map(([id, contributor]) => {
+          const roleList = [...contributor.teams].sort();
+          return (
+            <li class={`contributor ${contributor.teams.join(' ')}`} id={id} tabindex="-1">
+              <img
+                class="contributor-avatar"
+                src={resolveAvatarSrc(contributor.avatar_url)}
+                height="100"
+                width="100"
+                alt={`${contributor.name} avatar`}
+                loading="lazy"
+              />
+              <div class="contributor-details">
+                <div class="contributor-name">{contributor.name}</div>
+                <div class="contributor-social">
+                  {contributor.twitter && (
+                    <a href={`https://x.com/${contributor.twitter}`} aria-label={t(lang, 'onTwitter', { twitterHandle: contributor.twitter })}>
+                      <svg width="22" height="22" role="img"><use href="#twitter-logo"></use></svg>
+                    </a>
+                  )}
+                  {contributor.mastodon && (
+                    <a href={contributor.mastodon} aria-label={t(lang, 'onMastodon', { mastodonHandle: contributor.mastodon })}>
+                      <svg width="22" height="22" role="img"><use href="#mastodon-logo"></use></svg>
+                    </a>
+                  )}
+                  {contributor.bluesky && (
+                    <a href={`https://bsky.app/profile/${contributor.bluesky}`} aria-label={t(lang, 'onBluesky', { blueskyHandle: contributor.bluesky })}>
+                      <svg width="22" height="22" role="img"><use href="#bluesky-logo"></use></svg>
+                    </a>
+                  )}
+                  {contributor.github && (
+                    <a href={`https://github.com/${contributor.github}`} aria-label={t(lang, 'onGitHub', { gitHubHandle: contributor.github })}>
+                      <svg width="24" height="22" role="img"><use href="#github-logo"></use></svg>
+                    </a>
+                  )}
+                  {contributor.linkedin && (
+                    <a href={`https://www.linkedin.com/in/${contributor.linkedin}/`} aria-label={t(lang, 'onLinkedIn', { authorName: contributor.name })}>
+                      <svg width="22" height="22" role="img"><use href="#linkedin-logo"></use></svg>
+                    </a>
+                  )}
+                  {contributor.website && (
+                    <a href={contributor.website} aria-label={t(lang, 'website', { authorName: contributor.name })}>
+                      <svg width="22" height="22" role="img"><use href="#globe-logo"></use></svg>
+                    </a>
+                  )}
+                </div>
+                <div class="contributor-teams">
+                  {roleList.map((teamId, idx) => (
+                    <><span class={`contributor-team team-${teamId}`}>{getLocalizedTeamRole(lang, teamId) || yearConfig.teams[teamId]?.name || teamId}</span>{separatorFor(idx, roleList.length)}</>
+                  ))}
+                </div>
+                <div class="contributor-search">
+                  <a href={`/${lang}/search?q=${encodeURIComponent(contributor.name)}`} aria-label={`${t(lang, 'search_title')} ${contributor.name}`}>
+                    <svg width="22" height="22" role="img"><use href="#search-logo"></use></svg>
+                  </a>
+                </div>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  </main>
+
+  <script slot="scripts" is:inline define:vars={{ teamIds }}>
+    var navEntry = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+    if (navEntry && navEntry.type === 'reload') {
+      var ul = document.querySelector('.contributor-grid');
+      if (ul) {
+        for (var i = ul.children.length - 1; i >= 1; i--) {
+          ul.appendChild(ul.children[Math.floor(Math.random() * i) + 1]);
+        }
+      }
+    }
+
+    function loaded() {
+      var teams = teamIds;
+      var buttons = document.querySelectorAll('.filter-container button');
+      var contributors = document.querySelector('.contributors');
+      var counter = document.querySelector('#filtered-contributors');
+      var totalText = document.querySelector('#contributors-total-text');
+      var totalTextNonFiltered = document.querySelector('#contributors-total-text-non-filtered');
+      var totalContributors = document.querySelector('#contributors-total');
+      var shadowNode = document.createElement('div');
+      var urlObject = new URL(document.location);
+
+      function getFilteredContributorCount() {
+        return Array.from(document.querySelectorAll('.contributor')).filter(function (el) {
+          return getComputedStyle(el).display !== 'none';
+        }).length;
+      }
+
+      buttons.forEach(function (button) {
+        button.addEventListener('click', function (event) {
+          event.preventDefault();
+          var teamName = event.target.className;
+          shadowNode.className = contributors.className;
+          if (shadowNode.classList.length === teams.length + 1) {
+            teams.forEach(function (team) {
+              if (team === teamName) return;
+              shadowNode.classList.toggle(team);
+            });
+          } else if (shadowNode.classList.length === 2 && shadowNode.classList.contains(teamName)) {
+            teams.forEach(function (team) {
+              shadowNode.classList.add(team);
+            });
+          } else {
+            shadowNode.classList.toggle(teamName);
+          }
+          var selected = teams.filter(function (team) {
+            return shadowNode.classList.contains(team);
+          });
+          if (selected.length > 0 && selected.length < teams.length) {
+            urlObject.searchParams.set('teams', selected.join(','));
+          } else {
+            urlObject.searchParams.delete('teams');
+          }
+          history.pushState(null, null, urlObject);
+          handleFilterUrl();
+        });
+      });
+
+      try {
+        var hash = document.location.hash;
+        if (hash) {
+          var highlight = document.querySelector(hash);
+          if (highlight) highlight.focus();
+        }
+      } catch (_) {}
+
+      function handleFilterUrl(event) {
+        if (event) event.preventDefault();
+        var urlObj = new URL(document.location);
+        if (urlObj.searchParams.has('teams')) {
+          var raw = urlObj.searchParams.get('teams') || '';
+          var filterTeams = raw.split(',');
+          if (teams.includes(filterTeams[0])) {
+            contributors.classList.remove.apply(contributors.classList, teams);
+            contributors.classList.add.apply(contributors.classList, filterTeams);
+          }
+          buttons.forEach(function (btn) {
+            btn.setAttribute('aria-pressed', String(raw.includes(btn.className)));
+          });
+        } else {
+          contributors.classList.add.apply(contributors.classList, teams);
+          buttons.forEach(function (btn) {
+            btn.setAttribute('aria-pressed', 'false');
+          });
+        }
+        if (counter && totalContributors) {
+          var filteredCount = getFilteredContributorCount();
+          counter.textContent = String(filteredCount);
+          if (totalText && totalTextNonFiltered) {
+            if (counter.textContent === totalContributors.textContent) {
+              totalText.classList.add('hidden');
+              totalTextNonFiltered.classList.remove('hidden');
+            } else {
+              totalText.classList.remove('hidden');
+              totalTextNonFiltered.classList.add('hidden');
+            }
+          }
+        }
+      }
+
+      window.addEventListener('popstate', handleFilterUrl);
+      handleFilterUrl();
+    }
+
+    try {
+      loaded();
+    } catch (e) {
+      if (typeof gtag === 'function') {
+        gtag('event', 'exception', { description: e, fatal: false });
+      }
+    }
+
+    var contributorsGrid = document.querySelector('.contributor-grid');
+    if (contributorsGrid) contributorsGrid.setAttribute('data-rendered', 'true');
+  </script>
+</BaseLayout>

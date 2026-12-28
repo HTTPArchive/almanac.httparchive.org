@@ -100,9 +100,9 @@ git status
 git pull
 git pull origin main
 
-if [ "$(pgrep -if 'python main.py')" ]; then
+if [ "$(pgrep -if 'node server/index.mjs')" ]; then
   echo "Killing existing server to run a fresh version"
-  pkill -9 -if "python main.py"
+  pkill -9 -if "node server/index.mjs"
 fi
 
 #Remove generated chapters and e-books (in case new one from other branch in there)
@@ -131,7 +131,7 @@ if [[ "${ARTIFACT_ID}" != "null" ]]; then
 fi
 
 echo "Run and test website"
-./tools/scripts/run_and_test_website.sh
+npm run astro:build && npm run lint:html && npm run test:astro && npm run test:server && npm run lint:i18n
 
 echo "Please test the site locally"
 
@@ -188,9 +188,9 @@ git status
 echo "Checking out main branch"
 git checkout main
 
-if [ "$(pgrep -if 'python main.py')" ]; then
+if [ "$(pgrep -if 'node server/index.mjs')" ]; then
   echo "Killing server so backgrounded version isn't left there"
-  pkill -9 -if "python main.py"
+  pkill -9 -if "node server/index.mjs"
 fi
 
 echo

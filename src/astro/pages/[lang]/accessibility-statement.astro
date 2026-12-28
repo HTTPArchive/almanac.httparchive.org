@@ -1,0 +1,85 @@
+---
+import { getContentIndex, readContentPageMarkdown } from '../../lib/content-index.ts';
+import { parseFrontmatter, renderSimpleMarkdown } from '../../lib/markdown/index.ts';
+import { t } from '../../lib/i18n.ts';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export async function getStaticPaths() {
+  const index = getContentIndex();
+  const langs = index.getAvailableLanguagesForLangPage('accessibility-statement');
+  return langs.map((l) => ({ params: { lang: l.code } }));
+}
+
+const { lang } = Astro.params;
+const index = getContentIndex();
+const year = index.defaultYear;
+const markdown =
+  readContentPageMarkdown(lang, null, 'accessibility-statement') ??
+  readContentPageMarkdown('en', null, 'accessibility-statement') ??
+  '';
+const { rawMetadata, body } = markdown ? parseFrontmatter(markdown) : { rawMetadata: {}, body: '' };
+const tocHtml = typeof rawMetadata.tocHtml === 'string' ? rawMetadata.tocHtml.trim() : '';
+const hasBodyH1 = /^\s*<h1\b/i.test(body);
+const bodyHtml = body ? (hasBodyH1 ? body : renderSimpleMarkdown(body)) : '';
+
+const title =
+  (typeof rawMetadata.title === 'string' && rawMetadata.title) ||
+  `${t(lang, 'accessibility_statement')} | ${t(lang, 'organization') || 'The Web Almanac by HTTP Archive'}`;
+const description =
+  (typeof rawMetadata.description === 'string' && rawMetadata.description) ||
+  t(lang, 'accessibility_statement_description') ||
+  title;
+const currentPath = `/${lang}/accessibility-statement`;
+const dateInfo = index.getFileDateInfo(`${lang}/accessibility_statement.html`);
+const supportedLanguages = index.getAvailableLanguagesForLangPage('accessibility-statement');
+const SITE_ORIGIN = 'https://almanac.httparchive.org';
+---
+<BaseLayout
+  lang={lang}
+  year={year}
+  title={title}
+  description={description}
+  currentPath={currentPath}
+  currentSlug="accessibility-statement"
+  imageUrl={`${SITE_ORIGIN}/static/images/methodology-characters-bg.png`}
+  imageWidth={984}
+  imageHeight={354}
+  datePublished={dateInfo.date_published}
+  dateModified={dateInfo.date_modified}
+  supportedLanguages={supportedLanguages}
+  supportedYears={index.getSupportedYears()}
+  enSupportedYears={index.getSupportedYears()}
+  buildUrl={(targetLang) => `/${targetLang}/accessibility-statement`}
+  breadcrumbItems={[{ name: lang, item: `${SITE_ORIGIN}/${lang}/` }]}
+  extraStylesheets={['/static/css/page.css']}
+>
+  <main id="chapter" class="main">
+    {tocHtml && (
+      <nav aria-label={t(lang, 'index_nav_title')} class="index" data-pagefind-ignore>
+        <div class="index-box floating-card">
+          <h2 class="header">
+            <button
+              type="button"
+              class="index-btn"
+              aria-expanded="false"
+              aria-label={t(lang, 'open_the_index')}
+              data-close-text={t(lang, 'close_the_index')}
+              data-open-text={t(lang, 'open_the_index')}
+            >
+              {t(lang, 'index_title')}
+            </button>
+            <span class="no-button">{t(lang, 'index_title')}</span>
+          </h2>
+          <Fragment set:html={tocHtml} />
+        </div>
+      </nav>
+    )}
+
+    <article id="maincontent" class="content" data-pagefind-body>
+      <span data-pagefind-filter="lang" hidden>{lang}</span>
+      <span data-pagefind-filter="year" hidden>{year}</span>
+      {!hasBodyH1 && <h1 class="title title-lg">{t(lang, 'accessibility_statement')}</h1>}
+      <Fragment set:html={bodyHtml} />
+    </article>
+  </main>
+</BaseLayout>

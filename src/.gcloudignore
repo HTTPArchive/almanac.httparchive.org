@@ -7,7 +7,10 @@
 #   $ gcloud topic gcloudignore
 #
 # Note we are also using this for zip ignore in deploy.sh, so have to be a little
-# bit more verbose than gcloud demands, to exclude items
+# bit more verbose than gcloud demands, to exclude items.
+#
+# App Engine (runtime: nodejs26) only requires:
+#   server/, dist/, config/, static/, package.json, app.yaml
 
 .gcloudignore
 
@@ -17,7 +20,25 @@
 .git
 .gitignore
 
-# Python pycache:
+# Build & source directories not needed at runtime
+.astro/
+.astro/*
+astro/
+astro/*
+content/
+content/*
+tools/
+tools/*
+tests/
+tests/*
+astro.config.mjs
+tsconfig.json
+
+# Server tests not needed at runtime
+server/tests/
+server/tests/*
+
+# Python artifacts (local/legacy):
 __pycache__/
 .pytest_cache/
 __pycache__/*
@@ -26,21 +47,29 @@ __pycache__/*
 **/.pytest_cache/*
 *.pyc
 **/*.pyc
+.venv/
+.venv/*
+env/
+env/*
+.coverage
 
 # Ignored by the build system
 /setup.cfg
 
-env/
-env/*
-.venv/
-.venv/*
+# Dependencies & logs (App Engine runs install as needed)
 node_modules/
 node_modules/*
+*.log
+**/*.log
+
+# Static assets not served from App Engine
 static/html
 static/html/*
 static/pdfs/*
+
+# Misc local / container files
 .DS_Store
 **/.DS_Store
 Dockerfile
 .dockerignore
-.coverage
+README.md

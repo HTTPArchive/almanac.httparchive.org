@@ -1,0 +1,107 @@
+---
+import { getContentIndex, readContentPageMarkdown } from '../../../lib/content-index.ts';
+import { parseFrontmatter, renderChapterMarkdown } from '../../../lib/markdown/index.ts';
+import { t } from '../../../lib/i18n.ts';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+
+export async function getStaticPaths() {
+  const index = getContentIndex();
+  const paths: Array<{ params: { lang: string; year: string } }> = [];
+  for (const year of index.getSupportedYears()) {
+    for (const lang of index.getSupportedLanguagesForYear(year)) {
+      if (index.pageExists(lang.code, year, 'methodology')) {
+        paths.push({ params: { lang: lang.code, year } });
+      }
+    }
+  }
+  return paths;
+}
+
+const { lang, year } = Astro.params;
+const index = getContentIndex();
+const markdown = readContentPageMarkdown(lang, year, 'methodology') ?? '';
+const { rawMetadata, body } = markdown ? parseFrontmatter(markdown) : { rawMetadata: {}, body: '' };
+const isRawHtml = body.trimStart().startsWith('<');
+const rendered =
+  markdown && !isRawHtml
+    ? await renderChapterMarkdown(markdown, {
+        lang,
+        year,
+        chapter: 'methodology',
+        chapterNumber: 'A',
+        mode: 'web',
+        t: (key) => t(lang, key),
+      })
+    : { html: body, toc: [], metadata: rawMetadata };
+
+const title = `${t(lang, 'methodology_title')} | ${year} | ${t(lang, 'organization') || 'The Web Almanac by HTTP Archive'}`;
+const description =
+  (rendered.metadata as { description?: string }).description ||
+  t(lang, 'methodology_description', { year }) ||
+  title;
+const currentPath = `/${lang}/${year}/methodology`;
+const dateInfo = index.getFileDateInfo(`${lang}/${year}/methodology.html`);
+const supportedLanguages = index.getAvailableLanguagesForPage(year, 'methodology');
+const supportedYears = index.getAvailableYearsForPage(lang, 'methodology');
+const enSupportedYears = index.getAvailableYearsForPage('en', 'methodology');
+const SITE_ORIGIN = 'https://almanac.httparchive.org';
+
+function renderTocList(headings: typeof rendered.toc): string {
+  if (!headings.length) return '';
+  return `<ul>${headings
+    .map((h) => {
+      const cleanTitle = h.title.replace(/<\/?h[1-6]\b[^>]*>/gi, '');
+      return `<li><a href="#${h.id}">${cleanTitle}</a>${h.children?.length ? renderTocList(h.children) : ''}</li>`;
+    })
+    .join('')}</ul>`;
+}
+const frontmatterToc = typeof rawMetadata.tocHtml === 'string' ? rawMetadata.tocHtml.trim() : '';
+const tocHtml = frontmatterToc || renderTocList(rendered.toc);
+---
+<BaseLayout
+  lang={lang}
+  year={year}
+  title={title}
+  description={description}
+  currentPath={currentPath}
+  currentSlug="methodology"
+  imageUrl={`${SITE_ORIGIN}/static/images/methodology-banner.png`}
+  imageWidth={1200}
+  imageHeight={984}
+  datePublished={dateInfo.date_published}
+  dateModified={dateInfo.date_modified}
+  supportedLanguages={supportedLanguages}
+  supportedYears={supportedYears}
+  enSupportedYears={enSupportedYears}
+  extraStylesheets={['/static/css/page.css']}
+>
+  <main id="chapter" class="main">
+    {tocHtml && (
+      <nav aria-label={t(lang, 'index_nav_title')} class="index" data-pagefind-ignore>
+        <div class="index-box floating-card">
+          <h2 class="header">
+            <button
+              type="button"
+              class="index-btn"
+              aria-expanded="false"
+              aria-label={t(lang, 'open_the_index')}
+              data-close-text={t(lang, 'close_the_index')}
+              data-open-text={t(lang, 'open_the_index')}
+            >
+              {t(lang, 'index_title')}
+            </button>
+            <span class="no-button">{t(lang, 'index_title')}</span>
+          </h2>
+          <Fragment set:html={tocHtml} />
+        </div>
+      </nav>
+    )}
+
+    <article id="maincontent" class="content" data-pagefind-body>
+      <span data-pagefind-filter="lang" hidden>{lang}</span>
+      <span data-pagefind-filter="year" hidden>{year}</span>
+      <h1 class="title title-lg">{t(lang, 'methodology_title')}</h1>
+      <Fragment set:html={rendered.html} />
+    </article>
+  </main>
+</BaseLayout>

@@ -1,0 +1,244 @@
+---
+import { getContentIndex } from '../../../lib/content-index.ts';
+import {
+  getLocalizedChapterTitle,
+  getLocalizedPartTitle,
+  getYearOverride,
+  t,
+} from '../../../lib/i18n.ts';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+
+export async function getStaticPaths() {
+  const index = getContentIndex();
+  const paths: Array<{ params: { lang: string; year: string } }> = [];
+  for (const year of index.getSupportedYears()) {
+    for (const lang of index.getSupportedLanguagesForYear(year)) {
+      paths.push({ params: { lang: lang.code, year } });
+    }
+  }
+  return paths;
+}
+
+const { lang, year } = Astro.params;
+const index = getContentIndex();
+const yearConfig = index.getYearConfig(year)!;
+const supportedLanguages = index.getSupportedLanguagesForYear(year);
+const supportedYears = index.getSupportedYears();
+const currentPath = `/${lang}/${year}/table-of-contents`;
+const SITE_ORIGIN = 'https://almanac.httparchive.org';
+
+const title = `${t(lang, 'table_of_contents_title')} | ${year} | ${t(lang, 'organization') || 'The Web Almanac by HTTP Archive'}`;
+const description = t(lang, 'table_of_contents_description', { year }) || title;
+const foreword = String(getYearOverride(lang, year, 'foreword') ?? '').trim();
+const ebookSizeInMb = index.getEbookSizeInMb(lang, year);
+const dateInfo = index.getFileDateInfo(`templates/${lang}/${year}/table_of_contents.html`);
+---
+<BaseLayout
+  lang={lang}
+  year={year}
+  title={title}
+  description={description}
+  currentPath={currentPath}
+  currentSlug="table-of-contents"
+  imageUrl={`${SITE_ORIGIN}/static/images/methodology-characters-bg.png`}
+  imageWidth={984}
+  imageHeight={354}
+  datePublished={dateInfo.date_published}
+  dateModified={dateInfo.date_modified}
+  supportedLanguages={supportedLanguages}
+  supportedYears={supportedYears}
+  enSupportedYears={supportedYears}
+  prefetchPageCss={true}
+>
+  <Fragment slot="head">
+    <link rel="preload" href="/static/fonts/Lato-Italic.woff2" as="font" type="font/woff2" crossorigin />
+    <style>
+      .contents-wrapper {
+        display: grid;
+        grid-template-areas: 'parts characters';
+      }
+      .parts {
+        grid-area: parts;
+        max-width: 600px;
+      }
+      .characters {
+        grid-area: characters;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-around;
+        align-items: center;
+      }
+      .character {
+        max-width: 150px;
+        height: auto;
+      }
+      .part,
+      .part-name,
+      .chapter {
+        border-bottom: 1px solid #eee;
+        margin: 0;
+      }
+      .chapter:last-child {
+        border-bottom: none;
+      }
+      .part-name,
+      .chapter {
+        padding: 20px 0;
+      }
+      .chapters {
+        padding-left: 20px;
+      }
+      .chapter .todo {
+        opacity: 0.65;
+        font-style: italic;
+      }
+      .chapter a {
+        text-decoration: none;
+        color: #1A2B49;
+      }
+      .chapter a:hover,
+      .chapter a:focus {
+        text-decoration: underline;
+      }
+      .anchor-link {
+        text-decoration: none;
+        padding-left: 30px;
+        margin-left: -30px;
+      }
+      .anchor-link:hover::before,
+      .anchor-link:focus::before {
+        content: url('/static/images/link.svg');
+        content: url('/static/images/link.svg') / '';
+        left: -25px;
+        position: relative;
+        float: left;
+        width: 0px;
+        height: 0px;
+      }
+      @media (max-width: 600px) {
+        .contents-wrapper {
+          display: block;
+        }
+        .parts {
+          max-width: 100%;
+        }
+        .characters {
+          display: none;
+        }
+        .anchor-link {
+          padding-left: 0;
+          margin-left: 0;
+        }
+        .anchor-link:hover::before,
+        .anchor-link:focus::before {
+          content: '';
+        }
+      }
+    </style>
+  </Fragment>
+
+  <main id="maincontent" class="main" data-pagefind-ignore>
+    <h1 class="title title-lg">{t(lang, 'table_of_contents_title')}</h1>
+
+    {foreword.length > 0 && (
+      <section>
+        <h2 id="foreword"><a href="#foreword" class="anchor-link">{t(lang, 'foreword_title')}</a></h2>
+        <Fragment set:html={foreword} />
+      </section>
+    )}
+
+    <div class="contents-wrapper">
+      <div class="parts">
+        {yearConfig.outline.map((partConfig) => (
+          <section class="part">
+            <h2 id={`part-${partConfig.part_number}`} class="part-name">
+              <a href={`#part-${partConfig.part_number}`} class="anchor-link">
+                {t(lang, 'part')} {getLocalizedPartTitle(lang, partConfig.part) || partConfig.part}
+              </a>
+            </h2>
+            <div class="chapters">
+              {partConfig.chapters.map((chapterConfig) => {
+                const chapterTitle = getLocalizedChapterTitle(lang, chapterConfig.slug, year) || chapterConfig.title;
+                const existsInLang = index.chapterExists(lang, year, chapterConfig.slug);
+                return (
+                  <div class="chapter">
+                    {chapterConfig.todo ? (
+                      <span class="todo">
+                        {t(lang, 'chapter')} {chapterConfig.chapter_number}: {chapterTitle} - {t(lang, 'coming_soon')}
+                      </span>
+                    ) : existsInLang ? (
+                      <a href={`/${lang}/${year}/${chapterConfig.slug}`}>
+                        {t(lang, 'chapter')} {chapterConfig.chapter_number}: {chapterTitle}
+                      </a>
+                    ) : (
+                      <a href={`/en/${year}/${chapterConfig.slug}`}>
+                        {t(lang, 'chapter')} {chapterConfig.chapter_number}: {chapterTitle}{' '}
+                        <span class="not-translated">({t(lang, 'translation_not_available')})</span>
+                      </a>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        ))}
+
+        <section class="part">
+          <h2 id="appendices" class="part-name">
+            <a href="#appendices" class="anchor-link">{t(lang, 'appendices')}</a>
+          </h2>
+          <div class="chapters">
+            <div class="chapter">
+              {index.pageExists(lang, year, 'methodology') ? (
+                <a href={`/${lang}/${year}/methodology`}>{t(lang, 'methodology_title')}</a>
+              ) : (
+                <a href={`/en/${year}/methodology`}>
+                  {t(lang, 'methodology_title')}{' '}
+                  <span class="not-translated">({t(lang, 'translation_not_available')})</span>
+                </a>
+              )}
+            </div>
+            <div class="chapter">
+              {index.pageExists(lang, year, 'contributors') ? (
+                <a href={`/${lang}/${year}/contributors`}>{t(lang, 'contributors_title')}</a>
+              ) : (
+                <a href={`/en/${year}/contributors`}>
+                  {t(lang, 'contributors_title')}{' '}
+                  <span class="not-translated">({t(lang, 'translation_not_available')})</span>
+                </a>
+              )}
+            </div>
+          </div>
+        </section>
+      </div>
+
+      {ebookSizeInMb > 0 && (
+        <section class="part">
+          <h2 id="ebook" class="part-name">
+            <a href="#ebook" class="anchor-link">{t(lang, 'ebook_title')}</a>
+          </h2>
+          <div class="chapters">
+            <div class="chapter">
+              <a
+                href={`https://cdn.httparchive.org/v1/static/almanac/ebooks/web_almanac_${year}_${lang}.pdf`}
+                data-event="ebook-click"
+                data-label="toc-page"
+              >
+                {t(lang, 'ebook_download', { year, size: String(ebookSizeInMb), ebookSizeMb: String(ebookSizeInMb) })}
+              </a>
+              <br />
+              <small>{t(lang, 'ebook_download_note')}</small>
+            </div>
+          </div>
+        </section>
+      )}
+
+      <div class="characters">
+        <img class="character" src="/static/images/character-painter.png" alt="" loading="lazy" height="202" width="226" />
+        <img class="character" src="/static/images/character-file.png" alt="" loading="lazy" height="158" width="161" />
+        <img class="character" src="/static/images/character-star.png" alt="" loading="lazy" height="254" width="245" />
+        <img class="character" src="/static/images/character-hat.png" alt="" loading="lazy" height="207" width="186" />
+      </div>
+    </div>
+  </main>
+</BaseLayout>

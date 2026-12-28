@@ -1,0 +1,87 @@
+---
+import type { ChapterMetadata, YearContributor } from '../lib/types.ts';
+import { t } from '../lib/i18n.ts';
+
+interface Props {
+  lang: string;
+  year: string;
+  metadata: ChapterMetadata;
+  contributors: Record<string, YearContributor>;
+}
+
+const { lang, year, metadata, contributors } = Astro.props;
+
+const authors = metadata.authors ?? [];
+const reviewers = metadata.reviewers ?? [];
+const analysts = metadata.analysts ?? [];
+const editors = metadata.editors ?? [];
+const translators = metadata.translators ?? [];
+
+function sameList(a: string[], b: string[]): boolean {
+  return a.length === b.length && a.every((v, i) => v === b[i]);
+}
+
+const reviewersEqualAnalysts = reviewers.length > 0 && sameList(reviewers, analysts);
+const analystsEqualEditors = analysts.length > 0 && sameList(analysts, editors);
+
+const comma = (t(lang, 'comma') || ',').trimEnd();
+const oxfordComma = (t(lang, 'oxford_comma') || ',').trimEnd();
+const andWord = (t(lang, 'and') || 'and').trim();
+
+function separatorFor(idx: number, len: number): string {
+  if (len <= 1 || idx === len - 1) return '';
+  if (idx === len - 2) {
+    return `${len > 2 ? `${oxfordComma} ` : ' '}${andWord} `;
+  }
+  return `${comma} `;
+}
+---
+<div class="bylines">
+  <div class="byline">
+    {t(lang, 'written_by_before')}{' '}
+    {authors.map((author, idx) => (
+      <><a class="author" href={`/${lang}/${year}/contributors#${author}`}>{contributors[author]?.name ?? author}</a>{separatorFor(idx, authors.length)}</>
+    ))}
+    {t(lang, 'written_by_after')}
+  </div>
+
+  {reviewers.length >= 1 && (
+    <div class="byline reviewers">
+      {reviewersEqualAnalysts ? t(lang, 'reviewed_and_analyzed_by_before') : t(lang, 'reviewed_by_before')}{' '}
+      {reviewers.map((reviewer, idx) => (
+        <><a class="reviewer" href={`/${lang}/${year}/contributors#${reviewer}`}>{contributors[reviewer]?.name ?? reviewer}</a>{separatorFor(idx, reviewers.length)}</>
+      ))}
+      {reviewersEqualAnalysts ? t(lang, 'reviewed_and_analyzed_by_after') : t(lang, 'reviewed_by_after')}
+    </div>
+  )}
+
+  {analysts.length >= 1 && !reviewersEqualAnalysts && (
+    <div class="byline analysts">
+      {analystsEqualEditors ? t(lang, 'analysis_and_editing_by_before') : t(lang, 'analysis_by_before')}{' '}
+      {analysts.map((analyst, idx) => (
+        <><a class="analyst" href={`/${lang}/${year}/contributors#${analyst}`}>{contributors[analyst]?.name ?? analyst}</a>{separatorFor(idx, analysts.length)}</>
+      ))}
+      {analystsEqualEditors ? t(lang, 'analysis_and_editing_by_after') : t(lang, 'analysis_by_after')}
+    </div>
+  )}
+
+  {editors.length >= 1 && (reviewersEqualAnalysts || !analystsEqualEditors) && (
+    <div class="byline editors">
+      {t(lang, 'edited_by_before')}{' '}
+      {editors.map((editor, idx) => (
+        <><a class="editor" href={`/${lang}/${year}/contributors#${editor}`}>{contributors[editor]?.name ?? editor}</a>{separatorFor(idx, editors.length)}</>
+      ))}
+      {t(lang, 'edited_by_after')}
+    </div>
+  )}
+
+  {translators.length >= 1 && (
+    <div class="byline translators">
+      {t(lang, 'translated_by_before')}{' '}
+      {translators.map((translator, idx) => (
+        <><a class="translator" href={`/${lang}/${year}/contributors#${translator}`}>{contributors[translator]?.name ?? translator}</a>{separatorFor(idx, translators.length)}</>
+      ))}
+      {t(lang, 'translated_by_after')}
+    </div>
+  )}
+</div>

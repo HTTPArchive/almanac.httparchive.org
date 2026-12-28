@@ -1,8 +1,35 @@
-runtime: python312
-entrypoint: gunicorn -b :$PORT main:app
+runtime: nodejs26
+instance_class: F1
+entrypoint: node server/index.mjs
 default_expiration: 3h
 
+automatic_scaling:
+  max_concurrent_requests: 80
+  min_idle_instances: 0
+
 handlers:
+
+# Add immutable long-term caching for hashed Astro build assets
+- url: /_astro
+  static_dir: dist/_astro
+  secure: always
+  expiration: 365d
+  http_headers:
+    cache-control: public, max-age=31536000, immutable
+    strict-transport-security: max-age=31556926; includeSubDomains
+    x-content-type-options: nosniff
+    vary: Accept-Encoding
+
+# Serve Pagefind search index assets
+- url: /pagefind
+  static_dir: dist/pagefind
+  secure: always
+  expiration: 3h
+  http_headers:
+    content-security-policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'
+    strict-transport-security: max-age=31556926; includeSubDomains
+    x-content-type-options: nosniff
+    vary: Accept-Encoding
 
 # Add longer caching for fonts
 - url: /static/fonts/(.*\.(woff|woff2))$
@@ -15,7 +42,7 @@ handlers:
     x-content-type-options: nosniff
     vary: Accept-Encoding
 
-# Allow python redirects for old hero-images
+# Allow Node.js redirects for old hero-images
 - url: /static/images/2019/[0-2][0-9]_.*/.*$
   script: auto
   secure: always
@@ -23,12 +50,12 @@ handlers:
   script: auto
   secure: always
 
-# Allow python redirects for 2019.css which was renamed alamanac.css
+# Allow Node.js redirects for 2019.css which was renamed alamanac.css
 - url: /static/css/2019.css.*$
   script: auto
   secure: always
 
-# Allow python redirects for chapter favicon requests
+# Allow Node.js redirects for chapter favicon requests
 - url: /static/images/.*/[0-2][0-9].*/.*$
   script: auto
   secure: always
@@ -53,7 +80,7 @@ handlers:
     x-content-type-options: nosniff
     vary: Accept-Encoding
 
-# Allow python redirects for PDFs (since moved to GitHub)
+# Allow Node.js redirects for PDFs (since moved to GitHub)
 - url: /static/pdfs/.*$
   script: auto
   secure: always
@@ -67,7 +94,7 @@ handlers:
     x-content-type-options: nosniff
     vary: Accept-Encoding
 
-# Everything else is sent to python server
+# Everything else is sent to Node.js server
 - url: /.*
   script: auto
   secure: always

@@ -1,0 +1,58 @@
+---
+import type { ChapterOutlineConfig } from '../lib/types.ts';
+import { getContentIndex } from '../lib/content-index.ts';
+import { getLocalizedChapterTitle, t } from '../lib/i18n.ts';
+
+interface Props {
+  lang: string;
+  year: string;
+  prevChapter: ChapterOutlineConfig | null;
+  nextChapter: ChapterOutlineConfig | null;
+}
+
+const { lang, year, prevChapter, nextChapter } = Astro.props;
+const index = getContentIndex();
+
+function chapterHref(chapter: ChapterOutlineConfig | null) {
+  if (!chapter) return null;
+  if (index.chapterExists(lang, year, chapter.slug)) {
+    return { href: `/${lang}/${year}/${chapter.slug}`, translated: true };
+  }
+  if (index.chapterExists('en', year, chapter.slug)) {
+    return { href: `/en/${year}/${chapter.slug}`, translated: false };
+  }
+  return null;
+}
+
+const prevLink = chapterHref(prevChapter);
+const nextLink = chapterHref(nextChapter);
+---
+{prevChapter && prevLink && (
+  <a id="previous-chapter" title={t(lang, 'previous')} href={prevLink.href}>
+    <span class="arrow" aria-hidden="true">&#8963;</span>
+    <span class="chapter-no">
+      {t(lang, 'chapter')} {prevChapter.chapter_number}
+    </span>
+    <span class="chapter-title">
+      {getLocalizedChapterTitle(lang, prevChapter.slug, year) || prevChapter.title}
+    </span>
+    {!prevLink.translated && (
+      <span class="not-translated">({t(lang, 'translation_not_available')})</span>
+    )}
+  </a>
+)}
+
+{nextChapter && nextLink && (
+  <a id="next-chapter" title={t(lang, 'next')} href={nextLink.href}>
+    <span class="arrow" aria-hidden="true">&#8963;</span>
+    <span class="chapter-no">
+      {t(lang, 'chapter')} {nextChapter.chapter_number}
+    </span>
+    <span class="chapter-title">
+      {getLocalizedChapterTitle(lang, nextChapter.slug, year) || nextChapter.title}
+    </span>
+    {!nextLink.translated && (
+      <span class="not-translated">({t(lang, 'translation_not_available')})</span>
+    )}
+  </a>
+)}

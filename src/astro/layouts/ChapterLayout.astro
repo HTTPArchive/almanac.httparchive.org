@@ -1,0 +1,350 @@
+---
+import type {
+  ChapterMetadata,
+  ChapterOutlineConfig,
+  LanguageConfig,
+  TocHeading,
+  YearContributor,
+} from '../lib/types.ts';
+import { getContentIndex, getVersionedFilename } from '../lib/content-index.ts';
+import { t } from '../lib/i18n.ts';
+import BaseLayout from './BaseLayout.astro';
+import Byline from '../components/Byline.astro';
+import Authors from '../components/Authors.astro';
+import Bibtex from '../components/Bibtex.astro';
+import PrevNext from '../components/PrevNext.astro';
+import Webmentions from '../components/Webmentions.astro';
+
+interface Props {
+  lang: string;
+  year: string;
+  slug: string;
+  metadata: ChapterMetadata;
+  chapterConfig: ChapterOutlineConfig;
+  toc: TocHeading[];
+  html: string;
+  datePublished: string;
+  dateModified: string;
+  contributors: Record<string, YearContributor>;
+  prevChapter: ChapterOutlineConfig | null;
+  nextChapter: ChapterOutlineConfig | null;
+  supportedLanguages: LanguageConfig[];
+  supportedYears: string[];
+  enSupportedYears: string[];
+}
+
+const {
+  lang,
+  year,
+  slug,
+  metadata,
+  chapterConfig,
+  toc,
+  html,
+  datePublished,
+  dateModified,
+  contributors,
+  prevChapter,
+  nextChapter,
+  supportedLanguages,
+  supportedYears,
+  enSupportedYears,
+} = Astro.props;
+
+const index = getContentIndex();
+const language = index.getLanguage(lang) ?? { code: 'en', localName: 'English', dir: 'ltr' as const };
+const SITE_ORIGIN = 'https://almanac.httparchive.org';
+const currentPath = `/${lang}/${year}/${slug}`;
+const chapterUrl = `${SITE_ORIGIN}${currentPath}`;
+const heroDir = `/static/images/${chapterConfig.hero_dir || '2019'}/${metadata.chapter}/`;
+const imageUrl = `${SITE_ORIGIN}${heroDir}hero_lg.jpg`;
+const yearNum = Number(year);
+
+const authorPeople = (metadata.authors ?? [])
+  .map((authorId) => {
+    const authordata = contributors[authorId];
+    if (!authordata) return null;
+    const sameAs = [`${SITE_ORIGIN}/${lang}/${year}/contributors#${authorId}`];
+    if (authordata.twitter) sameAs.push(`https://x.com/${authordata.twitter}`);
+    if (authordata.github) sameAs.push(`https://github.com/${authordata.github}`);
+    if (authordata.linkedin) sameAs.push(`https://www.linkedin.com/in/${authordata.linkedin}/`);
+    return {
+      '@type': 'Person',
+      sameAs,
+      name: authordata.name || authorId,
+    };
+  })
+  .filter(Boolean);
+
+const authorStructuredData = authorPeople.length === 1 ? authorPeople[0] : authorPeople;
+
+const chapterTitle = metadata.title || chapterConfig.title;
+const pageTitle = `${chapterTitle} | ${year} | ${t(lang, 'organization') || 'The Web Almanac by HTTP Archive'}`;
+const citationPubDate =
+  datePublished && datePublished.length >= 10
+    ? `${datePublished.slice(0, 4)}/${datePublished.slice(5, 7)}/${datePublished.slice(8, 10)}`
+    : '';
+const modifiedDateShort =
+  dateModified && dateModified.length >= 10
+    ? `${dateModified.slice(0, 4)}/${dateModified.slice(5, 7)}/${dateModified.slice(8, 10)}`
+    : '';
+
+const buildUrl = (targetLang: string, targetYear: string) => `/${targetLang}/${targetYear}/${slug}`;
+const discussionUrl = metadata.discuss
+  ? `https://discuss.httparchive.org/t/${metadata.discuss}.json`
+  : undefined;
+
+function renderTocList(headings: TocHeading[]): string {
+  if (!headings.length) return '';
+  return `<ul>${headings
+    .map((h) => {
+      const cleanTitle = h.title.replace(/<\/?h[1-6]\b[^>]*>/gi, '');
+      return `<li><a href="#${h.id}">${cleanTitle}</a>${h.children?.length ? renderTocList(h.children) : ''}</li>`;
+    })
+    .join('')}</ul>`;
+}
+const tocHtml = renderTocList(toc);
+---
+<BaseLayout
+  lang={lang}
+  year={year}
+  title={pageTitle}
+  description={metadata.description || ''}
+  currentPath={currentPath}
+  currentSlug={slug}
+  currentTitle={chapterTitle}
+  imageUrl={imageUrl}
+  imageWidth={866}
+  imageHeight={433}
+  twitterImageAlt={metadata.hero_alt || ''}
+  schemaType="ScholarlyArticle"
+  authorStructuredData={authorStructuredData}
+  datePublished={datePublished}
+  dateModified={dateModified}
+  supportedLanguages={supportedLanguages}
+  supportedYears={supportedYears}
+  enSupportedYears={enSupportedYears}
+  buildUrl={buildUrl}
+  extraStylesheets={['/static/css/page.css', '/static/css/shiki.css']}
+  discussionUrl={discussionUrl}
+>
+  <Fragment slot="meta">
+    {lang === 'en' && (
+      <>
+        <meta name="citation_title" content={chapterTitle} />
+        {(metadata.authors ?? []).map((author) => (
+          <meta name="citation_author" content={contributors[author]?.name || author} />
+        ))}
+        {citationPubDate && <meta name="citation_publication_date" content={citationPubDate} />}
+        <meta name="citation_journal_title" content={t(lang, 'citation_journal_title', { year }) || `The ${year} Web Almanac`} />
+        <meta name="citation_volume" content={String(yearNum - 2018)} />
+        <meta name="citation_issue" content={chapterConfig.chapter_number} />
+        <meta name="citation_publisher" content="HTTP Archive" />
+        <meta name="citation_technical_report_institution" content="HTTP Archive" />
+        <meta name="citation_language" content={language.localName} />
+        <meta name="citation_fulltext_html_url" content={chapterUrl} />
+        <meta name="citation_abstract_html_url" content={chapterUrl} />
+        {metadata.doi && <meta name="citation_doi" content={metadata.doi} />}
+      </>
+    )}
+  </Fragment>
+
+  <main id="chapter" class="main">
+    <nav aria-label={t(lang, 'index_nav_title')} class="index" data-pagefind-ignore>
+      <div class="index-box floating-card">
+        <h2 class="header">
+          <button
+            type="button"
+            class="index-btn"
+            aria-expanded="false"
+            aria-label={t(lang, 'open_the_index')}
+            data-close-text={t(lang, 'close_the_index')}
+            data-open-text={t(lang, 'open_the_index')}
+          >
+            {t(lang, 'index_title')}
+          </button>
+          <span class="no-button">{t(lang, 'index_title')}</span>
+        </h2>
+        <Fragment set:html={tocHtml} />
+      </div>
+    </nav>
+
+    <div class="content">
+      <article id="maincontent" class="body" data-pagefind-body>
+        <span data-pagefind-filter="lang" hidden>{lang}</span>
+        <span data-pagefind-filter="year" hidden>{year}</span>
+        <div class="subtitle">
+          {t(lang, 'part')} {chapterConfig.part} {t(lang, 'chapter')} {chapterConfig.chapter_number}
+        </div>
+        <h1 class="title title-lg">
+          <Fragment set:html={chapterTitle} />
+          {metadata.unedited && (
+            <span class="chapter-unedited">{t(lang, 'unedited')}</span>
+          )}
+        </h1>
+
+        <div class="article-dates">
+          <div class="article-date">
+            {t(lang, 'date_published')}{' '}
+            <time id="published-date" datetime={datePublished}>{citationPubDate}</time>
+          </div>
+          {datePublished !== dateModified && (
+            <div class="article-date">
+              {t(lang, 'date_updated')}{' '}
+              <time id="modified-date" datetime={dateModified}>{modifiedDateShort}</time>
+            </div>
+          )}
+          <script is:inline define:vars={{ lang }}>
+            function formatDates(selector) {
+              if (window.Intl && window.Intl.DateTimeFormat) {
+                var el = document.querySelector(selector);
+                if (!el) return;
+                var d = new Date(el.getAttribute('datetime'));
+                var options = { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' };
+                var fmt = new Intl.DateTimeFormat([], options);
+                if (!fmt.resolvedOptions().locale.startsWith(lang)) {
+                  fmt = new Intl.DateTimeFormat(lang, options);
+                }
+                el.textContent = fmt.format(d);
+              }
+            }
+            formatDates('#published-date');
+            formatDates('#modified-date');
+          </script>
+        </div>
+
+        <picture>
+          <source media="(min-width: 866px)" type="image/avif" srcset={`${heroDir}hero_lg.avif`} />
+          <source media="(min-width: 866px)" type="image/webp" srcset={`${heroDir}hero_lg.webp`} />
+          <source media="(min-width: 866px)" type="image/jpeg" srcset={`${heroDir}hero_lg.jpg`} />
+          <source type="image/avif" srcset={`${heroDir}hero_sm.avif 1x, ${heroDir}hero_lg.avif 2x`} />
+          <source type="image/webp" srcset={`${heroDir}hero_sm.webp 1x, ${heroDir}hero_lg.webp 2x`} />
+          <source type="image/jpeg" srcset={`${heroDir}hero_sm.jpg 1x, ${heroDir}hero_lg.jpg 2x`} />
+          <img
+            src={`${heroDir}hero_lg.jpg`}
+            class="content-banner"
+            alt={metadata.hero_alt || ''}
+            width="866"
+            height="433"
+            fetchpriority="high"
+          />
+        </picture>
+
+        <Byline lang={lang} year={year} metadata={metadata} contributors={contributors} />
+        <Fragment set:html={html} />
+      </article>
+
+      <div class="chapter-links" data-pagefind-ignore>
+        <h2 id="explore-results">
+          <a href="#explore-results" class="anchor-link">
+            {t(lang, 'explore_the_results')}
+          </a>
+        </h2>
+        {metadata.discuss && (
+          <a class="alt btn" hreflang="en" href={`https://discuss.httparchive.org/t/${metadata.discuss}`}>
+            <svg width="18" height="18" role="img" aria-labelledby="discuss-this-chapter">
+              <title id="discuss-this-chapter">{t(lang, 'discuss_this_chapter')}:</title>
+              <use href="#comment-logo"></use>
+            </svg>
+            <span class="num-comments">{t(lang, 'comments_fallback')}</span>{' '}
+            <span data-translation class="comment-singular">{t(lang, 'comment')}</span>
+            <span data-translation class="comment-plural">{t(lang, 'comments')}</span>
+            <span data-translation class="comment-plural-alt">{t(lang, 'commentsAlt')}</span>
+          </a>
+        )}
+        {metadata.results && (
+          <a class="alt btn" hreflang="en" href={metadata.results}>
+            <svg width="18" height="18" role="img" aria-hidden="true">
+              <use href="#bar-chart-logo"></use>
+            </svg>
+            {t(lang, 'results')}
+          </a>
+        )}
+        <a class="alt btn" hreflang="en" href={`https://github.com/HTTPArchive/almanac.httparchive.org/tree/main/sql/${year}/${metadata.chapter}/`}>
+          <svg width="18" height="18" role="img" aria-hidden="true">
+            <use href="#sql-logo"></use>
+          </svg>
+          {t(lang, 'queries')}
+        </a>
+        <a class="alt btn" hreflang="en" href={`https://github.com/HTTPArchive/almanac.httparchive.org/issues/new?assignees=&labels=bug%2C+writing&title=Issue+with+the+${year}+${metadata.chapter}+chapter`}>
+          <svg width="19" height="18" role="img" aria-hidden="true">
+            <use href="#github-logo"></use>
+          </svg>
+          {t(lang, 'suggest_edit')}
+        </a>
+        <a class="alt btn" hreflang="en" href="https://github.com/HTTPArchive/almanac.httparchive.org/issues/923/">
+          <svg width="18" height="18" role="img" aria-hidden="true">
+            <use href="#globe-logo"></use>
+          </svg>
+          {t(lang, 'help_translate')}
+        </a>
+      </div>
+
+      {yearNum >= 2021 && (
+        <section class="webmentions js-enable hidden" data-pagefind-ignore>
+          <Webmentions lang={lang} />
+        </section>
+      )}
+
+      <section class="authors" data-pagefind-ignore>
+        <Authors lang={lang} year={year} metadata={metadata} contributors={contributors} />
+      </section>
+
+      <section class="citation-box" data-pagefind-ignore>
+        <Bibtex
+          lang={lang}
+          year={year}
+          language={language}
+          metadata={metadata}
+          chapterConfig={chapterConfig}
+          contributors={contributors}
+        />
+      </section>
+
+      <div id="cta-container" class="invisible" data-pagefind-ignore>
+        {metadata.discuss ? (
+          <a class="alt btn chapter-cta comment-cta discuss-cta hidden" hreflang="en" href={`https://discuss.httparchive.org/t/${metadata.discuss}`}>
+            <svg width="22" height="22" role="img" aria-labelledby="discuss-this-chapter-cta">
+              <title id="discuss-this-chapter-cta">{t(lang, 'discuss_this_chapter')}:</title>
+              <use href="#comment-logo"></use>
+            </svg>
+            <span class="num-comments">{t(lang, 'comments_fallback')}</span>{' '}
+            <span data-translation class="comment-singular">{t(lang, 'comment')}</span>
+            <span data-translation class="comment-plural">{t(lang, 'comments')}</span>
+            <span data-translation class="comment-plural-alt">{t(lang, 'commentsAlt')}</span>
+          </a>
+        ) : yearNum >= 2021 ? (
+          <a class="alt btn chapter-cta comment-cta webmentions-cta hidden" href="#reactions">
+            <svg width="22" height="22" role="img" aria-hidden="true">
+              <use href="#comment-logo"></use>
+            </svg>
+            <span class="num-reactions"></span>{' '}
+            <span
+              class="reactions-label"
+              data-singular={t(lang, 'reaction')}
+              data-plural={t(lang, 'reactions')}
+              data-plural-alt={t(lang, 'reactionsAlt')}
+            >
+              {t(lang, 'reactionsTitle')}
+            </span>
+          </a>
+        ) : null}
+        <button class="alt btn chapter-cta share-cta hidden" type="button">
+          <svg width="22" height="22" role="img" aria-hidden="true" class="apple-icon hidden">
+            <use href="#share-apple-logo"></use>
+          </svg>
+          <svg width="22" height="22" role="img" aria-hidden="true" class="android-icon">
+            <use href="#share-android-logo"></use>
+          </svg>
+          {t(lang, 'share')}
+        </button>
+      </div>
+
+      <nav aria-label={t(lang, 'prev_next_title')} id="chapter-navigation" data-pagefind-ignore>
+        <PrevNext lang={lang} year={year} prevChapter={prevChapter} nextChapter={nextChapter} />
+      </nav>
+    </div>
+  </main>
+
+  <script slot="scripts" is:inline defer src={getVersionedFilename('/static/js/webmentions.js')}></script>
+</BaseLayout>

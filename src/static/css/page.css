@@ -26,6 +26,8 @@
 .table-wrap-container {
   overflow: auto;
   display: inline-block;
+  container-type: inline-size;
+  max-inline-size: 100%;
   margin: 0 -16px;
   margin: 0 -1rem;
 }
@@ -48,6 +50,7 @@
   padding: 8px 16px;
   padding: 0.5rem 1rem;
   top: 0;
+  scroll-target-group: auto;
 }
 
 .index .index-box.sticky {
@@ -159,6 +162,11 @@
 
 .index li.active::before {
   background-color: #a8caba;
+}
+
+.index-box a:is(:target-current, .active),
+.index-box li.active > a {
+  font-weight: 900;
 }
 
 .content {
@@ -481,6 +489,20 @@ figure .anchor-link {
   height: 0;
 }
 
+.fig-description-details {
+  margin-block-start: 0.3125rem;
+}
+
+summary.fig-description-button {
+  display: inline-block;
+  cursor: pointer;
+  list-style: none;
+}
+
+summary.fig-description-button::-webkit-details-marker {
+  display: none;
+}
+
 .fig-description-button {
   margin: 5px auto 0;
   margin: 0.3125rem auto 0;
@@ -592,12 +614,19 @@ p.table-caption {
 }
 
 .figure-dropdown-list.nav-dropdown-list {
-  position: relative;
   padding: 0;
   margin: 0;
   border-radius: 16px;
   border-radius: 1rem;
   overflow: hidden;
+}
+
+.figure-dropdown-list.nav-dropdown-list[popover]:not(:popover-open) {
+  display: none;
+}
+
+.figure-dropdown-list.nav-dropdown-list:not([popover]) {
+  position: relative;
 }
 
 .figure-dropdown-list li {
@@ -643,6 +672,10 @@ table {
 thead {
   font-family: 'Poppins', sans-serif;
   border-bottom: 1px solid #eee;
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+  background-color: #fff;
 }
 
 th,

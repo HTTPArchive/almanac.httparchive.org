@@ -1,0 +1,38 @@
+---
+import { t } from '../lib/i18n.ts';
+
+interface Props {
+  lang: string;
+}
+
+const { lang } = Astro.props;
+---
+<div id="reactions" class="no-reactions">
+  <h2>
+    <a href="#reactions" class="anchor-link">{t(lang, 'reactionsTitle')}</a>
+  </h2>
+  <div class="reactions" data-source={t(lang, 'source')}>
+    <div class="reaction-tabs" role="tablist" aria-label={t(lang, 'reactionsTitle')}>
+      <button id="likes-tab" role="tab" aria-selected="true" aria-controls="likes-panel" tabindex="0" class="no-reactions">
+        <span id="likes-count">0</span>
+        <span id="likes-label" data-singular={t(lang, 'like')} data-plural={t(lang, 'likes')} data-plural-alt={t(lang, 'likesAlt')}>{t(lang, 'likes')}</span>
+      </button>
+      <button id="reposts-tab" role="tab" aria-selected="false" aria-controls="reposts-panel" tabindex="-1" class="no-reactions">
+        <span id="reposts-count">0</span>
+        <span id="reposts-label" data-singular={t(lang, 'repost')} data-plural={t(lang, 'reposts')} data-plural-alt={t(lang, 'repostsAlt')}>{t(lang, 'reposts')}</span>
+      </button>
+      <button id="replies-tab" role="tab" aria-selected="false" aria-controls="replies-panel" tabindex="-1" class="no-reactions">
+        <span id="replies-count">0</span>
+        <span id="replies-label" data-singular={t(lang, 'reply')} data-plural={t(lang, 'replies')} data-plural-alt={t(lang, 'repliesAlt')}>{t(lang, 'replies')}</span>
+      </button>
+      <button id="mentions-tab" role="tab" aria-selected="false" aria-controls="mentions-panel" tabindex="-1" class="no-reactions">
+        <span id="mentions-count">0</span>
+        <span id="mentions-label" data-singular={t(lang, 'mention')} data-plural={t(lang, 'mentions')} data-plural-alt={t(lang, 'mentionsAlt')}>{t(lang, 'mentions')}</span>
+      </button>
+    </div>
+    <div id="likes-panel" role="tabpanel" tabindex="0" aria-labelledby="likes-tab"></div>
+    <div id="reposts-panel" role="tabpanel" tabindex="0" aria-labelledby="reposts-tab" hidden></div>
+    <div id="replies-panel" role="tabpanel" tabindex="0" aria-labelledby="replies-tab" hidden></div>
+    <div id="mentions-panel" role="tabpanel" tabindex="0" aria-labelledby="mentions-tab" hidden></div>
+  </div>
+</div>

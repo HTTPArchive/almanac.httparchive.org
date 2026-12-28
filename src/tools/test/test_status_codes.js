@@ -1,5 +1,4 @@
 const fs = require("fs-extra");
-const fetch = (...args) => import('node-fetch').then(({default: fetch}) => fetch(...args));
 const convert = require('xml-js');
 
 const { get_yearly_configs } = require('../generate/shared');
@@ -7,8 +6,6 @@ const { get_yearly_configs } = require('../generate/shared');
 const default_year = 2025;
 const default_language = 'en';
 const base_url = "http://127.0.0.1:8080";
-
-const output_dir = `static/html`;
 
 let failures = 0;
 let passes = 0;
@@ -46,12 +43,6 @@ const test_status_code = async (page, status, location) => {
     if (response.status === status && response.headers.get('location') === location) {
       //console.log('Success - expected:', status, 'got:',response.status, 'for page:', page);
       passes++;
-      if (status === 200 && response.headers.get('content-type').startsWith('text/html')) {
-        if (page.slice(-1) === '/') page = page + 'index';
-        page = page + '.html';
-        const body = await response.text();
-        await fs.outputFile(output_dir + page, body, 'utf8');
-      }
     } else {
       console.error('Failed - expected:', status, 'got:', response.status, 'for page:', page, 'location:', location, 'reponses location:', response.headers.get('location'));
       failures++;
@@ -65,7 +56,7 @@ const test_status_code = async (page, status, location) => {
 };
 
 const test_sitemap_pages = async () => {
-  const xml = await fs.readFile(`templates/sitemap.xml`, 'utf-8');
+  const xml = await fs.readFile(`dist/sitemap.xml`, 'utf-8');
   const sitemap = JSON.parse(convert.xml2json(xml, {compact: true}));
   const urls = sitemap['urlset']['url'];
   for ( var url in urls ) {

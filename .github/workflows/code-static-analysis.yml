@@ -9,7 +9,8 @@ on:
     branches: [main]
     paths:
       - '**.js'
-      - '**.py'
+      - '**.mjs'
+      - '**.ts'
   schedule:
     #        ┌───────────── minute (0 - 59)
     #        │ ┌───────────── hour (0 - 23)
@@ -33,29 +34,14 @@ jobs:
       security-events: write
     strategy:
       matrix:
-        language: ['javascript', 'python']
+        language: ['javascript']
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
-      - name: Set up Python 3.12
-        if: ${{ matrix.language == 'python' }}
-        uses: actions/setup-python@v7
-        with:
-          python-version: '3.12'
-      - name: Install dependencies
-        if: ${{ matrix.language == 'python' }}
-        run: |
-          cd src
-          pip install --upgrade -r requirements.txt;
-          # Set the `CODEQL-PYTHON` environment variable to the Python executable
-          # that includes the dependencies
-          echo "CODEQL_PYTHON=$(which python)" >> $GITHUB_ENV
       - name: Initialize CodeQL
         uses: github/codeql-action/init@v4.39.1
         with:
-          config-file: ./.github/codeql/codeql-config.yml
           queries: +security-and-quality
-          setup-python-dependencies: false
           languages: '${{ matrix.language }}'
       - name: Perform CodeQL Analysis
         uses: github/codeql-action/analyze@v4.39.1

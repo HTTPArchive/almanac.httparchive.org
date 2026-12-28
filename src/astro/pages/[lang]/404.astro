@@ -1,0 +1,79 @@
+---
+import { getContentIndex } from '../../lib/content-index.ts';
+import { t } from '../../lib/i18n.ts';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export async function getStaticPaths() {
+  const index = getContentIndex();
+  const year = index.defaultYear;
+  return index.getSupportedLanguagesForYear(year).map((l) => ({
+    params: { lang: l.code },
+  }));
+}
+
+const { lang } = Astro.params;
+const index = getContentIndex();
+const year = index.defaultYear;
+const errorStatus = t(lang, 'error_status_404') || 'Page Not Found';
+const errorMessage =
+  t(lang, 'error_message_not_found') ||
+  'The requested URL was not found on the server. If you entered the URL manually please check your spelling and try again.';
+const errorHeading = t(lang, 'expandedTitle', { errorTitle: errorStatus }) || errorStatus;
+const expandedMessage =
+  t(lang, 'expandedErrorMessage', {
+    errorCode: '404',
+    errorDescription: errorStatus,
+    errorMessage,
+  }) || `404 ${errorStatus}: ${errorMessage}`;
+const title = `${errorHeading} | ${t(lang, 'organization') || 'The Web Almanac by HTTP Archive'}`;
+const currentPath = `/${lang}/404`;
+---
+<BaseLayout
+  lang={lang}
+  year={year}
+  title={title}
+  description={title}
+  currentPath={currentPath}
+  noindex={true}
+  pagefindIgnoreBody={true}
+>
+  <Fragment slot="head">
+    <style>
+      .main a.btn, .main a.btn:visited { color: #fff; }
+      .main a.btn:hover, .main a.btn:focus, .main a.alt.btn { color: #1A2B49; }
+      .main { position: relative; padding-bottom: 200px; }
+      .error-message { font-size: 1.25rem; font-weight: bold; font-style: italic; }
+      .escape-hatch { margin: 50px 0; }
+      .methodology-characters {
+        position: absolute;
+        bottom: -3px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 650px;
+        max-width: 100%;
+        height: auto;
+      }
+    </style>
+  </Fragment>
+
+  <main class="main" data-pagefind-ignore>
+    <h1>{errorHeading}</h1>
+    <p class="error-message">
+      {expandedMessage}
+    </p>
+    <div class="escape-hatch">
+      <a href={`/${lang}/${year}/`} class="btn">{t(lang, 'home')}</a>
+    </div>
+    <img class="methodology-characters" src="/static/images/methodology-characters.png" alt="" />
+  </main>
+
+  <script slot="scripts" is:inline>
+    if (typeof gtag === 'function') {
+      gtag('event', 'Not Found', {
+        event_category: 'error',
+        event_label: window.location.pathname,
+        value: 1,
+      });
+    }
+  </script>
+</BaseLayout>

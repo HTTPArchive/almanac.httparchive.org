@@ -1,0 +1,465 @@
+---
+import type { EbookVariant, YearConfig, YearContributor } from '../lib/types.ts';
+import { getContentIndex, getVersionedFilename } from '../lib/content-index.ts';
+import {
+  getLocalizedChapterTitle,
+  getLocalizedPartTitle,
+  getLocalizedTeamRole,
+  getYearOverride,
+  t,
+} from '../lib/i18n.ts';
+import SvgSprite from '../components/SvgSprite.astro';
+
+interface Props {
+  lang: string;
+  year: string;
+  variant: EbookVariant;
+  yearConfig: YearConfig;
+  chaptersHtml: string;
+  methodologyHtml: string | null;
+  dateModified: string;
+}
+
+const { lang, year, variant, yearConfig, chaptersHtml, methodologyHtml, dateModified } = Astro.props;
+const index = getContentIndex();
+const language = index.getLanguage(lang) ?? { code: 'en', localName: 'English', dir: 'ltr' as const };
+
+const isCover = variant === 'cover';
+const isPrint = variant === 'print' || variant === 'printer';
+const isPrinter = variant === 'printer';
+
+const organization = t(lang, 'organization') || 'The Web Almanac';
+const pageTitle = t(lang, 'ebook_page_title', { year }) || `The ${year} Web Almanac by HTTP Archive`;
+const introTitle =
+  t(lang, 'ebook_intro_title', { year }) || `<span class="intro-year">${year}</span><br>Web Almanac`;
+const introSubTitle =
+  t(lang, 'ebook_intro_sub_title', { year }) || "HTTP Archive&#8217;s annual<br><b>state of the web</b> report";
+const spineTitle = t(lang, 'ebook_spine_title', { year }) || 'Web Almanac';
+const description = t(lang, 'description', { year }) || introSubTitle;
+const foreword = String(getYearOverride(lang, year, 'foreword') ?? '').trim();
+
+// Per-year/lang spine widths matching src/templates/base/base_ebook.html
+const SPINE_WIDTHS: Record<string, number> = {
+  '2019/ja': 26.0,
+  '2020/en': 36.0,
+  '2020/ja': 37.0,
+  '2021/en': 46.5,
+  '2022/ja': 43.5,
+  '2024/en': 44.5,
+  '2024/ha': 46.0,
+  '2025/en': 33.5,
+  '2025/ja': 34.5,
+};
+const unit = 'mm';
+const spine = SPINE_WIDTHS[`${year}/${lang}`] ?? 25;
+const pageWidth = 148;
+const pageHeight = 210;
+const spinePadding = (spine - 25) / 2;
+const totalWidth = pageWidth + spine + pageWidth;
+const pageAndSpine = pageWidth + spine;
+const halfSpine = spine / 2;
+const insideMargin = '19.5mm';
+
+const sortedContributors: Array<[string, YearContributor]> = Object.entries(yearConfig.contributors).sort(
+  (a, b) => a[1].name.localeCompare(b[1].name)
+);
+
+const keywords = [
+  'Web Almanac',
+  year,
+  'HTTPArchive',
+  ...yearConfig.outline.flatMap((p) =>
+    p.chapters.map((c) => getLocalizedChapterTitle(lang, c.slug, year) || c.title)
+  ),
+].join(' ');
+
+function resolveAvatarSrc(avatarUrl: string): string {
+  return /^\d+$/.test(avatarUrl)
+    ? `https://avatars.githubusercontent.com/u/${avatarUrl}?v=4&s=100`
+    : avatarUrl;
+}
+
+const comma = (t(lang, 'comma') || ',').trimEnd();
+const oxfordComma = (t(lang, 'oxford_comma') || ',').trimEnd();
+const andWord = (t(lang, 'and') || 'and').trim();
+function separatorFor(idx: number, len: number): string {
+  if (len <= 1 || idx === len - 1) return '';
+  if (idx === len - 2) {
+    return `${len > 2 ? `${oxfordComma} ` : ' '}${andWord} `;
+  }
+  return `${comma} `;
+}
+
+const defaultPageCss = `
+  @page {
+    @top-left { content: ''; }
+    @top-right { content: string(chapter-subtitle) string(chapter-title); }
+    @bottom-left { content: "${year} ${organization}"; }
+    @bottom-right { content: counter(page); }
+  }
+`;
+
+const printPageCss = `
+  ${isPrinter ? '@page :first { background: none; }' : ''}
+  @page {
+    ${isPrinter ? 'marks: crop cross; bleed: 3mm; prince-trim: 5mm;' : ''}
+    @footnote {
+      float: bottom;
+      border-top: .25pt solid #666;
+      margin-top: 1rem;
+      padding: 5px 0;
+    }
+  }
+  @page :left {
+    @top-left { content: string(chapter-subtitle) string(chapter-title); }
+    @top-right { content: ''; }
+    @bottom-left { content: counter(page); }
+    @bottom-right { content: "${year} ${organization}"; }
+    margin-right: ${insideMargin};
+  }
+  @page :right {
+    @top-left { content: ''; }
+    @top-right { content: string(chapter-subtitle) string(chapter-title); }
+    @bottom-left { content: "${year} ${organization}"; }
+    @bottom-right { content: counter(page); }
+    margin-left: ${insideMargin};
+  }
+  @page front-matter:left {
+    @bottom-left { content: counter(page, lower-roman); }
+  }
+  @page front-matter:right {
+    @bottom-right { content: counter(page, lower-roman); }
+  }
+  #toc .front-matter::after {
+    content: leader('.') target-counter(attr(href), page, lower-roman);
+  }
+  #toc, .chapter {
+    break-before: right;
+  }
+  #toc, #chapter-1 {
+    counter-reset: page 1;
+  }
+  a {
+    text-decoration: none !important;
+  }
+  figure, p, ul {
+    prince-footnote-policy: keep-with-line;
+  }
+`;
+
+const coverPageCss = `
+  #front-cover {
+    width: ${pageWidth}${unit};
+    left: ${pageAndSpine}${unit};
+  }
+  #front-cover .ha-logo-wrapper,
+  #spine .ha-logo-wrapper,
+  #back-cover .ha-logo-wrapper {
+    max-width: ${spine - spinePadding - spinePadding}${unit};
+    height: ${halfSpine - spinePadding}${unit};
+  }
+  #spine {
+    left: ${pageWidth}${unit};
+    width: ${spine}${unit};
+    padding: 0 ${spinePadding}${unit};
+  }
+  #back-cover {
+    width: ${pageWidth}${unit};
+  }
+  @prince-pdf {
+    prince-pdf-display-doc-title: true;
+  }
+  @page {
+    margin: 0;
+    padding: 0;
+    font-size: 5pt;
+    size: ${totalWidth}${unit} ${pageHeight}${unit};
+    marks: crop cross;
+    bleed: 3mm;
+    prince-trim: 5mm;
+  }
+  @page :left {
+    background: #5c687d;
+    background: transparent linear-gradient(#5c687d 70%, transparent 30%);
+    background: transparent url(/static/images/intro-background-fit-cover.svg) bottom left / 100% 100% no-repeat;
+    background-position: -20px -20px;
+    background-repeat: no-repeat;
+    background-size: 105% 105%;
+    @top-left { content: ''; border-bottom: none; }
+    @top-right { content: ''; }
+    @bottom-left { content: ''; border: none; }
+    @bottom-right { content: ''; border: none; }
+  }
+  @page :first {
+    background: none;
+  }
+`;
+
+const ebookInlineCss = `${isCover ? coverPageCss : isPrint ? printPageCss : defaultPageCss}
+  figure img {
+    max-height: 610px;
+  }
+`;
+
+const chapterCount = yearConfig.outline.reduce(
+  (sum, part) => sum + part.chapters.filter((ch) => !ch.todo).length,
+  0
+);
+const stat1 = String(getYearOverride(lang, year, 'methodology_stat_1') ?? '');
+const stat2 = String(getYearOverride(lang, year, 'methodology_stat_2') ?? '');
+const mission = t(lang, 'mission', { year, chapterCount });
+const contributorsDesc = t(lang, 'contributors_description', {
+  contributorCount: sortedContributors.length,
+  year,
+});
+---
+<!doctype html>
+<html lang={language.code} dir={language.dir}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle} | {organization}</title>
+    <meta name="robots" content="noindex" />
+    <meta name="subject" content={description} />
+    <meta name="date" content={dateModified.slice(0, -5)} />
+    <meta name="author" content={`https://almanac.httparchive.org/${lang}/${year}/contributors`} />
+    <meta name="keywords" content={keywords} />
+    <link rel="stylesheet" href={getVersionedFilename('/static/css/normalize.css')} />
+    <link rel="stylesheet" href={getVersionedFilename('/static/css/almanac.css')} />
+    <link rel="stylesheet" href={getVersionedFilename('/static/css/page.css')} />
+    <link rel="stylesheet" href={getVersionedFilename('/static/css/shiki.css')} />
+    <link rel="stylesheet" href={getVersionedFilename('/static/css/ebook.css')} />
+    <link rel="preload" href="/static/fonts/Lato-Regular.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/static/fonts/Poppins-Bold.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/static/fonts/Lato-Black.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/static/fonts/Lato-Bold.woff2" as="font" type="font/woff2" crossorigin />
+    <style set:html={ebookInlineCss} />
+  </head>
+  <body class={`year-${year}`} data-pagefind-ignore>
+    <SvgSprite />
+
+    {!isCover ? (
+      <div class="content">
+        <section id="title" class={isPrinter ? 'no-color no-header-or-footer' : 'no-header-or-footer'}>
+          <h1 class="title title-center" set:html={introTitle} />
+          <h2 class="title title-center" set:html={introSubTitle} />
+          {!isPrinter && (
+            <img class="intro-image" src="/static/images/home-hero.png" alt="" width="984" height="354" />
+          )}
+        </section>
+
+        <section id="toc" class="contents-wrapper">
+          <h1>{t(lang, 'table_of_contents_title')}</h1>
+          <div class="parts">
+            {foreword.length > 0 && (
+              <div class="part">
+                <h2 class="part-name">{t(lang, 'introduction')}</h2>
+                <div class="toc-chapters">
+                  <div class="toc-chapter">
+                    <a class="front-matter" href="#foreword">{t(lang, 'foreword_title')}</a>
+                  </div>
+                </div>
+              </div>
+            )}
+            {yearConfig.outline.map((partConfig) => (
+              <div class="part">
+                <h2 class="part-name">
+                  {t(lang, 'part')} {getLocalizedPartTitle(lang, partConfig.part) || partConfig.part}
+                </h2>
+                <div class="toc-chapters">
+                  {partConfig.chapters.map((chapterConfig) => {
+                    const title = getLocalizedChapterTitle(lang, chapterConfig.slug, year) || chapterConfig.title;
+                    const existsInLang = index.chapterExists(lang, year, chapterConfig.slug);
+                    return (
+                      <div class="toc-chapter">
+                        {chapterConfig.todo ? (
+                          <span class="todo">{t(lang, 'chapter')} {chapterConfig.chapter_number}: {title}</span>
+                        ) : (
+                          <a href={`#chapter-${chapterConfig.chapter_number}`}>
+                            {t(lang, 'chapter')} {chapterConfig.chapter_number}: {title}
+                            {!existsInLang && <>{' '}<span class="not-translated">({t(lang, 'translation_not_available')})</span></>}
+                          </a>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+            <div class="part">
+              <h2 class="part-name">{t(lang, 'appendices')}</h2>
+              <div class="toc-chapters">
+                {methodologyHtml && (
+                  <div class="toc-chapter">
+                    <a href="#methodology">{t(lang, 'methodology_title')}</a>
+                  </div>
+                )}
+                <div class="toc-chapter">
+                  <a href="#contributors">{t(lang, 'contributors_title')}</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {foreword.length > 0 && (
+          <section id="foreword">
+            <h1>{t(lang, 'foreword_title')}</h1>
+            <Fragment set:html={foreword.replaceAll(`/${lang}/${year}/contributors#`, '#contributors-')} />
+          </section>
+        )}
+
+        <Fragment set:html={chaptersHtml} />
+
+        {methodologyHtml && (
+          <section class="chapter" id="methodology">
+            <div class="subtitle">{t(lang, 'appendix')} A</div>
+            <Fragment set:html={methodologyHtml} />
+          </section>
+        )}
+
+        <section class="chapter" id="contributors">
+          <div class="subtitle">{t(lang, 'appendix')} B</div>
+          <h1 class="title title-lg">{t(lang, 'contributors_title')}</h1>
+          <div class="team">
+            <img src="/static/images/avatars/1.jpg" alt="" height="100" width="100" />
+            <img src="/static/images/avatars/8.jpg" alt="" height="100" width="100" />
+            <img src="/static/images/avatars/4.jpg" alt="" height="100" width="100" />
+            <img src="/static/images/avatars/0.jpg" alt="" height="100" width="100" />
+            <img src="/static/images/avatars/11.jpg" alt="" height="100" width="100" />
+            <img src="/static/images/avatars/9.jpg" alt="" height="100" width="100" />
+          </div>
+          <p set:html={contributorsDesc} />
+          <ul class="contributors">
+            {sortedContributors.map(([id, contributor]) => {
+              const sortedTeams = [...contributor.teams].sort();
+              return (
+                <li class="contributor" id={`contributors-${id}`}>
+                  <div class="contributor-avatars">
+                    <img
+                      class="contributor-avatar"
+                      src={resolveAvatarSrc(contributor.avatar_url)}
+                      height="100"
+                      width="100"
+                      alt={`${contributor.name} avatar`}
+                    />
+                  </div>
+                  <div>
+                    <div class="contributor-name">{contributor.name}</div>
+                    {contributor.twitter && (
+                      <div class="contributor-social">
+                        <a href={`https://x.com/${contributor.twitter}`} aria-labelledby={`contributors-${id}-twitter`}>
+                          <svg role="img"><title id={`contributors-${id}-twitter`}>{t(lang, 'onTwitter', { twitterHandle: contributor.twitter })}</title><use href="#twitter-logo"></use></svg>
+                          @{contributor.twitter}
+                        </a>
+                      </div>
+                    )}
+                    {contributor.mastodon && (
+                      <div class="contributor-social">
+                        <a href={contributor.mastodon} aria-labelledby={`contributors-${id}-mastodon`}>
+                          <svg role="img"><title id={`contributors-${id}-mastodon`}>{t(lang, 'onMastodon', { mastodonHandle: contributor.mastodon })}</title><use href="#mastodon-logo"></use></svg>
+                          {contributor.mastodon}
+                        </a>
+                      </div>
+                    )}
+                    {contributor.bluesky && (
+                      <div class="contributor-social">
+                        <a href={`https://bsky.app/profile/${contributor.bluesky}`} aria-labelledby={`contributors-${id}-bluesky`}>
+                          <svg role="img"><title id={`contributors-${id}-bluesky`}>{t(lang, 'onBluesky', { blueskyHandle: contributor.bluesky })}</title><use href="#bluesky-logo"></use></svg>
+                          {contributor.bluesky}
+                        </a>
+                      </div>
+                    )}
+                    {contributor.github && (
+                      <div class="contributor-social">
+                        <a href={`https://github.com/${contributor.github}`} aria-labelledby={`contributors-${id}-github`}>
+                          <svg role="img"><title id={`contributors-${id}-github`}>{t(lang, 'onGitHub', { gitHubHandle: contributor.github })}</title><use href="#github-logo"></use></svg>
+                          {contributor.github}
+                        </a>
+                      </div>
+                    )}
+                    {contributor.linkedin && (
+                      <div class="contributor-social">
+                        <a href={`https://www.linkedin.com/in/${contributor.linkedin}/`} aria-labelledby={`contributors-${id}-linkedin`}>
+                          <svg role="img"><title id={`contributors-${id}-linkedin`}>{t(lang, 'onLinkedIn', { authorName: contributor.name || contributor.linkedin })}</title><use href="#linkedin-logo"></use></svg>
+                          {contributor.linkedin}
+                        </a>
+                      </div>
+                    )}
+                    {contributor.website && (
+                      <div class="contributor-social">
+                        <a href={contributor.website} aria-labelledby={`contributors-${id}-website`}>
+                          <svg role="img"><title id={`contributors-${id}-website`}>{contributor.website}</title><use href="#globe-logo"></use></svg>
+                          {contributor.website}
+                        </a>
+                      </div>
+                    )}
+                    <div class="contributor-teams">
+                      {sortedTeams.map((teamId, idx) => (
+                        <><span class={`contributor-team team-${teamId}`}>{getLocalizedTeamRole(lang, teamId) || yearConfig.teams[teamId]?.name || teamId}</span>{separatorFor(idx, sortedTeams.length)}</>
+                      ))}
+                    </div>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      </div>
+    ) : (
+      <div class="content">
+        <section id="blank-page"></section>
+        <section id="cover" class="no-color no-header-or-footer">
+          <div id="front-cover">
+            <h1 class="title title-center" set:html={introTitle} />
+            <h2 class="title title-center" set:html={introSubTitle} />
+            <div class="intro-image-wrapper">
+              <img class="intro-image" src="/static/images/home-hero.png" alt="" width="820" height="562" />
+            </div>
+            <div class="ha-logo-wrapper">
+              <svg role="img"><title id="ha-logo-front-cover">HTTP Archive home</title><use href="#ha-logo"></use></svg>
+            </div>
+          </div>
+
+          <div id="spine">
+            <h3 class="spine-author">
+              <svg viewBox="0 0 65 16">
+                <text x="8" y="15">Viscomi</text>
+              </svg>
+            </h3>
+            <div class="intro-image-wrapper">
+              <img class="intro-image" src="/static/images/home-hero.png" alt="" width="820" height="562" />
+            </div>
+            <div class="spine-title-wrapper">
+              <h2 class="title">{spineTitle}</h2>
+            </div>
+            <div class="ha-logo-wrapper">
+              <svg role="img"><title id="ha-logo-spine">HTTP Archive home</title><use href="#ha-logo"></use></svg>
+            </div>
+          </div>
+
+          <div id="back-cover">
+            <div class="description">
+              <p set:html={mission} />
+              <div class="methodology-data">
+                <div class="websites-tested">
+                  <div>{t(lang, 'methodology_stat_1_title')}</div>
+                  <div>{stat1}</div>
+                </div>
+                <div class="data-processed">
+                  <div>{t(lang, 'methodology_stat_2_title')}</div>
+                  <div>{stat2}</div>
+                </div>
+              </div>
+              <p set:html={contributorsDesc} />
+            </div>
+            <div class="ha-logo-wrapper">
+              <svg role="img"><title id="ha-logo-back-cover">HTTP Archive home</title><use href="#ha-logo"></use></svg>
+            </div>
+          </div>
+        </section>
+        <section id="inside-cover"></section>
+      </div>
+    )}
+  </body>
+</html>

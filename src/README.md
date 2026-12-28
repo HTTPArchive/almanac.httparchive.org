@@ -1,6 +1,6 @@
 # Developing the Web Almanac
 
-The Web Almanac can be developed on macOS, Windows or Linux. It requires Node v20, Python v3.12 and pip to be installed. You can use Docker to avoid manually configuring the development environment.
+The Web Almanac can be developed on macOS, Windows or Linux. It requires Node v26 to be installed. You can use Docker to avoid manually configuring the development environment.
 It can be quickly deployed as a development container in GitHub Codespaces to develop in cloud:
 [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/HTTPArchive/almanac.httparchive.org?quickstart=1)
 
@@ -14,66 +14,23 @@ An `.editorconfig` file exists for those using [EditorConfig](https://editorconf
 
 Make sure you run the following commands from within the `src` directory by executing `cd src` first.
 
-Make sure Python (3.12 or above), pip and NodeJS (v20 or above) are installed on your machine.
+Make sure Node.js (v26 or above) is installed on your machine.
 
-1. If you don't have virtualenv, install it using pip.
-
-    ```bash
-    sudo pip install virtualenv
-    ```
-
-    Or for Windows
-
-    ```bash
-    py -m pip install --user virtualenv
-    ```
-
-2. Create an isolated Python environment, and install dependencies:
-
-    ```bash
-    virtualenv --python python3.12 .venv
-    source .venv/bin/activate
-    pip install -r requirements.txt
-    ```
-
-    Or for those on Windows:
-
-    ```bash
-    virtualenv --python python3 .venv
-    .venv\Scripts\activate.bat
-    pip install -r requirements.txt
-    ```
-
-3. Install generate and run the website:
+1. Install dependencies, build, and run the website:
 
     ```bash
     npm install
-    npm run start
+    npm run build
+    npm start
     ```
 
-4. In your web browser, enter the following address: <http://127.0.0.1:8080>
+2. In your web browser, enter the following address: <http://127.0.0.1:8080>
 
-    To stop the server run the following:
+    Press `Ctrl+C` in the terminal to stop the server.
 
-    ```bash
-    npm run stop
-    ```
+## More details on the `npm start` script
 
-## More details on the `npm run start` script
-
-The `npm run start` is a wrapper script which does the following steps:
-
-- `pip install -r requirements.txt` - Installs any python requirements
-- `python main.py background *` - to run the website, so you can see it while the rest of the steps are being followed.
-- `npm run generate` - to convert all the chapters from markdown to HTML
-- `npm run pytest` - to test the python code
-- `npm run test` - to test all the URLs
-- `npm run watch &` - run run the chapter watcher to automatically regenerate the chapter if you edit and save.
-- `python main.py` - we kill and webserver and restart it in debug mode so if you change any Python code it will auto restart.
-
-These individual steps are listed in more detail below, but that one `npm run start` script should be enough for most people to get started.
-
-One thing to note is that you may need to kill and restart the python web server (`python main.py`) if you change the JSON config files as they are not picked up dynamically. You do not need to do that for chapter edits as, while in debug mode, the Python web server will serve a fresh copy of that each time.
+`npm start` runs the local Node.js server (`node server/index.mjs`) to serve the built Astro site in `dist/`. For active development with live reload, use `npm run dev` (`astro dev`).
 
 ## Generating chapters manually
 
@@ -210,7 +167,7 @@ npm run lint tools/generate templates/base
 
 ### Linting SQL files
 
-SQL files will be linted by [SQLFluff](https://www.sqlfluff.com/). This tools adds the ability to autofix some simple errors (e.g. spacing, capitalisation and commas) when run locally. To lint the 2020 resource-hints SQL files, for example, install the python environment as per above, and then issue the following command:
+SQL files will be linted by [SQLFluff](https://www.sqlfluff.com/). This tool adds the ability to autofix some simple errors (e.g. spacing, capitalisation and commas) when run locally. To lint the 2020 resource-hints SQL files, for example, install SQLFluff (e.g. `pip install sqlfluff`), and then issue the following command:
 
 ```bash
 sqlfluff lint ../sql/2020/resource-hints
@@ -416,27 +373,23 @@ Assuming that you have Docker installed and running, ensure that the working dir
 
 3. Open <http://localhost:8080> in your web browser to access the site. You can kill the server when it is no longer needed using `Ctrl+C`.
 
-4. Make changes in the code using any text editor and run tests (need to build the image again if any Python or Node dependencies are changed):
+4. Make changes in the code using any text editor and run tests (need to build the image again if any Node dependencies are changed):
 
     ```bash
-    docker container run --rm -it -v "$PWD":/app webalmanac npm run pytest
+    docker container run --rm -it -v "$PWD":/app webalmanac npm run test:server
     ```
 
 5. To avoid running commands in one-off mode run `bash` in a container (with necessary volumes mounted and ports mapped) then run successive commands:
 
     ```bash
     docker container run --rm -it -v "$PWD":/app -v /app/node_modules -p 8080:8080 webalmanac bash
-    root@[CID]:/app# python main.py
-    root@[CID]:/app# npm run generate
-    root@[CID]:/app# npm run pytest
+    root@[CID]:/app# npm run build
+    root@[CID]:/app# npm run test:astro
+    root@[CID]:/app# npm run test:server
     root@[CID]:/app# exit
     ```
 
-6. To customize the image use `PYVER`, `NODEVER`, and `SKIPGC` build arguments to control which versions of Python and Node are used and whether Google Cloud SDK is installed.
-
-    ```bash
-    docker image build --build-arg PYVER=3.12 --build-arg NODEVER=20.x --build-arg SKIPGC=false -t webalmanac:custom .
-    ```
+6. The Docker image uses `node:26-slim` (see `Dockerfile`).
 
 7. If you want to run the GitHub Super-Linter without `npm` being installed you need to call the command directly as given in `package.json`.
 

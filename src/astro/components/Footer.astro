@@ -1,0 +1,115 @@
+---
+import type { LanguageConfig, YearConfig } from '../lib/types.ts';
+import { t } from '../lib/i18n.ts';
+import NavDropdowns from './NavDropdowns.astro';
+
+interface Props {
+  lang: string;
+  year: string;
+  language: LanguageConfig;
+  yearConfig: YearConfig;
+  currentPath: string;
+  currentSlug?: string;
+  currentTitle?: string;
+  supportedLanguages: LanguageConfig[];
+  supportedYears: string[];
+  enSupportedYears: string[];
+  buildUrl: (targetLang: string, targetYear: string) => string;
+}
+
+const props = Astro.props;
+const { lang, year } = props;
+const logoHtml = t(lang, 'web_almanac_logo') || `<span class="logo-text">The Web Almanac</span>`;
+---
+<footer id="footer" class="alt-bg" data-pagefind-ignore>
+  <div class="container">
+    <div class="home-logo">
+      <a class="navigation-logo" href={`/${lang}/${year}/`} set:html={logoHtml} />
+    </div>
+    <hr />
+    <nav id="footer-nav-items" aria-label={t(lang, 'footer_title')} class="nav-items">
+      <ul>
+        <NavDropdowns switcherName="footer" {...props} />
+      </ul>
+    </nav>
+    <nav id="mobile-footer-nav-items" aria-label={t(lang, 'footer_title')} class="nav-items">
+      <ul>
+        <NavDropdowns switcherName="mobile-footer" {...props} />
+      </ul>
+    </nav>
+    <div id="footer-mobile-social-media" class="mobile-ha-social-media">
+      <a class="ha-logo" href="https://httparchive.org/" aria-labelledby="httparchive-logo-footer-mobile">
+        <svg width="70" height="35" role="img">
+          <title id="httparchive-logo-footer-mobile">{t(lang, 'http_archive_link')}</title>
+          <use href="#ha-logo"></use>
+        </svg>
+      </a>
+      <ul class="social-media">
+        <li>
+          <a href="https://x.com/HTTPArchive" aria-labelledby="twitter-logo-footer-mobile">
+            <svg width="20" height="20" role="img">
+              <title id="twitter-logo-footer-mobile">Twitter</title>
+              <use href="#twitter-logo"></use>
+            </svg>
+          </a>
+        </li>
+        <li>
+          <a href="https://bsky.app/profile/httparchive.org" aria-labelledby="bluesky-logo-footer-mobile">
+            <svg width="20" height="20" role="img">
+              <title id="bluesky-logo-footer-mobile">Bluesky</title>
+              <use href="#bluesky-logo"></use>
+            </svg>
+          </a>
+        </li>
+        <li>
+          <a href="https://github.com/HTTPArchive/almanac.httparchive.org" rel="me" aria-labelledby="github-logo-footer-mobile">
+            <svg width="22" height="20" role="img">
+              <title id="github-logo-footer-mobile">GitHub</title>
+              <use href="#github-logo"></use>
+            </svg>
+          </a>
+        </li>
+      </ul>
+    </div>
+    <hr />
+    <p class="copyright">
+      <span set:html={t(lang, 'copyright')} />
+      <br />
+      <a class="accessibility-statement" href={`/${lang}/accessibility-statement`}>{t(lang, 'accessibility_statement')}</a>
+      <span class="footer-bullet">&bull;</span>
+      <a class="rss-feed" href={`/${lang}/rss.xml`}>{t(lang, 'rss_feed')}</a>
+    </p>
+    <a class="ha-logo not-mobile" href="https://httparchive.org/" aria-labelledby="ha-logo-footer">
+      <svg width="70" height="35" role="img">
+        <title id="ha-logo-footer">{t(lang, 'http_archive_link')}</title>
+        <use href="#ha-logo"></use>
+      </svg>
+    </a>
+    <ul class="social-media not-mobile">
+      <li>
+        <a href="https://x.com/HTTPArchive" aria-labelledby="twitter-logo-footer">
+          <svg width="20" height="20" role="img">
+            <title id="twitter-logo-footer">Twitter</title>
+            <use href="#twitter-logo"></use>
+          </svg>
+        </a>
+      </li>
+      <li>
+        <a href="https://bsky.app/profile/httparchive.org" aria-labelledby="bluesky-logo-footer">
+          <svg width="20" height="20" role="img">
+            <title id="bluesky-logo-footer">Bluesky</title>
+            <use href="#bluesky-logo"></use>
+          </svg>
+        </a>
+      </li>
+      <li>
+        <a href="https://github.com/HTTPArchive/almanac.httparchive.org" rel="me" aria-labelledby="github-logo-footer">
+          <svg width="22" height="20" role="img">
+            <title id="github-logo-footer">GitHub</title>
+            <use href="#github-logo"></use>
+          </svg>
+        </a>
+      </li>
+    </ul>
+  </div>
+</footer>

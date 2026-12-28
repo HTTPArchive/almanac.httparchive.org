@@ -1,0 +1,70 @@
+---
+import { getContentIndex, readChapterMarkdown } from '../../../lib/content-index.ts';
+import { renderChapterMarkdown } from '../../../lib/markdown/index.ts';
+import { getLocalizedChapterTitle, t } from '../../../lib/i18n.ts';
+import ChapterLayout from '../../../layouts/ChapterLayout.astro';
+
+export async function getStaticPaths() {
+  const index = getContentIndex();
+  const files = index.getAllChapterFiles();
+  return files.map((file) => ({
+    params: {
+      lang: file.lang,
+      year: file.year,
+      chapter: file.slug,
+    },
+  }));
+}
+
+const { lang, year, chapter: slug } = Astro.params;
+const index = getContentIndex();
+const markdown = readChapterMarkdown(lang, year, slug);
+if (!markdown) {
+  throw new Error(`Missing chapter markdown for ${lang}/${year}/${slug}`);
+}
+
+const chapterConfig = index.getChapterConfig(year, slug)!;
+const contributors = index.getContributorsForYear(year);
+const { prev: prevChapter, next: nextChapter } = index.getChapterNextPrev(year, slug);
+const supportedLanguages = index.getAvailableLanguagesForChapter(year, slug);
+const supportedYears = index.getAvailableYearsForChapter(lang, slug);
+const enSupportedYears = index.getAvailableYearsForChapter('en', slug);
+
+const rendered = await renderChapterMarkdown(markdown, {
+  lang,
+  year,
+  chapter: slug,
+  chapterNumber: chapterConfig.chapter_number,
+  mode: 'web',
+  t: (key) => t(lang, key),
+});
+
+const metadata = {
+  ...rendered.metadata,
+  chapter: rendered.metadata.chapter || slug,
+  chapter_number: rendered.metadata.chapter_number || Number(chapterConfig.chapter_number),
+  title:
+    rendered.metadata.title ||
+    getLocalizedChapterTitle(lang, slug, year) ||
+    chapterConfig.title,
+};
+
+const dateInfo = index.getFileDateInfo(`templates/${lang}/${year}/chapters/${slug}.html`);
+---
+<ChapterLayout
+  lang={lang}
+  year={year}
+  slug={slug}
+  metadata={metadata}
+  chapterConfig={chapterConfig}
+  toc={rendered.toc}
+  html={rendered.html}
+  datePublished={dateInfo.date_published}
+  dateModified={dateInfo.date_modified}
+  contributors={contributors}
+  prevChapter={prevChapter}
+  nextChapter={nextChapter}
+  supportedLanguages={supportedLanguages}
+  supportedYears={supportedYears}
+  enSupportedYears={enSupportedYears}
+/>

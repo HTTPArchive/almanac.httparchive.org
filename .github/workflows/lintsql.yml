@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
   pull_request:
     paths:
-      - src/requirements.txt
+      - '.github/workflows/lintsql.yml'
       - 'sql/**.sql'
 jobs:
   lint:
@@ -25,7 +25,7 @@ jobs:
           python-version: '3.12'
       - name: Lint SQL code
         run: |
-          pip install -r src/requirements.txt -q
+          pip install sqlfluff==4.4.0 -q
           if [ "${{ github.event_name }}" == "workflow_dispatch" ] || \
             [[ "${{ github.event.pull_request.title }}" == Bump\ sqlfluff* ]]; then
             # Lint all SQL files for workflow_dispatch or sqlfluff bumps

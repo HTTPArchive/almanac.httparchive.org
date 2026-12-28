@@ -1,0 +1,49 @@
+/* Shiki github-light theme classes (replaces inline style attributes for CSP/htmlhint compliance) */
+
+.shiki-bg-fff {
+  background-color: #fff;
+}
+
+.shiki-c-005cc5 {
+  color: #005cc5;
+}
+
+.shiki-c-032f62 {
+  color: #032f62;
+}
+
+.shiki-c-22863a {
+  color: #22863a;
+}
+
+.shiki-c-24292e {
+  color: #24292e;
+}
+
+.shiki-c-6a737d {
+  color: #6a737d;
+}
+
+.shiki-c-6f42c1 {
+  color: #6f42c1;
+}
+
+.shiki-c-d73a49 {
+  color: #d73a49;
+}
+
+.shiki-c-e36209 {
+  color: #e36209;
+}
+
+.shiki-italic {
+  font-style: italic;
+}
+
+.shiki-bold {
+  font-weight: bold;
+}
+
+.shiki-underline {
+  text-decoration: underline;
+}
