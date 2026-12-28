@@ -321,7 +321,8 @@ discuss: 2040
     assert.equal(result.metadata.discuss, '2040');
     assert.deepEqual(result.metadata.authors, ['alice']);
     assert.ok(result.html.includes('Figure 7.1.'));
-    assert.ok(result.html.includes('Show description of Figure 7.1'));
+    assert.ok(result.html.includes('<span class="fig-description-show">Show description of Figure 7.1</span>'));
+    assert.ok(result.html.includes('<span class="fig-description-hide">Hide description of Figure 7.1</span>'));
     assert.ok(result.html.includes('<details class="fig-description-details">'));
     assert.ok(!result.html.includes('{figureId}'));
   });

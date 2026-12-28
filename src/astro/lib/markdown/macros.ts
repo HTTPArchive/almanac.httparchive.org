@@ -496,6 +496,12 @@ export function renderFigureMarkup(props: FigureMarkupProps, ctx: MacroRenderCon
     `Show description of Figure ${figureId}`,
     figureId
   );
+  const hideDescLabel = formatLabel(
+    ctx.t,
+    'hide_description',
+    `Hide description of Figure ${figureId}`,
+    figureId
+  );
 
   let inner = '';
 
@@ -540,7 +546,7 @@ export function renderFigureMarkup(props: FigureMarkupProps, ctx: MacroRenderCon
       `${parts.join('\n')}\n` +
       `  </div>\n` +
       `  <details class="fig-description-details">\n` +
-      `    <summary class="fig-description-button">${showDescLabel}</summary>\n` +
+      `    <summary class="fig-description-button"><span class="fig-description-show">${showDescLabel}</span><span class="fig-description-hide">${hideDescLabel}</span></summary>\n` +
       `    <div id="${anchor}-description" class="fig-description">${description}</div>\n` +
       `  </details>\n`;
   } else if (content !== '') {

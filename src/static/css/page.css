@@ -491,6 +491,12 @@ figure .anchor-link {
 
 .fig-description-details {
   margin-block-start: 0.3125rem;
+  text-align: center;
+}
+
+.fig-description-details:not([open]) .fig-description-hide,
+.fig-description-details[open] .fig-description-show {
+  display: none;
 }
 
 summary.fig-description-button {
@@ -525,6 +531,7 @@ summary.fig-description-button::-webkit-details-marker {
   padding: 10px;
   padding: 0.625rem;
   background-color: #e5e5e5;
+  text-align: start;
 }
 
 figure,
