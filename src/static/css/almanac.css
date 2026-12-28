@@ -1425,7 +1425,6 @@ p.copyright a {
   display: flex;
 }
 
-.footer .nav-dropdown-list[popover]:popover-open,
 .footer .nav-dropdown-list {
   bottom: 56px;
   border-radius: 29px 29px 29px 0;
@@ -1464,6 +1463,7 @@ p.copyright a {
   }
 
   .footer .nav-dropdown-list[popover] {
+    inset: auto;
     margin: 0 0 -1px;
     position-area: block-start span-inline-end;
   }
