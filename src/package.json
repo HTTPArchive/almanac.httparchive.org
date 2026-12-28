@@ -23,7 +23,10 @@
     "lint:i18n": "node ./tools/scripts/check_translations.mjs",
     "stage": "./tools/scripts/deploy.sh -n",
     "deploy": "./tools/scripts/deploy.sh",
-    "start": "node server/index.mjs"
+    "start": "node server/index.mjs",
+    "firebase:emulate": "npx -y firebase-tools@latest emulators:start --only hosting --config ../firebase.json --project httparchive",
+    "firebase:stage": "npm run build && npx -y firebase-tools@latest hosting:channel:deploy staging --only almanac-httparchive --config ../firebase.json --project httparchive --non-interactive",
+    "firebase:deploy": "npm run build && npx -y firebase-tools@latest deploy --only hosting:almanac-httparchive --config ../firebase.json --project httparchive --non-interactive"
   },
   "devDependencies": {
     "astro": "^7.5.3",
