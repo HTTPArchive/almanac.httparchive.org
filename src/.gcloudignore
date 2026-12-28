@@ -23,8 +23,10 @@
 # Build & source directories not needed at runtime
 .astro/
 .astro/*
-astro/
 astro/*
+!astro/config/
+astro/config/*
+!astro/config/languages.json
 content/
 content/*
 tools/
