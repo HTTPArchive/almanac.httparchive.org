@@ -1,0 +1,24 @@
+{% extends "%s/base.html" % lang %}
+
+{% block methodology_stat_1 %}8,2&nbsp;mln{% endblock %}
+{% block methodology_stat_2 %}39,5&nbsp;TB{% endblock %}
+{% block total_websites %}prawie 8,2 miliona{% endblock %}
+{% block dataset %}lipca 2021&nbsp;r.{% endblock %}
+
+{% block foreword %}
+<div>
+  <p>
+    Trzy lata temu przyszło mi do głowy pytanie: <em>wiele narzędzi powie mi, jak dobrze zbudowana jest moja witryna, ale gdzie mam sprawdzić stan sieci jako całości</em>? Zbiór danych HTTP Archive jest bardzo rozbudowany, ale jego odpowiedzi są tylko tak przydatne jak pytania, które mu zadajemy. Zajmuję się tworzeniem stron internetowych, ale nie znam się na wszystkich obszarach tej pracy. I nikt nie musi! Razem mamy jednak wiedzę z wielu dziedzin, bo każdy z nas w czymś się specjalizuje. Gdy zbierze się nas wystarczająco dużo, możemy zadawać właściwe pytania o stan sieci, na które dane HTTP Archive dają naprawdę sensowne odpowiedzi. Tak narodził się pomysł na Web Almanac.
+  </p>
+
+  <p>
+    W tym roku wracamy z trzecim wydaniem, które powstało dzięki ciężkiej pracy ponad stu wspaniałych osób ze społeczności webowej. Chcę szczególnie wyróżnić kilka osób, które współtworzą raport już trzeci rok z rzędu: <a href="{{ url_for('contributors', year=year, lang=lang, _anchor='tunetheweb') }}">Barry Pollard</a>, <a href="{{ url_for('contributors', year=year, lang=lang, _anchor='foxdavidj') }}">David Fox</a>, <a href="{{ url_for('contributors', year=year, lang=lang, _anchor='paulcalvano') }}">Paul Calvano</a>, <a href="{{ url_for('contributors', year=year, lang=lang, _anchor='bkardell') }}">Brian Kardell</a>, <a href="{{ url_for('contributors', year=year, lang=lang, _anchor='dougsillars') }}">Doug Sillars</a>, <a href="{{ url_for('contributors', year=year, lang=lang, _anchor='eeeps') }}">Eric Portis</a>, <a href="{{ url_for('contributors', year=year, lang=lang, _anchor='tomayac') }}">Thomas Steiner</a>, <a href="{{ url_for('contributors', year=year, lang=lang, _anchor='rmarx') }}">Robin Marx</a>, <a href="{{ url_for('contributors', year=year, lang=lang, _anchor='alankent') }}">Alan Kent</a> i <a href="{{ url_for('contributors', year=year, lang=lang, _anchor='AbbyTsai') }}">Abby Tsai</a>. Wszystkim współtwórcom bardzo dziękuję za czas, który poświęcili projektowi, a szczególnie tym 10 osobom, które są z nim od początku.
+  </p>
+
+  <p>
+    Wydanie 2021 obejmuje aż 24 rozdziały, w tym dwa, którymi z radością zajmujemy się po raz pierwszy: <a href="{{ url_for('chapter', year=year, lang=lang, chapter='structured-data') }}">Dane strukturalne</a> i <a href="{{ url_for('chapter', year=year, lang=lang, chapter='webassembly') }}">WebAssembly</a>. Nowe rozdziały poszerzają zakres Web Almanac: czytelnicy poznają bardziej zróżnicowane tematy, a kolejne wyspecjalizowane grupy dostają dane, na podstawie których mogą działać. I właśnie o to nam chodzi: mamy nadzieję, że społeczność webowa będzie korzystać z naszych badań jako ze wspólnego źródła prawdy i dzięki nim realnie ulepszać ekosystem. Jeśli ten raport jest dla ciebie tak cenny jak dla nas, podziel się nim z osobami, które interesuje stan sieci. Wykorzystajmy razem te dane jako impuls do dobrych zmian.
+  </p>
+
+  <p><em><a href="{{ url_for('contributors', year=year, lang=lang, _anchor='rviscomi') }}">Rick Viscomi</a>, redaktor naczelny Web Almanac</em></p>
+</div>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "%s/base.html" % lang %}
+
+{% block methodology_stat_1 %}5,8&nbsp;mln{% endblock %}
+{% block methodology_stat_2 %}20,9&nbsp;TB{% endblock %}
+{% block total_websites %}prawie 6 milionów{% endblock %}
+{% block dataset %}lipca 2019&nbsp;r.{% endblock %}
+
+{% block foreword %}
+<div>
+  <p>
+    Otwarta sieć to niezwykle złożony i wciąż zmieniający się splot technologii. Opierają się na niej całe branże i kariery, które do rozwoju potrzebują jej żywego ekosystemu. Choć sieć jest tak ważna, zaskakująco trudno było sprawdzić, w jakiej jest kondycji. Od 2010&nbsp;r. projekt HTTP Archive śledzi, jak budowana jest sieć, i robi to znakomicie. Jedną lukę szczególnie trudno było jednak zapełnić: nadać znaczenie danym, które zbiera HTTP Archive, i pomóc społeczności łatwo zrozumieć, jak sprawuje się sieć. Do tego służy Web Almanac.
+  </p>
+
+  <p>
+    Web Almanac ma zebrać bogactwo wniosków, do których inaczej docieraliby tylko wytrwali eksploratorzy danych, i przedstawić je w przystępny sposób. Umożliwiają to eksperci z branży, którzy potrafią zinterpretować dane i wyjaśnić, co z nich wynika. Każdy z 20 rozdziałów Web Almanac dotyczy innego aspektu sieci, a każdy z nich napisali i zrecenzowali eksperci w swojej dziedzinie. Siła Web Almanac wynika wprost z wiedzy ludzi, którzy go tworzą.
+  </p>
+
+  <p>
+    Wiele ustaleń Web Almanac to powód do zadowolenia, ale raport przypomina też, ile pracy trzeba jeszcze wykonać, by zapewnić użytkownikom doświadczenia wysokiej jakości. Oparte na danych analizy w każdym rozdziale pozwalają rozliczać nas wszystkich z budowania lepszej sieci. Celem nie jest piętnowanie tych, którzy popełniają błędy. Raport ma oświetlać drogę dobrych praktyk, żeby było jasne, jak należy postępować. Liczymy, że dzięki dalszej pomocy społeczności webowej raport stanie się coroczną tradycją, a my co roku będziemy mogli sprawdzać postępy i w razie potrzeby korygować kurs.
+  </p>
+
+  <p>
+    Z tego raportu można się wiele dowiedzieć. Zacznij lekturę i podziel się wnioskami ze społecznością, żebyśmy wspólnie lepiej rozumieli stan sieci.
+  </p>
+
+  <p><em><a href="{{ url_for('contributors', year=year, lang=lang, _anchor='rviscomi') }}">Rick Viscomi</a>, redaktor naczelny Web Almanac</em></p>
+</div>
+{% endblock %}
