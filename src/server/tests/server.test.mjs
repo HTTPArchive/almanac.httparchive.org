@@ -285,9 +285,9 @@ describe('HTTP routes and redirects', () => {
 
     const search = await assertRoute('/en/search', 200);
     const csp = search.headers.get('content-security-policy');
-    const cspTokens = csp.split(/[\s;]+/);
-    assert.ok(cspTokens.includes("'wasm-unsafe-eval'"), 'search CSP must allow wasm-unsafe-eval');
-    assert.ok(!cspTokens.includes('cse.google.com'), 'search CSP must not include legacy Google CSE');
+    const cspTokenSet = new Set(csp.split(/[\s;]+/));
+    assert.ok(cspTokenSet.has("'wasm-unsafe-eval'"), 'search CSP must allow wasm-unsafe-eval');
+    assert.ok(!cspTokenSet.has('cse.google.com'), 'search CSP must not include legacy Google CSE');
     assert.equal(search.headers.get('x-frame-options'), 'SAMEORIGIN');
 
     await assertRoute('/en/search/', 301, '/en/search');
@@ -351,8 +351,8 @@ describe('HTTP routes and redirects', () => {
     assert.ok(story.headers.get('content-security-policy').includes('frame-ancestors *'));
 
     const embed = await assertRoute('/en/2022/embeds/structured-data-sankey', 200);
-    const embedCspTokens = embed.headers.get('content-security-policy').split(/[\s;]+/);
-    assert.ok(embedCspTokens.includes('www.gstatic.com'));
+    const embedCspTokens = new Set(embed.headers.get('content-security-policy').split(/[\s;]+/));
+    assert.ok(embedCspTokens.has('www.gstatic.com'));
   });
 
   it('handles legacy 301 redirects', async () => {

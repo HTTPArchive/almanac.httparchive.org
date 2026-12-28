@@ -20,14 +20,15 @@ function handleSelectSwitchers() {
 
       //Reset the selector back in case user uses Back button
       let selectedValue = e.target.value;
+      const safeMatch =
+        /^\/(?:[a-zA-Z0-9._~/-]*)(?:#[a-zA-Z0-9._~-]*)?$/.exec(selectedValue);
       if (
-        selectedValue &&
-        selectedValue.startsWith('/') &&
-        !selectedValue.startsWith('//') &&
-        selectedValue !== window.location.pathname
+        safeMatch &&
+        !safeMatch[0].startsWith('//') &&
+        safeMatch[0] !== window.location.pathname
       ) {
         e.target.value = window.location.pathname;
-        window.location.assign(selectedValue);
+        window.location.assign(safeMatch[0]);
       }
     });
   }
