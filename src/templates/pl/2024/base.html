@@ -1,0 +1,41 @@
+{% extends "%s/base.html" % lang %}
+
+{% block methodology_stat_1 %}16,9&nbsp;mln{% endblock %}
+{% block methodology_stat_2 %}83&nbsp;TB{% endblock %}
+{% block total_websites %}prawie 17 milionów{% endblock %}
+{% block dataset %}czerwca 2024&nbsp;r.{% endblock %}
+
+{% block foreword %}
+<div>
+  <p>
+    Mamy wrażenie, że w ciągu zaledwie dwóch ostatnich lat na świecie zmieniło się bardzo wiele. Część zmian jest zła, jak nasilenie konfliktów regionalnych i napięcia, które te konflikty wywołują na całym świecie. Są też jednak zmiany dobre: pandemia COVID-19 jest w dużej mierze za nami, a wytwarzanie energii ze źródeł odnawialnych wyraźnie rośnie.
+  </p>
+
+  <p>
+    Jednak niemal w każdym zakątku świata sieć prawdopodobnie w jakiś sposób poprawia jakość twojego życia. Czy przez ostatnie lata sieć stała się lepsza? Co sądzić o jej kondycji?
+  </p>
+
+  <p>
+    Web Almanac 2024 dostarcza danych, które pomagają odpowiedzieć na to pytanie. Po przerwie w 2023&nbsp;r. zgłosił się zespół zaangażowanych badaczy, żeby na podstawie danych zbadać ważne aspekty współczesnej sieci. Jak większość technologii sieć z czasem staje się coraz bardziej złożona, a Web Almanac pomaga ją zrozumieć. Pomaga w tym także nowy rozdział o plikach cookie.
+  </p>
+
+  <p>
+    W tym roku Web Almanac robi duży krok w stronę projektu prowadzonego przez społeczność, wzorowanego na organizacji konferencji naukowych. Dotąd raportem zajmował się zespół HTTP Archive, a w wydaniu 2024 pojawił się formalny komitet organizacyjny, który ma poszerzyć współpracę i otworzyć projekt na więcej osób. Powstały kluczowe funkcje, m.in. przewodniczącego głównego, przewodniczącego komitetu programowego i przewodniczącego ds. wydarzeń. Mają one uporządkować podział obowiązków i zachęcić do udziału różnych współtwórców. Rozproszone kierownictwo ma sprawić, że Web Almanac będzie w większym stopniu dziełem społeczności. Więcej głosów i punktów widzenia ma z kolei zapewnić projektowi trwałość i uczynić z niego wspólny zasób społeczności webowej. Mamy nadzieję, że przejście na model społecznościowy wzmocni podstawy Web Almanac i pozwoli przygotować jeszcze wiele kolejnych wydań.
+  </p>
+
+  <p>
+    Wspaniale było obserwować zaangażowanie i otwartość społeczności, od młodych doktorantów po doświadczonych ekspertów z całego świata. Serdecznie dziękujemy każdemu ze współtwórców. To dzięki ich ciężkiej pracy ten projekt open source może istnieć.
+  </p>
+
+  <p>
+    Sieć napędza dobrobyt, dlatego musimy rozumieć, co w niej działa dobrze, a gdzie potrzebuje więcej wsparcia. Zachęcamy do lektury Web Almanac 2024, dyskusji o nim i dzielenia się jego ustaleniami, żeby sieć lepiej służyła nam wszystkim. To nasza wspólna sprawa.
+  </p>
+
+  <p>
+    <em>
+      <a href="{{ url_for('contributors', year=year, lang=lang, _anchor='nrllh') }}">Nurullah Demir</a>, współprzewodniczący Web Almanac 2024<br>
+      <a href="{{ url_for('contributors', year=year, lang=lang, _anchor='cqueern') }}">Caleb Queern</a>, współprzewodniczący Web Almanac 2024
+    </em>
+  </p>
+</div>
+{% endblock %}

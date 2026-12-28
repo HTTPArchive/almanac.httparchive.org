@@ -1,0 +1,28 @@
+{% extends "%s/base.html" % lang %}
+
+{% block methodology_stat_1 %}7,5&nbsp;mln{% endblock %}
+{% block methodology_stat_2 %}31,3&nbsp;TB{% endblock %}
+{% block total_websites %}ponad 7,5 miliona{% endblock %}
+{% block dataset %}sierpnia 2020&nbsp;r.{% endblock %}
+
+{% block foreword %}
+<div>
+  <p>
+    Rok 2020 wielu z nas wolałoby zapomnieć. Rzadko się zdarza, żeby tak zglobalizowaną społeczność jak nasza dotknęły wydarzenia o tak szerokim zasięgu jak pandemia COVID-19 i protesty przeciwko niesprawiedliwości rasowej. Przez te wydarzenia omal nie zrezygnowaliśmy w tym roku ze wznowienia projektu. Skoro tak wiele osób było wyczerpanych fizycznie i emocjonalnie, jak mogliśmy oczekiwać, że ktokolwiek będzie <em>chciał</em> się zaangażować, a tym bardziej że znajdzie na to czas i siły? Ruszyliśmy ostrożnie, licząc, że społeczność wciąż jest zainteresowana.
+  </p>
+
+  <p>
+    Tym wydaniem Web Almanac nie chcemy zapomnieć o roku 2020, tylko go upamiętnić. Czy nam się to podoba, czy nie, to rozdział naszej historii. Mimo wszystkich trudności tego roku <em>ponad stu <a href="./contributors">współtwórców</a></em> ze społeczności webowej zgłosiło się i poświęciło niezliczone godziny projektowi, który utrwala rok 2020 i stan sieci. Ku naszemu zaskoczeniu udało nam się nawet <em>poszerzyć</em> zakres tegorocznego wydania: doszły trzy nowe rozdziały, a ubył tylko jeden.
+  </p>
+
+  <p>
+    Gdy pytam współtwórców, co najbardziej lubią w tym projekcie, odpowiedź prawie zawsze dotyczy ludzi. Pracujemy w zespołach, wspieramy się nawzajem i w zaledwie pięć miesięcy stworzyliśmy odpowiednik 600-stronicowej książki! To było ogromne wyzwanie. Nie rozwiązaliśmy problemów świata, ale pokazaliśmy, co jest możliwe, kiedy ludzie decydują się pracować razem.
+  </p>
+
+  <p>
+    Zapraszamy do lektury Web Almanac 2020, zwieńczenia pracy, którą wykonaliśmy z miłości do sieci. A jeśli chcesz dołączyć do zespołu, <a hreflang="en" href="https://github.com/HTTPArchive/almanac.httparchive.org/blob/main/CONTRIBUTING.md">odezwij się</a>.
+  </p>
+
+  <p><em><a href="{{ url_for('contributors', year=year, lang=lang, _anchor='rviscomi') }}">Rick Viscomi</a>, redaktor naczelny Web Almanac</em></p>
+</div>
+{% endblock %}
