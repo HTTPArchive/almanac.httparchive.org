@@ -1,0 +1,302 @@
+---
+import type { LanguageConfig, YearConfig } from '../lib/types.ts';
+import { getContentIndex, getVersionedFilename } from '../lib/content-index.ts';
+import { t } from '../lib/i18n.ts';
+import SvgSprite from '../components/SvgSprite.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+
+interface Props {
+  lang: string;
+  year: string;
+  title: string;
+  description: string;
+  currentPath: string;
+  currentSlug?: string;
+  currentTitle?: string;
+  imageUrl?: string;
+  imageWidth?: number | string;
+  imageHeight?: number | string;
+  twitterImageAlt?: string;
+  schemaType?: string;
+  authorStructuredData?: unknown;
+  datePublished?: string;
+  dateModified?: string;
+  supportedLanguages?: LanguageConfig[];
+  supportedYears?: string[];
+  enSupportedYears?: string[];
+  buildUrl?: (targetLang: string, targetYear: string) => string;
+  noindex?: boolean;
+  wrapContainer?: boolean;
+  prefetchPageCss?: boolean;
+  extraStylesheets?: string[];
+  extraStructuredData?: unknown[];
+  breadcrumbItems?: Array<{ name: string; item: string }>;
+  discussionUrl?: string;
+  pagefindIgnoreBody?: boolean;
+}
+
+const {
+  lang,
+  year,
+  title,
+  description,
+  currentPath,
+  currentSlug = '',
+  currentTitle,
+  imageUrl = 'https://almanac.httparchive.org/static/images/methodology-banner.png',
+  imageWidth = 1200,
+  imageHeight = 984,
+  twitterImageAlt = '',
+  schemaType = 'Article',
+  authorStructuredData,
+  datePublished,
+  dateModified,
+  supportedLanguages: propSupportedLanguages,
+  supportedYears: propSupportedYears,
+  enSupportedYears: propEnSupportedYears,
+  buildUrl: propBuildUrl,
+  noindex = false,
+  wrapContainer = true,
+  prefetchPageCss = false,
+  extraStylesheets = [],
+  extraStructuredData = [],
+  breadcrumbItems,
+  discussionUrl,
+  pagefindIgnoreBody = false,
+} = Astro.props;
+
+const index = getContentIndex();
+const language = index.getLanguage(lang) ?? { code: 'en', localName: 'English', dir: 'ltr' as const };
+const yearConfig: YearConfig = index.getYearConfig(year) ?? {
+  year,
+  settings: [],
+  outline: [],
+  teams: {},
+  contributors: {},
+};
+
+const supportedLanguages = propSupportedLanguages ?? index.getSupportedLanguagesForYear(year);
+const supportedYears = propSupportedYears ?? index.getSupportedYears();
+const enSupportedYears = propEnSupportedYears ?? index.getSupportedYears();
+const buildUrl =
+  propBuildUrl ??
+  ((targetLang: string, targetYear: string) =>
+    currentSlug ? `/${targetLang}/${targetYear}/${currentSlug}` : `/${targetLang}/${targetYear}/`);
+
+const SITE_ORIGIN = 'https://almanac.httparchive.org';
+const canonicalUrl = `${SITE_ORIGIN}${currentPath}`;
+const allowIndexing = import.meta.env.PUBLIC_ALLOW_INDEXING === 'true';
+const shouldNoIndex = noindex || !allowIndexing;
+const organization = t(lang, 'organization') || 'The Web Almanac';
+
+const defaultAuthor = {
+  '@type': 'Person',
+  sameAs: [
+    `${SITE_ORIGIN}/${lang}/${year}/contributors#rviscomi`,
+    'https://x.com/rick_viscomi',
+    'https://github.com/rviscomi',
+  ],
+  name: 'Rick Viscomi',
+};
+
+const mainJsonLd: Record<string, unknown> = {
+  '@context': 'http://schema.org',
+  '@type': schemaType,
+  mainEntityOfPage: {
+    '@type': 'WebPage',
+    '@id': canonicalUrl,
+  },
+  headline: title,
+  image: {
+    '@type': 'ImageObject',
+    url: imageUrl,
+    height: Number(imageHeight),
+    width: Number(imageWidth),
+  },
+  publisher: {
+    '@type': 'Organization',
+    name: 'HTTP Archive',
+    logo: {
+      '@type': 'ImageObject',
+      url: `${SITE_ORIGIN}/static/images/ha.png`,
+      height: 160,
+      width: 320,
+    },
+    sameAs: [
+      'https://httparchive.org',
+      'https://x.com/HTTPArchive',
+      'https://bsky.app/profile/httparchive.org',
+      'https://github.com/HTTPArchive',
+    ],
+  },
+  author: authorStructuredData ?? defaultAuthor,
+  description,
+  ...(datePublished ? { datePublished } : {}),
+  ...(dateModified ? { dateModified } : {}),
+};
+
+const resolvedBreadcrumbs = breadcrumbItems ?? [
+  { name: lang, item: `${SITE_ORIGIN}/${lang}/` },
+  { name: year, item: `${SITE_ORIGIN}/${lang}/${year}` },
+];
+
+const breadcrumbJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: resolvedBreadcrumbs.map((b, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name: b.name,
+    item: b.item,
+  })),
+};
+
+const hasEnglishAlt = supportedLanguages.some((l) => l.code === 'en');
+---
+<!doctype html>
+<html lang={language.code} dir={language.dir}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <link rel="stylesheet" href={getVersionedFilename('/static/css/normalize.css')} />
+    <link rel="stylesheet" href={getVersionedFilename('/static/css/almanac.css')} />
+    {extraStylesheets.map((href) => (
+      <link rel="stylesheet" href={getVersionedFilename(href)} />
+    ))}
+    <link rel="preload" href="/static/fonts/Lato-Regular.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/static/fonts/Poppins-Bold.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/static/fonts/Lato-Black.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/static/fonts/Lato-Bold.woff2" as="font" type="font/woff2" crossorigin />
+    <slot name="head" />
+
+    <script is:inline>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        dataLayer.push(arguments);
+      }
+      gtag('set', 'allow_google_signals', false);
+      gtag('set', 'allow_ad_personalization_signals', false);
+      gtag('js', new Date());
+      gtag('config', 'G-PQ5N2MZG5M');
+    </script>
+
+    <link rel="shortcut icon" href="/static/images/favicon.ico" />
+    <link rel="apple-touch-icon" href="/static/images/apple-touch-icon.png" />
+    {shouldNoIndex && <meta name="robots" content="noindex" />}
+
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={imageUrl} />
+    <meta property="og:image:height" content={String(imageHeight)} />
+    <meta property="og:image:width" content={String(imageWidth)} />
+    <meta property="og:type" content="article" />
+    <meta property="og:description" content={description} />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@HTTPArchive" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:image" content={imageUrl} />
+    <meta name="twitter:image:alt" content={twitterImageAlt} />
+    <meta name="twitter:description" content={description} />
+
+    <link rel="webmention" href="https://webmention.io/almanac.httparchive.org/webmention" />
+    <link rel="pingback" href="https://webmention.io/almanac.httparchive.org/xmlrpc" />
+    <link rel="me" href="mailto:team@httparchive.org" />
+
+    <script type="application/ld+json" set:html={JSON.stringify(mainJsonLd)} />
+    {extraStructuredData.map((ld) => (
+      <script type="application/ld+json" set:html={JSON.stringify(ld)} />
+    ))}
+    <script type="application/ld+json" set:html={JSON.stringify(breadcrumbJsonLd)} />
+    <slot name="meta" />
+
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="alternate" type="application/rss+xml" title={`${organization} RSS (${lang})`} href={`/${lang}/rss.xml`} />
+    {supportedLanguages.length > 1 && (
+      <>
+        {supportedLanguages.map((l) => (
+          <link rel="alternate" href={`${SITE_ORIGIN}${buildUrl(l.code, year)}`} hreflang={l.code} />
+        ))}
+        {hasEnglishAlt && (
+          <link rel="alternate" href={`${SITE_ORIGIN}${buildUrl('en', year)}`} hreflang="x-default" />
+        )}
+      </>
+    )}
+  </head>
+
+  <body class={`year-${year}`} data-pagefind-ignore={pagefindIgnoreBody ? '' : undefined}>
+    <SvgSprite />
+    <Header
+      lang={lang}
+      year={year}
+      language={language}
+      yearConfig={yearConfig}
+      currentPath={currentPath}
+      currentSlug={currentSlug}
+      currentTitle={currentTitle}
+      supportedLanguages={supportedLanguages}
+      supportedYears={supportedYears}
+      enSupportedYears={enSupportedYears}
+      buildUrl={buildUrl}
+    />
+
+    {wrapContainer ? (
+      <div class="container">
+        <slot />
+      </div>
+    ) : (
+      <slot />
+    )}
+
+    <Footer
+      lang={lang}
+      year={year}
+      language={language}
+      yearConfig={yearConfig}
+      currentPath={currentPath}
+      currentSlug={currentSlug}
+      currentTitle={currentTitle}
+      supportedLanguages={supportedLanguages}
+      supportedYears={supportedYears}
+      enSupportedYears={enSupportedYears}
+      buildUrl={buildUrl}
+    />
+
+    {discussionUrl && (
+      <script is:inline define:vars={{ discussionUrl }}>
+        window.discussion_url = discussionUrl;
+      </script>
+    )}
+    <script is:inline async src={getVersionedFilename('/static/js/almanac.js')}></script>
+    <slot name="scripts" />
+
+    <script is:inline async src="https://www.googletagmanager.com/gtag/js?id=G-PQ5N2MZG5M"></script>
+    <link rel="preconnect" href="https://www.google-analytics.com" />
+    <script is:inline defer src={getVersionedFilename('/static/js/web-vitals.js')}></script>
+    <script is:inline defer src={getVersionedFilename('/static/js/send-web-vitals.js')}></script>
+
+    {prefetchPageCss && (
+      <link rel="prefetch" href={getVersionedFilename('/static/css/page.css')} />
+    )}
+
+    <script is:inline type="speculationrules">
+      {
+        "prerender": [
+          {
+            "source": "document",
+            "where": {
+              "and": [
+                { "href_matches": "/*" },
+                { "not": { "href_matches": "/static/*" } }
+              ]
+            },
+            "eagerness": "moderate"
+          }
+        ]
+      }
+    </script>
+  </body>
+</html>

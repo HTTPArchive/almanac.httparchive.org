@@ -1,8 +1,8 @@
 {
   "/static/css/almanac.css": {
     "date_published": "2020-11-13T00:00:00.000Z",
-    "date_modified": "2025-12-09T00:00:00.000Z",
-    "hash": "f1b659664e1ffbc5e1f3feca4080486d"
+    "date_modified": "2026-12-28T00:00:00.000Z",
+    "hash": "e5ede82c38125e2952f9a72d5be77bcd"
   },
   "/static/css/ebook.css": {
     "date_published": "2020-05-15T00:00:00.000Z",
@@ -21,8 +21,13 @@
   },
   "/static/css/page.css": {
     "date_published": "2020-11-13T00:00:00.000Z",
-    "date_modified": "2026-01-21T00:00:00.000Z",
-    "hash": "9a1ae5aea9b36df260da9f7c442073e7"
+    "date_modified": "2026-12-28T00:00:00.000Z",
+    "hash": "8780d60c77959edc021d48c1895092b1"
+  },
+  "/static/css/shiki.css": {
+    "date_published": "2026-12-28T00:00:00.000Z",
+    "date_modified": "2026-12-28T00:00:00.000Z",
+    "hash": "4f48a49d6159d3c24f0d1b6bbffeb030"
   },
   "/static/css/splash.css": {
     "date_published": "2020-11-13T00:00:00.000Z",
@@ -31,8 +36,8 @@
   },
   "/static/js/almanac.js": {
     "date_published": "2021-02-24T00:00:00.000Z",
-    "date_modified": "2025-08-18T00:00:00.000Z",
-    "hash": "fa418742db0ee3ef3f6f493962cd0dc7"
+    "date_modified": "2026-12-28T00:00:00.000Z",
+    "hash": "cda3b83bb8ab79f465425f23ed028f4b"
   },
   "/static/js/send-web-vitals.js": {
     "date_published": "2021-02-24T00:00:00.000Z",
@@ -46,8 +51,8 @@
   },
   "/static/js/webmentions.js": {
     "date_published": "2021-12-01T00:00:00.000Z",
-    "date_modified": "2025-03-03T00:00:00.000Z",
-    "hash": "cf56c5c121abef69c642b7b3b206d138"
+    "date_modified": "2026-12-28T00:00:00.000Z",
+    "hash": "1e6de3ed08965dc40f0beb68c8f1292a"
   },
   "/static/pdfs/web_almanac_2019_en.pdf": {
     "date_published": "2020-05-15T00:00:00.000Z",
@@ -236,7 +241,7 @@
     "hash": "1b4f831fe700d22363fcf6a84fffd009",
     "size": 12
   },
-    "/static/pdfs/web_almanac_2025_ja.pdf": {
+  "/static/pdfs/web_almanac_2025_ja.pdf": {
     "date_published": "2026-08-10T00:00:00.000Z",
     "date_modified": "2026-08-10T00:00:00.000Z",
     "hash": "84fd8a59f723beed0e3f93dba2135542",
@@ -252,6 +257,16 @@
     "date_modified": "2026-08-10T00:00:00.000Z",
     "hash": "05c36794e850f494d862825794301586",
     "size": 12
+  },
+  "de/2025/methodology.html": {
+    "date_published": "2026-12-28T00:00:00.000Z",
+    "date_modified": "2026-12-28T00:00:00.000Z",
+    "hash": "89af3fce2bba48666fa6ab174351081e"
+  },
+  "de/accessibility-statement.html": {
+    "date_published": "2026-12-28T00:00:00.000Z",
+    "date_modified": "2026-12-28T00:00:00.000Z",
+    "hash": "6c58f4bb96fd1208a272dc8b46ef852c"
   },
   "en/2019/chapters/accessibility.html": {
     "date_published": "2019-11-11T00:00:00.000Z",
@@ -370,8 +385,8 @@
   },
   "en/2019/methodology.html": {
     "date_published": "2019-11-04T00:00:00.000Z",
-    "date_modified": "2025-01-02T00:00:00.000Z",
-    "hash": "b285ac2281150d911a67b94958ca11ef"
+    "date_modified": "2026-12-28T00:00:00.000Z",
+    "hash": "2140c4d51bb3fc593986ac4b4db241bf"
   },
   "en/2019/table_of_contents.html": {
     "date_published": "2019-11-04T00:00:00.000Z",
@@ -505,8 +520,8 @@
   },
   "en/2020/methodology.html": {
     "date_published": "2020-10-24T00:00:00.000Z",
-    "date_modified": "2025-01-02T00:00:00.000Z",
-    "hash": "d9844429073283b1f091536f51b9a41f"
+    "date_modified": "2026-12-28T00:00:00.000Z",
+    "hash": "eb2b2f3e70d3bdafaa1b828151ab70da"
   },
   "en/2020/stories/content_distribution.html": {
     "date_published": "2021-01-18T00:00:00.000Z",
@@ -665,8 +680,8 @@
   },
   "en/2021/methodology.html": {
     "date_published": "2021-11-17T00:00:00.000Z",
-    "date_modified": "2025-01-02T00:00:00.000Z",
-    "hash": "870796d080651bd001c1ad1b1a95620d"
+    "date_modified": "2026-12-28T00:00:00.000Z",
+    "hash": "b2000b9f2f42612d2c8383486980f043"
   },
   "en/2021/table_of_contents.html": {
     "date_published": "2021-11-17T00:00:00.000Z",
@@ -680,8 +695,8 @@
   },
   "en/2022/chapters/capabilities.html": {
     "date_published": "2022-09-26T00:00:00.000Z",
-    "date_modified": "2026-01-16T00:00:00.000Z",
-    "hash": "18ad12fa9af3642216681c7e8314463b"
+    "date_modified": "2026-12-28T00:00:00.000Z",
+    "hash": "fcf367ce39c3eb9265dfc921d2cbb1c1"
   },
   "en/2022/chapters/cdn.html": {
     "date_published": "2022-10-13T00:00:00.000Z",
@@ -800,8 +815,8 @@
   },
   "en/2022/methodology.html": {
     "date_published": "2022-09-26T00:00:00.000Z",
-    "date_modified": "2025-01-02T00:00:00.000Z",
-    "hash": "8443381d2b336c6114869e546c5ddeb3"
+    "date_modified": "2026-12-28T00:00:00.000Z",
+    "hash": "09f55f44ab8da99a6de4adfe5118c7c5"
   },
   "en/2022/table_of_contents.html": {
     "date_published": "2022-07-02T00:00:00.000Z",
@@ -855,8 +870,8 @@
   },
   "en/2024/chapters/markup.html": {
     "date_published": "2024-11-11T00:00:00.000Z",
-    "date_modified": "2024-12-02T00:00:00.000Z",
-    "hash": "104af3db925b127c2faa046054ccb8f1"
+    "date_modified": "2026-12-28T00:00:00.000Z",
+    "hash": "11b9b19d3cfdf1a1a73faffbec0861b7"
   },
   "en/2024/chapters/media.html": {
     "date_published": "2024-12-29T00:00:00.000Z",
@@ -920,8 +935,8 @@
   },
   "en/2024/methodology.html": {
     "date_published": "2024-11-11T00:00:00.000Z",
-    "date_modified": "2025-12-09T00:00:00.000Z",
-    "hash": "56fade0497ce6f2dae9c3d01a3941851"
+    "date_modified": "2026-12-28T00:00:00.000Z",
+    "hash": "09952b67e7c205897f20696b4c8e31c9"
   },
   "en/2024/table_of_contents.html": {
     "date_published": "2024-11-11T00:00:00.000Z",
@@ -930,13 +945,13 @@
   },
   "en/2025/chapters/accessibility.html": {
     "date_published": "2026-01-15T00:00:00.000Z",
-    "date_modified": "2026-01-17T00:00:00.000Z",
-    "hash": "379ab0d3ff5b806feea50e58b45b2cab"
+    "date_modified": "2026-12-28T00:00:00.000Z",
+    "hash": "27f6cadc1be7f867b6117db70373185e"
   },
   "en/2025/chapters/capabilities.html": {
     "date_published": "2026-01-21T00:00:00.000Z",
-    "date_modified": "2026-02-10T00:00:00.000Z",
-    "hash": "40a8606258a528a348a9308e0bd5558a"
+    "date_modified": "2026-12-28T00:00:00.000Z",
+    "hash": "b6d70bb6c69c16b0b50f6a4380bf3990"
   },
   "en/2025/chapters/cdn.html": {
     "date_published": "2026-01-15T00:00:00.000Z",
@@ -1070,13 +1085,18 @@
   },
   "en/2025/methodology.html": {
     "date_published": "2026-01-15T00:00:00.000Z",
-    "date_modified": "2026-01-15T00:00:00.000Z",
-    "hash": "660201f6a43f87416048752e4fbdb314"
+    "date_modified": "2026-12-28T00:00:00.000Z",
+    "hash": "a430ff3227134096b215e7298c89aca5"
   },
   "en/2025/table_of_contents.html": {
     "date_published": "2026-01-15T00:00:00.000Z",
     "date_modified": "2026-01-15T00:00:00.000Z",
     "hash": "21329bd976566f8d3771f03c27afff60"
+  },
+  "en/accessibility-statement.html": {
+    "date_published": "2026-12-28T00:00:00.000Z",
+    "date_modified": "2026-12-28T00:00:00.000Z",
+    "hash": "444e6c2d68299875a17fb2b1e79892c9"
   },
   "en/accessibility_statement.html": {
     "date_published": "2020-02-03T00:00:00.000Z",
@@ -1238,6 +1258,11 @@
     "date_modified": "2025-12-09T00:00:00.000Z",
     "hash": "baad6eba36e927452cd759a8b8469880"
   },
+  "es/accessibility-statement.html": {
+    "date_published": "2026-12-28T00:00:00.000Z",
+    "date_modified": "2026-12-28T00:00:00.000Z",
+    "hash": "d3e0db313e6027672781f9d9f3b2e0c4"
+  },
   "es/accessibility_statement.html": {
     "date_published": "2021-01-27T00:00:00.000Z",
     "date_modified": "2021-12-01T00:00:00.000Z",
@@ -1320,8 +1345,8 @@
   },
   "fr/2019/methodology.html": {
     "date_published": "2019-11-04T00:00:00.000Z",
-    "date_modified": "2025-01-02T00:00:00.000Z",
-    "hash": "40c47355d0a58c11b9e8879605075173"
+    "date_modified": "2026-12-28T00:00:00.000Z",
+    "hash": "9dcc706e19bb3cc91852d20f5b332191"
   },
   "fr/2019/table_of_contents.html": {
     "date_published": "2019-11-04T00:00:00.000Z",
@@ -1345,8 +1370,8 @@
   },
   "fr/2020/methodology.html": {
     "date_published": "2020-10-24T00:00:00.000Z",
-    "date_modified": "2025-01-02T00:00:00.000Z",
-    "hash": "338dad94b6f248dc191ac3d1bc14aaeb"
+    "date_modified": "2026-12-28T00:00:00.000Z",
+    "hash": "170e7ff45940444c33d1da31a0b3330f"
   },
   "fr/2020/table_of_contents.html": {
     "date_published": "2020-10-24T00:00:00.000Z",
@@ -1388,6 +1413,16 @@
     "date_modified": "2022-07-02T00:00:00.000Z",
     "hash": "cc9ec9e6965e6c73cbb0dd914145f01c"
   },
+  "fr/2024/chapters/cookies.html": {
+    "date_published": "2026-12-28T00:00:00.000Z",
+    "date_modified": "2026-12-28T00:00:00.000Z",
+    "hash": "ad42038697157bf193c0d65b02aab4cc"
+  },
+  "fr/2024/chapters/markup.html": {
+    "date_published": "2026-12-28T00:00:00.000Z",
+    "date_modified": "2026-12-28T00:00:00.000Z",
+    "hash": "d6f79c2c3ef730755318af6d517c83fb"
+  },
   "fr/2024/contributors.html": {
     "date_published": "2024-10-15T00:00:00.000Z",
     "date_modified": "2024-10-15T00:00:00.000Z",
@@ -1418,6 +1453,11 @@
     "date_modified": "2025-12-09T00:00:00.000Z",
     "hash": "cc9ec9e6965e6c73cbb0dd914145f01c"
   },
+  "fr/accessibility-statement.html": {
+    "date_published": "2026-12-28T00:00:00.000Z",
+    "date_modified": "2026-12-28T00:00:00.000Z",
+    "hash": "9c5ffac7a4c9471c923e7d3823d6cbb2"
+  },
   "fr/accessibility_statement.html": {
     "date_published": "2020-02-03T00:00:00.000Z",
     "date_modified": "2021-12-01T00:00:00.000Z",
@@ -1435,8 +1475,8 @@
   },
   "hi/2019/methodology.html": {
     "date_published": "2020-11-26T00:00:00.000Z",
-    "date_modified": "2025-01-02T00:00:00.000Z",
-    "hash": "e9c96066afba8314dae37066d96a918f"
+    "date_modified": "2026-12-28T00:00:00.000Z",
+    "hash": "ad6de1648e62ba1a5634f48deaf0d5c9"
   },
   "hi/2019/table_of_contents.html": {
     "date_published": "2019-11-04T00:00:00.000Z",
@@ -1455,8 +1495,8 @@
   },
   "hi/2020/methodology.html": {
     "date_published": "2020-11-26T00:00:00.000Z",
-    "date_modified": "2025-01-02T00:00:00.000Z",
-    "hash": "72742b1b7925de3697e4f0810ca6cc88"
+    "date_modified": "2026-12-28T00:00:00.000Z",
+    "hash": "718a47f1b8594f7ab95538fbb15f23bc"
   },
   "hi/2020/table_of_contents.html": {
     "date_published": "2020-10-24T00:00:00.000Z",
@@ -1522,6 +1562,11 @@
     "date_published": "2025-12-09T00:00:00.000Z",
     "date_modified": "2025-12-09T00:00:00.000Z",
     "hash": "1aeef26560adaa60f7e5e818b0aa29f4"
+  },
+  "hi/accessibility-statement.html": {
+    "date_published": "2026-12-28T00:00:00.000Z",
+    "date_modified": "2026-12-28T00:00:00.000Z",
+    "hash": "6f0d0617a855f98f8142b90414ef269c"
   },
   "hi/accessibility_statement.html": {
     "date_published": "2020-11-18T00:00:00.000Z",
@@ -1805,8 +1850,8 @@
   },
   "ja/2019/methodology.html": {
     "date_published": "2019-11-04T00:00:00.000Z",
-    "date_modified": "2025-01-02T00:00:00.000Z",
-    "hash": "6bae423b336002c3522f2cdb0fc33407"
+    "date_modified": "2026-12-28T00:00:00.000Z",
+    "hash": "cac7cd81b66970924e1bd3501e1473e4"
   },
   "ja/2019/table_of_contents.html": {
     "date_published": "2019-11-04T00:00:00.000Z",
@@ -1935,8 +1980,8 @@
   },
   "ja/2020/methodology.html": {
     "date_published": "2020-10-24T00:00:00.000Z",
-    "date_modified": "2025-01-02T00:00:00.000Z",
-    "hash": "59d88df9252e70ca4155ecd9b20e2459"
+    "date_modified": "2026-12-28T00:00:00.000Z",
+    "hash": "0df8c0b396b255187167efdb4aacdc38"
   },
   "ja/2020/table_of_contents.html": {
     "date_published": "2020-10-24T00:00:00.000Z",
@@ -2075,8 +2120,8 @@
   },
   "ja/2021/methodology.html": {
     "date_published": "2022-10-03T00:00:00.000Z",
-    "date_modified": "2025-01-02T00:00:00.000Z",
-    "hash": "2cab4075d63f4029c257333cd98d1965"
+    "date_modified": "2026-12-28T00:00:00.000Z",
+    "hash": "43030764ce187b9c7bec2e5a709ce6a4"
   },
   "ja/2021/table_of_contents.html": {
     "date_published": "2021-11-17T00:00:00.000Z",
@@ -2090,8 +2135,8 @@
   },
   "ja/2022/chapters/capabilities.html": {
     "date_published": "2024-08-21T00:00:00.000Z",
-    "date_modified": "2024-11-16T00:00:00.000Z",
-    "hash": "3f7391086abfcdbf5d6f5d27312dddc3"
+    "date_modified": "2026-12-28T00:00:00.000Z",
+    "hash": "3b1f7f177787d1ce3151a5f3af7e672e"
   },
   "ja/2022/chapters/cdn.html": {
     "date_published": "2024-09-26T00:00:00.000Z",
@@ -2210,8 +2255,8 @@
   },
   "ja/2022/methodology.html": {
     "date_published": "2024-09-26T00:00:00.000Z",
-    "date_modified": "2025-01-02T00:00:00.000Z",
-    "hash": "8fa7918707a1463ed938d017c5830f5c"
+    "date_modified": "2026-12-28T00:00:00.000Z",
+    "hash": "cb713f0ec3618e93722bd35e517cfe31"
   },
   "ja/2022/table_of_contents.html": {
     "date_published": "2022-07-02T00:00:00.000Z",
@@ -2265,8 +2310,8 @@
   },
   "ja/2024/chapters/markup.html": {
     "date_published": "2025-04-07T00:00:00.000Z",
-    "date_modified": "2025-04-07T00:00:00.000Z",
-    "hash": "50ef7b058c66cd13404afe0d4934e144"
+    "date_modified": "2026-12-28T00:00:00.000Z",
+    "hash": "fe811f9024d4b6f44b6ddb1bc76c54dc"
   },
   "ja/2024/chapters/media.html": {
     "date_published": "2025-05-06T00:00:00.000Z",
@@ -2323,6 +2368,11 @@
     "date_modified": "2024-10-15T00:00:00.000Z",
     "hash": "7556e9fcced2f9a42358ec931edc64d7"
   },
+  "ja/2024/methodology.html": {
+    "date_published": "2026-12-28T00:00:00.000Z",
+    "date_modified": "2026-12-28T00:00:00.000Z",
+    "hash": "1a6f72a76e7bc6d74a4987534970c8d7"
+  },
   "ja/2024/table_of_contents.html": {
     "date_published": "2024-10-15T00:00:00.000Z",
     "date_modified": "2024-10-15T00:00:00.000Z",
@@ -2332,6 +2382,31 @@
     "date_published": "2026-06-23T00:00:00.000Z",
     "date_modified": "2026-06-23T00:00:00.000Z",
     "hash": "ad88d5bdcc3b0bdb360ccabc2247031f"
+  },
+  "ja/2025/chapters/capabilities.html": {
+    "date_published": "2026-12-28T00:00:00.000Z",
+    "date_modified": "2026-12-28T00:00:00.000Z",
+    "hash": "31826ef2885fa47aa0f53f4cfe1958eb"
+  },
+  "ja/2025/chapters/cdn.html": {
+    "date_published": "2026-12-28T00:00:00.000Z",
+    "date_modified": "2026-12-28T00:00:00.000Z",
+    "hash": "ae46756ded227f48dc1ecb603dbe90a2"
+  },
+  "ja/2025/chapters/cms.html": {
+    "date_published": "2026-12-28T00:00:00.000Z",
+    "date_modified": "2026-12-28T00:00:00.000Z",
+    "hash": "645142de7494d50bab72394c6c431f0b"
+  },
+  "ja/2025/chapters/cookies.html": {
+    "date_published": "2026-12-28T00:00:00.000Z",
+    "date_modified": "2026-12-28T00:00:00.000Z",
+    "hash": "def162092869de453569fe4277f4b377"
+  },
+  "ja/2025/chapters/ecommerce.html": {
+    "date_published": "2026-12-28T00:00:00.000Z",
+    "date_modified": "2026-12-28T00:00:00.000Z",
+    "hash": "2ebcc1f4b0f6b751e5e1101ca4485a0c"
   },
   "ja/2025/chapters/fonts.html": {
     "date_published": "2026-05-13T00:00:00.000Z",
@@ -2343,6 +2418,11 @@
     "date_modified": "2026-06-09T00:00:00.000Z",
     "hash": "c8233f717af830de7629c950932bc743"
   },
+  "ja/2025/chapters/page-weight.html": {
+    "date_published": "2026-12-28T00:00:00.000Z",
+    "date_modified": "2026-12-28T00:00:00.000Z",
+    "hash": "359f93093610f29d5de95d15840c3872"
+  },
   "ja/2025/chapters/performance.html": {
     "date_published": "2026-06-23T00:00:00.000Z",
     "date_modified": "2026-06-23T00:00:00.000Z",
@@ -2352,6 +2432,16 @@
     "date_published": "2026-06-23T00:00:00.000Z",
     "date_modified": "2026-06-23T00:00:00.000Z",
     "hash": "b3e8a636bede9bf24a513671fcde63cb"
+  },
+  "ja/2025/chapters/pwa.html": {
+    "date_published": "2026-12-28T00:00:00.000Z",
+    "date_modified": "2026-12-28T00:00:00.000Z",
+    "hash": "429ec8b94d545c7f331ff40964762d6c"
+  },
+  "ja/2025/chapters/security.html": {
+    "date_published": "2026-12-28T00:00:00.000Z",
+    "date_modified": "2026-12-28T00:00:00.000Z",
+    "hash": "69af429e7cbeac3c966c0d7f1c967152"
   },
   "ja/2025/chapters/seo.html": {
     "date_published": "2026-06-09T00:00:00.000Z",
@@ -2378,10 +2468,20 @@
     "date_modified": "2025-12-09T00:00:00.000Z",
     "hash": "7556e9fcced2f9a42358ec931edc64d7"
   },
+  "ja/2025/methodology.html": {
+    "date_published": "2026-12-28T00:00:00.000Z",
+    "date_modified": "2026-12-28T00:00:00.000Z",
+    "hash": "9ee7427780cc301c044d9bdf01fc4818"
+  },
   "ja/2025/table_of_contents.html": {
     "date_published": "2025-12-09T00:00:00.000Z",
     "date_modified": "2025-12-09T00:00:00.000Z",
     "hash": "4294fa74602b009c401be6b253631fe6"
+  },
+  "ja/accessibility-statement.html": {
+    "date_published": "2026-12-28T00:00:00.000Z",
+    "date_modified": "2026-12-28T00:00:00.000Z",
+    "hash": "cbdf246a512bfc5136d6b8a9103d108b"
   },
   "ja/accessibility_statement.html": {
     "date_published": "2020-02-03T00:00:00.000Z",
@@ -2405,8 +2505,8 @@
   },
   "nl/2019/methodology.html": {
     "date_published": "2020-12-16T00:00:00.000Z",
-    "date_modified": "2025-01-02T00:00:00.000Z",
-    "hash": "23bccfdd497692881194d57e663b8e86"
+    "date_modified": "2026-12-28T00:00:00.000Z",
+    "hash": "2575f25382d9e0eb6654149eca805efb"
   },
   "nl/2019/table_of_contents.html": {
     "date_published": "2020-12-16T00:00:00.000Z",
@@ -2525,8 +2625,8 @@
   },
   "nl/2020/methodology.html": {
     "date_published": "2020-12-16T00:00:00.000Z",
-    "date_modified": "2025-01-02T00:00:00.000Z",
-    "hash": "e130aa4f0de0377f2a3d96d050530466"
+    "date_modified": "2026-12-28T00:00:00.000Z",
+    "hash": "6bd1abdaf4671ef9dec759f86bbf9ee2"
   },
   "nl/2020/table_of_contents.html": {
     "date_published": "2020-12-16T00:00:00.000Z",
@@ -2598,6 +2698,11 @@
     "date_modified": "2025-12-09T00:00:00.000Z",
     "hash": "5d005ca7d5276d13c0b108af6a4dadf3"
   },
+  "nl/accessibility-statement.html": {
+    "date_published": "2026-12-28T00:00:00.000Z",
+    "date_modified": "2026-12-28T00:00:00.000Z",
+    "hash": "dbcdccc65936c4a2df94f3a2b69c6425"
+  },
   "nl/accessibility_statement.html": {
     "date_published": "2021-01-27T00:00:00.000Z",
     "date_modified": "2021-12-01T00:00:00.000Z",
@@ -2605,38 +2710,38 @@
   },
   "pt/2019/chapters/accessibility.html": {
     "date_published": "2019-11-11T00:00:00.000Z",
-    "date_modified": "2024-11-16T00:00:00.000Z",
-    "hash": "e0da057442e9e8271668154aa2070b08"
+    "date_modified": "2026-12-28T00:00:00.000Z",
+    "hash": "1b392065c7445e46cd1a75c539f58e0e"
   },
   "pt/2019/chapters/compression.html": {
     "date_published": "2021-03-06T00:00:00.000Z",
-    "date_modified": "2024-11-16T00:00:00.000Z",
-    "hash": "03232878a07421d960553bd497e9bfc0"
+    "date_modified": "2026-12-28T00:00:00.000Z",
+    "hash": "58260ed11a34308a87e741fa87bfb281"
   },
   "pt/2019/chapters/css.html": {
     "date_published": "2023-07-25T00:00:00.000Z",
-    "date_modified": "2025-01-02T00:00:00.000Z",
-    "hash": "9176f84db8157320cf083c920577acad"
+    "date_modified": "2026-12-28T00:00:00.000Z",
+    "hash": "a8014f3a9c8ae9581c49d7bd929e6a06"
   },
   "pt/2019/chapters/ecommerce.html": {
     "date_published": "2021-06-10T00:00:00.000Z",
-    "date_modified": "2025-01-02T00:00:00.000Z",
-    "hash": "0b274252b97883942ecb88d97e25ab9e"
+    "date_modified": "2026-12-28T00:00:00.000Z",
+    "hash": "da35f665b4f9539c4f0c65a2c50291f7"
   },
   "pt/2019/chapters/http.html": {
     "date_published": "2019-11-11T00:00:00.000Z",
-    "date_modified": "2024-11-16T00:00:00.000Z",
-    "hash": "e5b3fbeeda508514b9b7b9305b85e142"
+    "date_modified": "2026-12-28T00:00:00.000Z",
+    "hash": "9cb21af0610251a6887f4ca38d9f2acc"
   },
   "pt/2019/chapters/javascript.html": {
     "date_published": "2019-11-11T00:00:00.000Z",
-    "date_modified": "2025-01-02T00:00:00.000Z",
-    "hash": "7e7b989bd5a38c457c8b39c9d980e280"
+    "date_modified": "2026-12-28T00:00:00.000Z",
+    "hash": "81a17818ee96d3028f0494a9b1da9dde"
   },
   "pt/2019/chapters/resource-hints.html": {
     "date_published": "2021-06-10T00:00:00.000Z",
-    "date_modified": "2025-01-02T00:00:00.000Z",
-    "hash": "00fd2498afa3a542cad6dc4f805710c3"
+    "date_modified": "2026-12-28T00:00:00.000Z",
+    "hash": "caec6d672805f3d2778fe14dec906530"
   },
   "pt/2019/contributors.html": {
     "date_published": "2019-11-04T00:00:00.000Z",
@@ -2650,8 +2755,8 @@
   },
   "pt/2019/methodology.html": {
     "date_published": "2023-07-25T00:00:00.000Z",
-    "date_modified": "2025-01-02T00:00:00.000Z",
-    "hash": "ef6a5711d9603e52a19df2296ce1a9a2"
+    "date_modified": "2026-12-28T00:00:00.000Z",
+    "hash": "2911e34ca461f9a2df19d6e9dc85f8fb"
   },
   "pt/2019/table_of_contents.html": {
     "date_published": "2019-11-04T00:00:00.000Z",
@@ -2660,8 +2765,8 @@
   },
   "pt/2020/chapters/css.html": {
     "date_published": "2021-03-12T00:00:00.000Z",
-    "date_modified": "2025-01-02T00:00:00.000Z",
-    "hash": "4ba02e9dd418394ce7cd401ab8d11165"
+    "date_modified": "2026-12-28T00:00:00.000Z",
+    "hash": "f3dcb1fbc95147f5159eb2f17f40d27e"
   },
   "pt/2020/contributors.html": {
     "date_published": "2020-07-14T00:00:00.000Z",
@@ -2695,28 +2800,28 @@
   },
   "pt/2022/chapters/capabilities.html": {
     "date_published": "2024-01-28T00:00:00.000Z",
-    "date_modified": "2024-11-16T00:00:00.000Z",
-    "hash": "b0e343322f6fa408bfe4fd74d6656dbe"
+    "date_modified": "2026-12-28T00:00:00.000Z",
+    "hash": "e36a62d72e78b7c72a67bd88c63d344c"
   },
   "pt/2022/chapters/cdn.html": {
     "date_published": "2024-08-14T00:00:00.000Z",
-    "date_modified": "2025-01-02T00:00:00.000Z",
-    "hash": "46b0136c090f9eba5875e7da165e12f8"
+    "date_modified": "2026-12-28T00:00:00.000Z",
+    "hash": "87ef0cc29a6a2db411d05f3dfff6a6e5"
   },
   "pt/2022/chapters/http.html": {
     "date_published": "2023-09-28T00:00:00.000Z",
-    "date_modified": "2024-11-16T00:00:00.000Z",
-    "hash": "7e1145953fe1bc1f81708816f03e1985"
+    "date_modified": "2026-12-28T00:00:00.000Z",
+    "hash": "396d03d0d0949d38a2881651e14099de"
   },
   "pt/2022/chapters/interoperability.html": {
     "date_published": "2023-09-28T00:00:00.000Z",
-    "date_modified": "2024-11-16T00:00:00.000Z",
-    "hash": "2c91664d6d41004b854883ff7a367887"
+    "date_modified": "2026-12-28T00:00:00.000Z",
+    "hash": "e787202de0940ab5204b212bc4def9e6"
   },
   "pt/2022/chapters/webassembly.html": {
     "date_published": "2023-07-31T00:00:00.000Z",
-    "date_modified": "2026-02-10T00:00:00.000Z",
-    "hash": "c75e3a951c90d8459982ad411a6f01be"
+    "date_modified": "2026-12-28T00:00:00.000Z",
+    "hash": "e19d084212d0e44448951307337f533c"
   },
   "pt/2022/contributors.html": {
     "date_published": "2022-07-02T00:00:00.000Z",
@@ -2748,6 +2853,11 @@
     "date_modified": "2024-10-15T00:00:00.000Z",
     "hash": "1c7d30bbfe654efcc5e872e5b35b63b3"
   },
+  "pt/2025/chapters/accessibility.html": {
+    "date_published": "2026-12-28T00:00:00.000Z",
+    "date_modified": "2026-12-28T00:00:00.000Z",
+    "hash": "7937bf7a81e967dcdb6c3725184934cb"
+  },
   "pt/2025/contributors.html": {
     "date_published": "2025-12-09T00:00:00.000Z",
     "date_modified": "2025-12-09T00:00:00.000Z",
@@ -2775,8 +2885,8 @@
   },
   "ru/2019/methodology.html": {
     "date_published": "2020-11-21T00:00:00.000Z",
-    "date_modified": "2025-01-02T00:00:00.000Z",
-    "hash": "2697e93e00d0162e4f5c291d1def5e79"
+    "date_modified": "2026-12-28T00:00:00.000Z",
+    "hash": "8ba7b5ce81772bc3e06dc9c1d42572be"
   },
   "ru/2019/table_of_contents.html": {
     "date_published": "2020-11-21T00:00:00.000Z",
@@ -2805,8 +2915,8 @@
   },
   "ru/2020/methodology.html": {
     "date_published": "2020-11-21T00:00:00.000Z",
-    "date_modified": "2025-01-02T00:00:00.000Z",
-    "hash": "4b6910f5861712cc40dd49cf2c6193cf"
+    "date_modified": "2026-12-28T00:00:00.000Z",
+    "hash": "0c1726db2594c2739a84b2feef3b5fa3"
   },
   "ru/2020/table_of_contents.html": {
     "date_published": "2020-11-21T00:00:00.000Z",
@@ -2865,8 +2975,8 @@
   },
   "ru/2024/methodology.html": {
     "date_published": "2025-05-28T00:00:00.000Z",
-    "date_modified": "2025-05-28T00:00:00.000Z",
-    "hash": "076737ccec0dcfcd5ebd9fba55efc7c6"
+    "date_modified": "2026-12-28T00:00:00.000Z",
+    "hash": "77735268552ec79105126ff093005ec2"
   },
   "ru/2024/table_of_contents.html": {
     "date_published": "2024-10-15T00:00:00.000Z",
@@ -2962,6 +3072,11 @@
     "date_published": "2024-10-15T00:00:00.000Z",
     "date_modified": "2024-10-15T00:00:00.000Z",
     "hash": "fd6012e4508a979f49b2f2af2c83919f"
+  },
+  "tr/2025/chapters/third-parties.html": {
+    "date_published": "2026-12-28T00:00:00.000Z",
+    "date_modified": "2026-12-28T00:00:00.000Z",
+    "hash": "d667764cbc95b3fd722ea6ec95125f74"
   },
   "tr/2025/contributors.html": {
     "date_published": "2025-12-09T00:00:00.000Z",
@@ -3100,8 +3215,8 @@
   },
   "zh-CN/2019/methodology.html": {
     "date_published": "2019-11-04T00:00:00.000Z",
-    "date_modified": "2025-01-02T00:00:00.000Z",
-    "hash": "d8cd2fd1821bfaa5cd2bb4846aa54d0e"
+    "date_modified": "2026-12-28T00:00:00.000Z",
+    "hash": "1195ad31bda57d5c82713af0bc49bb9f"
   },
   "zh-CN/2019/table_of_contents.html": {
     "date_published": "2019-11-04T00:00:00.000Z",
@@ -3130,8 +3245,8 @@
   },
   "zh-CN/2020/methodology.html": {
     "date_published": "2020-12-09T00:00:00.000Z",
-    "date_modified": "2025-01-02T00:00:00.000Z",
-    "hash": "7ea744ae4c76bf0dddb392e716594ea9"
+    "date_modified": "2026-12-28T00:00:00.000Z",
+    "hash": "112d04c913e84222ba62b7f7d6fa5cd2"
   },
   "zh-CN/2020/table_of_contents.html": {
     "date_published": "2020-10-24T00:00:00.000Z",
@@ -3213,6 +3328,11 @@
     "date_modified": "2025-12-09T00:00:00.000Z",
     "hash": "0fccf7823d6cddc00facaf098a2059f3"
   },
+  "zh-CN/accessibility-statement.html": {
+    "date_published": "2026-12-28T00:00:00.000Z",
+    "date_modified": "2026-12-28T00:00:00.000Z",
+    "hash": "38b0c1b4878846ce995212afafd8a32b"
+  },
   "zh-CN/accessibility_statement.html": {
     "date_published": "2020-02-03T00:00:00.000Z",
     "date_modified": "2022-04-29T00:00:00.000Z",
@@ -3250,8 +3370,8 @@
   },
   "zh-TW/2020/methodology.html": {
     "date_published": "2020-12-22T00:00:00.000Z",
-    "date_modified": "2025-01-02T00:00:00.000Z",
-    "hash": "3692ffc08a6bcf4fa8b495bb46da389f"
+    "date_modified": "2026-12-28T00:00:00.000Z",
+    "hash": "df26afc933c6671dab387dfd23bc700c"
   },
   "zh-TW/2020/table_of_contents.html": {
     "date_published": "2020-10-24T00:00:00.000Z",

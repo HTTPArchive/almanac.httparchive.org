@@ -1,49 +1,5 @@
 const fs = require('fs-extra');
 const recursive = require('recursive-readdir');
-const showdown = require('showdown');
-const static_pages_lang_year = [
-  'index.html',
-  'table_of_contents.html',
-  'methodology.html',
-  'contributors.html',
-  'stories/page_content.html',
-  'stories/user_experience.html',
-  'stories/content_publishing.html',
-  'stories/content_distribution.html'
-];
-const static_pages_lang = [
-  'accessibility_statement.html'
-];
-
-
-const simpleConverter = new showdown.Converter();
-simpleConverter.setFlavor('github');
-simpleConverter.setOption('simpleLineBreaks', false);
-simpleConverter.setOption('tablesHeaderId', false);
-simpleConverter.setOption('ghMentions', false);
-
-const convertSimpleMarkdown = (text) => {
-  // Showdown replaces & with &amp; so convert those back to avoid escape issues
-  let convertedText = text?.replace(/&amp;/g,'&');
-  convertedText = simpleConverter.makeHtml(convertedText);
-  // As we've converted again, need to convert back &amp; again
-  convertedText = convertedText?.replace(/&amp;/g,'&');
-  // Strip paragraph tags from beginning and end
-  convertedText = convertedText?.replace(/^<p>/,'');
-  convertedText = convertedText?.replace(/<\/p>$/,'');
-  return convertedText;
-};
-
-const find_template_files = async () => {
-  const filter = (file, stats) => {
-    const isHtml = file && file.endsWith('.html');
-    const isDirectory = stats && stats.isDirectory();
-
-    return !isHtml && !isDirectory;
-  };
-
-  return await recursive('templates', [filter]);
-};
 
 const find_markdown_files = async () => {
   const filter = (file, stats) => {
@@ -56,8 +12,29 @@ const find_markdown_files = async () => {
   return await recursive('content', [filter]);
 };
 
+const find_content_page_files = async () => {
+  const dir = 'astro/content-pages';
+  if (!(await fs.pathExists(dir))) {
+    return [];
+  }
+
+  const filter = (file, stats) => {
+    const isMd = file && file.endsWith('.md');
+    const isDirectory = stats && stats.isDirectory();
+
+    return !isMd && !isDirectory;
+  };
+
+  return await recursive(dir, [filter]);
+};
+
 const find_asset_files = async () => {
   const filter = (file, stats) => {
+    const normalized = file ? file.replace(/\\/g, '/') : '';
+    if (normalized === 'static/html' || normalized.startsWith('static/html/')) {
+      return true;
+    }
+
     const isJS = file && file.endsWith('.js');
     const isCSS = file && file.endsWith('.css');
     const isPDF = file && file.endsWith('.pdf');
@@ -133,61 +110,12 @@ const parse_array = (array_as_string) => {
     .map((value) => value.trim()));
 };
 
-const get_languages_and_years_as_array = (language_array) => {
-
-  let languages_and_years = [];
-  let languages = [];
-
-  for (const year in language_array) {
-    for (const language in language_array[year]) {
-      languages_and_years.push(`${language_array[year][language]}/${year}`);
-      // Get a list of just languages as well
-      const lang_code = `${language_array[year][language]}`;
-      if (!languages.includes(`${lang_code}`)) languages.push(`${lang_code}`);
-    }
-  }
-
-  return [languages_and_years,languages];
-
-};
-
-const get_static_lang_year_files = (language_array) => {
-
-  let languages_and_years = [];
-
-  [languages_and_years,] = get_languages_and_years_as_array(language_array);
-  // Get all of the static pages for each combination of language and year
-  const files = languages_and_years
-    .map((x) => static_pages_lang_year.map((p) => `${x}/${p}`))
-    .reduce((x, y) => [...x, ...y], []);
-
-  return files;
-
-};
-
-const get_static_lang_files = (language_array) => {
-
-  let languages = [];
-
-  [, languages] = get_languages_and_years_as_array(language_array);
-  // Get all of the static pages for each language
-  const files = languages
-    .map((x) => static_pages_lang.map((p) => `${x}/${p}`))
-    .reduce((x, y) => [...x, ...y], []);
-
-  return files;
-
-};
-
 module.exports = {
-  convertSimpleMarkdown,
   find_markdown_files,
-  find_template_files,
+  find_content_page_files,
   find_asset_files,
   find_config_files,
   get_yearly_configs,
   size_of,
-  parse_array,
-  get_static_lang_year_files,
-  get_static_lang_files
+  parse_array
 };

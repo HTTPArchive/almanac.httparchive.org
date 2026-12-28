@@ -20,134 +20,105 @@ function handleSelectSwitchers() {
 
       //Reset the selector back in case user uses Back button
       let selectedValue = e.target.value;
-      if (selectedValue && selectedValue !== window.location.pathname) {
-        e.target.value = window.location.pathname;
-        window.location = selectedValue;
+      const safeMatch =
+        /^\/(?:[a-zA-Z0-9._~/-]*)(?:#[a-zA-Z0-9._~-]*)?$/.exec(selectedValue);
+      if (safeMatch && !safeMatch[0].startsWith('//')) {
+        const targetUrl = new URL(safeMatch[0], window.location.origin);
+        if (targetUrl.origin === window.location.origin) {
+          e.target.value = window.location.pathname;
+          if (targetUrl.pathname !== window.location.pathname) {
+            window.location.pathname = targetUrl.pathname;
+          } else if (targetUrl.hash && targetUrl.hash !== window.location.hash) {
+            window.location.hash = targetUrl.hash;
+          }
+        }
       }
     });
   }
 }
 
-// Search, Language, Year and ToC menus (desktop)
+// Search, Language, Year and ToC menus (desktop) — powered by native Popover API
 function handleNavMenu() {
-
-  function closeAnyOtherOpenDropdown(e) {
-
-    // If the click was in a menu that's already open then ignore as just been opened.
-    if (e.target.classList.contains('dropdown-open')) {
-      return
-    }
-
-    // If the click was in search nav, then ignore as don't want to close search menu.
-    let searchNavs = document.querySelectorAll('.search-nav ul:not(hidden)');
-    for (let i = 0; i < searchNavs.length; i++) {
-      if (searchNavs[i].contains(e.target)) {
-        return
-      }
-    }
-
-    // Else a click elsewhere so close all the menus
-    let openDropdownBtn = document.querySelector('.nav-dropdown-btn.dropdown-open');
-    openDropdownBtn && openDropdownBtn.click();
-  }
-
-  function trapFocusInList(e) {
+  function moveFocusInList(e) {
     let list = e.currentTarget;
     let isInFooter = list.classList.contains('footer-list');
-    if (e.key === "ArrowDown") {
-      let siblingElem = isInFooter ? e.target.parentElement.previousElementSibling : e.target.parentElement.nextElementSibling;
-      let focusableElem = siblingElem ? siblingElem.querySelector('a') : (isInFooter ? lastFocusableElementInList : firstFocusableElementInList);
-      e.preventDefault();
-      focusableElem.focus();
-    } else if (e.key === "ArrowUp") {
-      let siblingElem = isInFooter ? e.target.parentElement.nextElementSibling : e.target.parentElement.previousElementSibling;
-      let focusableElem = siblingElem ? siblingElem.querySelector('a') : (isInFooter ? firstFocusableElementInList : lastFocusableElementInList);
-      e.preventDefault();
-      focusableElem.focus();
-    } else if (e.key === "Escape") {
-      let navDropDown = e.currentTarget.closest('.nav-dropdown');
-      let navDropDownBtn = navDropDown.querySelector('.nav-dropdown-btn');
-      navDropDownBtn.click();
-      navDropDownBtn.focus();
-    }
-  }
-
-  let firstFocusableElementInList, lastFocusableElementInList;
-  function toggleDropdownVisibility(e) {
-    let dropdownBtn = e.currentTarget;
-    let dropdown = dropdownBtn.closest('.nav-dropdown');
-    let list = dropdown.querySelector('.nav-dropdown-list');
-    let isListVisible = !list.classList.toggle('hidden');
-    let dropdownOpen = dropdownBtn.classList.toggle('dropdown-open');
-    dropdownBtn.setAttribute('aria-expanded', dropdownOpen);
-
-    if (isListVisible) {
-      let btnBoundingRect = dropdownBtn.getBoundingClientRect();
-      let listBoundingRect = list.getBoundingClientRect();
-      if (listBoundingRect.width <= btnBoundingRect.width) {
-        list.classList.add("align-center");
-      } else if (btnBoundingRect.left + listBoundingRect.width > window.innerWidth) {
-        list.classList.add("align-right");
-      }
-      document.body.addEventListener('click', closeAnyOtherOpenDropdown, true);
-      let navItems = list.querySelectorAll('a');
-      firstFocusableElementInList = navItems[0];
-      lastFocusableElementInList = navItems[navItems.length - 1];
-      list.addEventListener('keydown', trapFocusInList);
-
-      if (e.currentTarget.classList.contains('search-button')) {
-        e.currentTarget.parentNode.querySelector('input').focus();
-      }
-
-    } else {
-      list.removeEventListener('keydown', trapFocusInList);
-      document.body.removeEventListener('click', closeAnyOtherOpenDropdown, true);
-    }
-  }
-
-  // Might need to change menu hanging direction on window resize to avoid overflow
-  function checkNavDropdown() {
-    let list = window.document.querySelector('.dropdown-open ~ .nav-dropdown-list');
-    let dropdownBtn = window.document.querySelector('button.dropdown-open');
-    // If no open menu, then we're done
-    if (!list || !dropdownBtn) {
+    let navItems = Array.from(list.querySelectorAll('a'));
+    if (navItems.length === 0) {
       return;
     }
-    let btnBoundingRect = dropdownBtn.getBoundingClientRect();
-    let listBoundingRect = list.getBoundingClientRect();
-    if (listBoundingRect.width <= btnBoundingRect.width) {
-      list.classList.remove("align-right");
-      list.classList.add("align-center");
-    } else if (btnBoundingRect.left + listBoundingRect.width > window.innerWidth) {
-      list.classList.remove("align-center");
-      list.classList.add("align-right");
-    } else {
-      list.classList.remove("align-center");
-      list.classList.remove("align-right");
+    let firstFocusableElementInList = navItems[0];
+    let lastFocusableElementInList = navItems[navItems.length - 1];
+    let currentLi = e.target.closest('li');
+    if (e.key === 'ArrowDown') {
+      let siblingElem = isInFooter ? currentLi && currentLi.previousElementSibling : currentLi && currentLi.nextElementSibling;
+      let focusableElem = siblingElem ? siblingElem.querySelector('a') : (isInFooter ? lastFocusableElementInList : firstFocusableElementInList);
+      if (focusableElem) {
+        e.preventDefault();
+        focusableElem.focus();
+      }
+    } else if (e.key === 'ArrowUp') {
+      let siblingElem = isInFooter ? currentLi && currentLi.nextElementSibling : currentLi && currentLi.previousElementSibling;
+      let focusableElem = siblingElem ? siblingElem.querySelector('a') : (isInFooter ? firstFocusableElementInList : lastFocusableElementInList);
+      if (focusableElem) {
+        e.preventDefault();
+        focusableElem.focus();
+      }
     }
   }
-  window.onresize = checkNavDropdown;
+
+  let popoverLists = document.querySelectorAll('.nav-dropdown-list[popover]');
+  for (let i = 0; i < popoverLists.length; i++) {
+    let list = popoverLists[i];
+    let triggerBtn = list.id ? document.querySelector(`[popovertarget="${list.id}"]`) : null;
+
+    list.addEventListener('toggle', function (event) {
+      let isOpen = event.newState === 'open';
+      if (triggerBtn) {
+        triggerBtn.classList.toggle('dropdown-open', isOpen);
+      }
+      if (isOpen) {
+        list.addEventListener('keydown', moveFocusInList);
+        let searchInput = list.querySelector('input[type="search"], input');
+        if (searchInput) {
+          searchInput.focus();
+        }
+      } else {
+        list.removeEventListener('keydown', moveFocusInList);
+      }
+    });
+  }
 
   function navBtnKeyDownHandler(e) {
-    let dropdownList = e.currentTarget.nextElementSibling;
-    let isDropdownOpen = e.currentTarget.classList.contains('dropdown-open');
+    let targetId = e.currentTarget.getAttribute('popovertarget');
+    let dropdownList = targetId ? document.getElementById(targetId) : null;
+    if (!dropdownList) {
+      return;
+    }
     let isInFooter = dropdownList.classList.contains('footer-list');
-    if (e.key === "Escape") {
-      e.currentTarget.click();
-    } else if (e.key === "ArrowDown") {
+    let isDropdownOpen = dropdownList.matches(':popover-open');
+    if (e.key === 'ArrowDown') {
       e.preventDefault();
-      !isDropdownOpen && e.currentTarget.click();
-      (isInFooter ? dropdownList.lastElementChild : dropdownList.firstElementChild).querySelector('a').focus();
-    } else if (isInFooter && e.key === "ArrowUp") {
+      if (!isDropdownOpen && typeof dropdownList.showPopover === 'function') {
+        dropdownList.showPopover();
+      }
+      let targetLink = (isInFooter ? dropdownList.lastElementChild : dropdownList.firstElementChild)?.querySelector('a');
+      if (targetLink) {
+        targetLink.focus();
+      }
+    } else if (isInFooter && e.key === 'ArrowUp') {
       e.preventDefault();
-      !isDropdownOpen && e.currentTarget.click();
-      dropdownList.firstElementChild.querySelector('a').focus();
+      if (!isDropdownOpen && typeof dropdownList.showPopover === 'function') {
+        dropdownList.showPopover();
+      }
+      let targetLink = dropdownList.firstElementChild?.querySelector('a');
+      if (targetLink) {
+        targetLink.focus();
+      }
     }
   }
 
-  let navDropdownButtons = document.querySelectorAll('.nav-dropdown-btn');
+  let navDropdownButtons = document.querySelectorAll('.nav-dropdown-btn[popovertarget]');
   for (let i = 0; i < navDropdownButtons.length; i++) {
-    navDropdownButtons[i].addEventListener('click', toggleDropdownVisibility);
     navDropdownButtons[i].addEventListener('keydown', navBtnKeyDownHandler);
   }
 }
@@ -530,12 +501,6 @@ function indexHighlighter() {
     return;
   }
 
-  //Only activate this if IntersectionObserver is supported
-  if (!('IntersectionObserver' in window)) {
-    gtag('event', 'index-highlighter', { 'event_category': 'user', 'event_label': 'not-enabled', 'value': 0 });
-    return;
-  }
-
   let chapterIndex = document.querySelector('.index-box');
 
   // If no index - then nothing to do!
@@ -552,18 +517,38 @@ function indexHighlighter() {
     return;
   }
 
-  // Check if 'position:sticky' is supported (as this is not great UX when not so don't bother)
-  // Add the sticky class (which sets 'position:sticky') and then test if that stuck :-)
-  // Also use endsWith to support vendor prefixes (Safari v12 needs this)
-  chapterIndex.classList.add('sticky');
-  let chapterIndexStyles = getComputedStyle(chapterIndex);
-  if (!chapterIndexStyles || !chapterIndexStyles.position || !chapterIndexStyles.position.endsWith('sticky')) {
-    gtag('event', 'index-highlighter', { 'event_category': 'user', 'event_label': 'not-enabled', 'value': 0 });
+  // Restrict the page height of the index to the page-height, as we're going to scroll this.
+  chapterIndex.classList.add('sticky', 'page-height');
+
+  // Prefer native CSS scroll-target-group when supported, syncing aria-current on scrollend
+  if (typeof CSS !== 'undefined' && typeof CSS.supports === 'function' && CSS.supports('scroll-target-group: auto')) {
+    function syncAriaCurrent() {
+      let current = chapterIndex.querySelector('a:target-current');
+      let prev = chapterIndex.querySelector('a[aria-current="true"]');
+      if (prev && prev !== current) {
+        prev.removeAttribute('aria-current');
+        if (prev.parentNode) {
+          prev.parentNode.classList.remove('active');
+        }
+      }
+      if (current) {
+        current.setAttribute('aria-current', 'true');
+        if (current.parentNode) {
+          current.parentNode.classList.add('active');
+        }
+      }
+    }
+    syncAriaCurrent();
+    document.addEventListener('scrollend', syncAriaCurrent, { passive: true });
+    gtag('event', 'index-highlighter', { 'event_category': 'user', 'event_label': 'enabled', 'value': 0 });
     return;
   }
 
-  // Restrict the page height of the index to the page-height, as we're going to scroll this.
-  chapterIndex.classList.add('page-height');
+  // Fallback for browsers without scroll-target-group
+  if (!('IntersectionObserver' in window)) {
+    gtag('event', 'index-highlighter', { 'event_category': 'user', 'event_label': 'not-enabled', 'value': 0 });
+    return;
+  }
 
   // Create a function to handle highlighting a new index item
   // that will be called by the IntersectionObserver
@@ -578,8 +563,13 @@ function indexHighlighter() {
 
     if (oldIndexLink) {
       oldIndexLink.classList.remove('active');
+      let oldAnchor = oldIndexLink.querySelector('a[aria-current="true"]');
+      if (oldAnchor) {
+        oldAnchor.removeAttribute('aria-current');
+      }
     }
     indexLink.parentNode.classList.add('active');
+    indexLink.setAttribute('aria-current', 'true');
 
     // If the index is displayed in full then we're done!
     if (chapterIndex.scrollHeight <= chapterIndex.clientHeight) {
@@ -627,70 +617,8 @@ function indexHighlighter() {
 
 }
 
-function toggleDescription(event) {
-  let event_button = event.target;
-  if (!event_button) {
-    return;
-  }
-  let description_id = event_button.getAttribute('aria-controls');
-  if (!description_id) {
-    return;
-  }
-
-  let description = document.querySelector('#' + description_id);
-  if (!description) {
-    return;
-  }
-
-  description.hidden = !description.hidden;
-  event_button.setAttribute('aria-expanded', event_button.getAttribute('aria-expanded') == 'true' ? 'false' : 'true');
-  event_button.textContent = event_button.getAttribute('aria-expanded') == 'true' ? event_button.getAttribute('data-hide-text') : event_button.getAttribute('data-show-text');
-
-}
-
-function addShowDescription() {
-  let all_desc_buttons = document.querySelectorAll('.fig-description-button');
-
-  for (let index = 0; index < all_desc_buttons.length; ++index) {
-    let desc_button = all_desc_buttons[index];
-    desc_button.addEventListener('click', toggleDescription);
-    desc_button.classList.remove('novisibility-until-js');
-    let description = document.querySelector('#' + desc_button.getAttribute('aria-controls'));
-    if (description) {
-      description.classList.remove('hidden');
-      description.classList.add('fig-description');
-      description.hidden = true;
-    }
-  }
-
-}
-
 function addKeyboardScollableRegions() {
-  // If a table or code block is overflowing then should allow keyboard focus
-  // More details - https://adrianroselli.com/2020/11/under-engineered-responsive-tables.html
-
-  // Handle tables that have overflowed
-  let all_table_containers = document.querySelectorAll('.table-wrap-container');
-  for (let index = 0; index < all_table_containers.length; ++index) {
-    let table_container = all_table_containers[index];
-
-    if (table_container.scrollWidth > table_container.clientWidth) {
-      let figure = table_container.parentElement.parentElement;
-      if (figure && figure.nodeName == "FIGURE") {
-        let figid = figure.id;
-        let figcaption = figure.querySelector('figcaption');
-
-        if (figid && figcaption) {
-          figcaption.setAttribute('id', figid + '-caption');
-          table_container.setAttribute('tabindex', '0');
-          table_container.setAttribute('role', 'region');
-          table_container.setAttribute('aria-labelledby', figid + '-caption');
-        }
-      }
-    }
-  }
-
-  // Handle code blocks that have overflowed
+  // Handle code blocks that have overflowed (tables receive build-time region attributes)
   let all_pre_elements = document.querySelectorAll('pre');
   for (let index = 0; index < all_pre_elements.length; ++index) {
     let pre_element = all_pre_elements[index];
@@ -699,10 +627,8 @@ function addKeyboardScollableRegions() {
       pre_element.setAttribute('tabindex', '0');
       pre_element.setAttribute('role', 'region');
       pre_element.setAttribute('aria-label', `Code ${index}`);
-
     }
   }
-
 }
 
 function addShortKeyEventListers() {
@@ -726,8 +652,8 @@ function addShortKeyEventListers() {
       }
     }
     if (event.key === 'd' || event.key === 'D') {
-      document.querySelectorAll('.fig-description-button').forEach(descButton => {
-        descButton.click();
+      document.querySelectorAll('.fig-description-details').forEach(details => {
+        details.open = !details.open;
       });
     }
   });
@@ -765,7 +691,6 @@ handleDataEvents();
 activateJavaScriptElements();
 indexMenu();
 indexHighlighter();
-addShowDescription();
 removeLazyLoadingOnPrint();
 upgradeInteractiveFigures();
 addKeyboardScollableRegions();

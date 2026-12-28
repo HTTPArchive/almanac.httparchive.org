@@ -38,11 +38,9 @@ jobs:
     - name: Setup Node.js for use with actions
       uses: actions/setup-node@v7
       with:
-        node-version: '24'
-    - name: Set up Python 3.12
-      uses: actions/setup-python@v7
-      with:
-        python-version: '3.12'
+        node-version: '26'
+        cache: 'npm'
+        cache-dependency-path: src/package-lock.json
     - name: Install Asian Fonts
       if: ${{ github.event.inputs.ebooks == 'true' }}
       run: |
@@ -60,14 +58,47 @@ jobs:
     - name: Install pdftk
       if: ${{ github.event.inputs.ebooks == 'true' }}
       run: sudo apt install pdftk
-    - name: Run the website
-      run: ./src/tools/scripts/run_and_test_website.sh
+    - name: Install dependencies
+      working-directory: src
+      run: npm ci
+    - name: Build Astro site
+      if: ${{ github.event.inputs.ebooks == 'true' }}
+      working-directory: src
+      run: npm run astro:build
+    - name: Start server
+      if: ${{ github.event.inputs.ebooks == 'true' }}
+      working-directory: src
+      run: |
+        nohup node server/index.mjs > "${RUNNER_TEMP}/almanac-server.log" 2>&1 &
+        SERVER_PID=$!
+        echo "${SERVER_PID}" > "${RUNNER_TEMP}/almanac-server.pid"
+        for i in $(seq 1 30); do
+          if curl -sf http://127.0.0.1:8080/en/2025/ > /dev/null; then
+            echo "Server ready (PID ${SERVER_PID})"
+            exit 0
+          fi
+          if ! kill -0 "${SERVER_PID}" 2>/dev/null; then
+            cat "${RUNNER_TEMP}/almanac-server.log"
+            exit 1
+          fi
+          sleep 1
+        done
+        echo "Server failed to become ready in time"
+        cat "${RUNNER_TEMP}/almanac-server.log"
+        exit 1
     - name: Generating Ebooks
       if: ${{ github.event.inputs.ebooks == 'true' }}
+      working-directory: src
       run: |
-        cd src
-        mkdir static/pdfs/
+        mkdir -p static/pdfs/
         npm run ebooks
+    - name: Stop server
+      if: always()
+      run: |
+        if [ -f "${RUNNER_TEMP}/almanac-server.pid" ]; then
+          kill "$(cat "${RUNNER_TEMP}/almanac-server.pid")" 2>/dev/null || true
+          rm -f "${RUNNER_TEMP}/almanac-server.pid"
+        fi
     - name: Upload PDF artifact
       if: ${{ github.event.inputs.ebooks == 'true' }}
       uses: actions/upload-artifact@v7
@@ -77,9 +108,8 @@ jobs:
         if-no-files-found: warn # 'warn' or 'ignore' are also available, defaults to `warn`
         retention-days: 5 # defaults to 90
     - name: Update timestamps
-      run: |
-        cd src
-        npm run timestamps
+      working-directory: src
+      run: npm run timestamps
     - name: Create Pull Request
       id: cpr
       uses: peter-evans/create-pull-request@v8

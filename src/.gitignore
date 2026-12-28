@@ -1,6 +1,8 @@
 .idea/
 .vscode/
 node_modules/
+dist/
+.astro/
 templates/*/*/chapters/
 templates/*/*/featured_chapters.html
 templates/*/*/ebook.html

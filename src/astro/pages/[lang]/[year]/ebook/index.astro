@@ -1,0 +1,96 @@
+---
+import { getContentIndex, readChapterMarkdown, readContentPageMarkdown } from '../../../../lib/content-index.ts';
+import { addFootnoteLinks, parseFrontmatter, renderChapterMarkdown } from '../../../../lib/markdown/index.ts';
+import { getLocalizedChapterTitle, t } from '../../../../lib/i18n.ts';
+import EbookLayout from '../../../../layouts/EbookLayout.astro';
+
+export async function getStaticPaths() {
+  const index = getContentIndex();
+  const paths: Array<{ params: { lang: string; year: string } }> = [];
+  for (const year of index.getSupportedYears()) {
+    const yearConfig = index.getYearConfig(year);
+    const ebookLangs = yearConfig?.settings?.flatMap((s) => s.ebook_languages ?? []) ?? [];
+    for (const lang of new Set(ebookLangs)) {
+      if (index.getLanguage(lang)) {
+        paths.push({ params: { lang, year } });
+      }
+    }
+  }
+  return paths;
+}
+
+const { lang, year } = Astro.params;
+const index = getContentIndex();
+const yearConfig = index.getYearConfig(year)!;
+const contributors = index.getContributorsForYear(year);
+const dateInfo = index.getFileDateInfo(`templates/${lang}/${year}/ebook.html`);
+
+const chapterSections: string[] = [];
+for (const part of yearConfig.outline) {
+  for (const ch of part.chapters) {
+    if (ch.todo) continue;
+    const chLang = index.chapterExists(lang, year, ch.slug) ? lang : 'en';
+    const md = readChapterMarkdown(chLang, year, ch.slug);
+    if (!md) continue;
+    const rendered = await renderChapterMarkdown(md, {
+      lang: chLang,
+      year,
+      chapter: ch.slug,
+      chapterNumber: ch.chapter_number,
+      mode: 'ebook',
+      t: (key) => t(chLang, key),
+    });
+    const title = getLocalizedChapterTitle(lang, ch.slug, year) || rendered.metadata.title || ch.title;
+    const authors = (rendered.metadata.authors ?? [])
+      .map((id) => contributors[id]?.name ?? id)
+      .join(', ');
+    chapterSections.push(`
+      <section class="chapter" id="chapter-${ch.chapter_number}">
+        <div class="subtitle">${t(lang, 'part')} ${ch.part} ${t(lang, 'chapter')} ${ch.chapter_number}</div>
+        <h1 class="title title-lg">${title}</h1>
+        ${authors ? `<p class="byline">${authors}</p>` : ''}
+        <div class="body">${rendered.html}</div>
+      </section>
+    `);
+  }
+}
+
+const methodologyMd =
+  readContentPageMarkdown(lang, year, 'methodology') ??
+  readContentPageMarkdown('en', year, 'methodology');
+let methodologyHtml: string | null = null;
+if (methodologyMd) {
+  const { body: methBody } = parseFrontmatter(methodologyMd);
+  const rawMethHtml = methBody.trimStart().startsWith('<')
+    ? methBody
+    : (
+        await renderChapterMarkdown(methodologyMd, {
+          lang,
+          year,
+          chapter: 'methodology',
+          chapterNumber: 'A',
+          mode: 'ebook',
+          t: (key) => t(lang, key),
+        })
+      ).html;
+  methodologyHtml = addFootnoteLinks(
+    rawMethHtml
+      .replaceAll('href="#', 'href="#methodology-')
+      .replace(/<h([0-6]) id="/g, '<h$1 id="methodology-')
+      .replaceAll(`href="/${lang}/${year}/`, 'href="#')
+      .replaceAll('href="/', 'href="https://almanac.httparchive.org/')
+      .replaceAll(' loading="lazy"', '')
+      .replaceAll('<div class="table-wrap">', '<div>')
+      .replaceAll('<div class="table-wrap-container">', '<div>')
+  );
+}
+---
+<EbookLayout
+  lang={lang}
+  year={year}
+  variant="default"
+  yearConfig={yearConfig}
+  chaptersHtml={chapterSections.join('\n')}
+  methodologyHtml={methodologyHtml}
+  dateModified={dateInfo.date_modified}
+/>

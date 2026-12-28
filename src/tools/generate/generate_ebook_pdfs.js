@@ -1,7 +1,31 @@
 const fs = require('fs-extra');
-const { exec } = require("child_process");
+const { exec } = require('child_process');
+const { promisify } = require('util');
+
+const execAsync = promisify(exec);
 
 const { find_config_files } = require('./shared');
+
+const run_command = async (label, command) => {
+  try {
+    const { stdout, stderr } = await execAsync(command);
+    if (stdout) {
+      console.log(`[${label}] stdout: ${stdout}`);
+    }
+    if (stderr) {
+      console.log(`[${label}] stderr: ${stderr}`);
+    }
+  } catch (error) {
+    console.error(`[${label}] failed: ${command}`);
+    if (error.stdout) {
+      console.error(`[${label}] stdout: ${error.stdout}`);
+    }
+    if (error.stderr) {
+      console.error(`[${label}] stderr: ${error.stderr}`);
+    }
+    throw error;
+  }
+};
 
 const generate_ebook_pdfs = async () => {
 
@@ -16,73 +40,35 @@ const generate_ebook_pdfs = async () => {
     const [, year] = config_file.match(re);
 
     configs[year] = JSON.parse(await fs.readFile(`config/${year}.json`, 'utf8'));
-    ebook_languages[year] = configs[year].settings[0].ebook_languages
+    ebook_languages[year] = configs[year].settings[0].ebook_languages;
 
   }
 
+  const move = process.platform === 'win32' ? 'move' : 'mv';
+
   // Generate all the configured ebook pdfs
-  for(let year in ebook_languages) {
-    console.log('Ebooks configured for',year, ':',ebook_languages[year]);
-    ebook_languages[year].forEach((language) => {
+  for (const year in ebook_languages) {
+    console.log('Ebooks configured for', year, ':', ebook_languages[year]);
+    for (const language of ebook_languages[year]) {
 
       // Generate Ebook PDF
-      console.log('Generating ebook for',year,language);
-      const command = `prince "http://127.0.0.1:8080/${language}/${year}/ebook?print" -o static/pdfs/web_almanac_${year}_${language}.pdf --pdf-profile="PDF/UA-1" --fail-safe`;
-      exec (command, (err, stdout, stderr) => {
-        if (err) {
-          // some err occurred
-          console.error(err)
-        } else {
-          // the *entire* stdout and stderr (buffered)
-          console.log(`stdout: ${stdout}`);
-          console.log(`stderr: ${stderr}`);
-        }
-      });
-
-      let move = "mv";
-      if (process.platform === 'win32') {
-        move = "move";
-      }
+      console.log('Generating ebook for', year, language);
+      const command = `prince "http://127.0.0.1:8080/${language}/${year}/ebook/print" -o static/pdfs/web_almanac_${year}_${language}.pdf --pdf-profile="PDF/UA-1" --fail-safe`;
+      await run_command(`ebook ${year} ${language}`, command);
 
       // Generate Printer Ebook PDF
-      const printer_pdf_file = 'static/pdfs/web_almanac_' + year + '_' + language + '_print_A5.pdf';
-      const printer_command = `prince "http://127.0.0.1:8080/${language}/${year}/ebook?print&printer" -o ${printer_pdf_file}`;
-      exec (printer_command, (err, stdout, stderr) => {
-        if (err) {
-          // some err occurred
-          console.error(err)
-        } else {
-          // the *entire* stdout and stderr (buffered)
-          console.log(`stdout: ${stdout}`);
-          console.log(`stderr: ${stderr}`);
-        }
-      });
+      const printer_pdf_file = `static/pdfs/web_almanac_${year}_${language}_print_A5.pdf`;
+      const printer_command = `prince "http://127.0.0.1:8080/${language}/${year}/ebook/printer" -o ${printer_pdf_file}`;
+      await run_command(`printer ${year} ${language}`, printer_command);
 
       // Generate Printer Cover PDF
-      const cover_pdf_file = 'static/pdfs/web_almanac_' + year + '_' + language + '_cover_A5.pdf';
-      const cover_command = `prince "http://127.0.0.1:8080/${language}/${year}/ebook?cover" -o ${cover_pdf_file}`;
-      exec (cover_command, (err, stdout, stderr) => {
-        if (err) {
-          // some err occurred
-          console.error(err)
-        } else {
-          // the *entire* stdout and stderr (buffered)
-          console.log(`stdout: ${stdout}`);
-          console.log(`stderr: ${stderr}`);
-          const remove_cover_pages = `pdftk ${cover_pdf_file} cat 2-end output ${cover_pdf_file}.tmp && ${move} ${cover_pdf_file}.tmp ${cover_pdf_file}`;
-          exec (remove_cover_pages, (err, stdout, stderr) => {
-            if (err) {
-              // some err occurred
-              console.error(err)
-            } else {
-              // the *entire* stdout and stderr (buffered)
-              console.log(`stdout: ${stdout}`);
-              console.log(`stderr: ${stderr}`);
-            }
-          });
-        }
-      });
-    });
+      const cover_pdf_file = `static/pdfs/web_almanac_${year}_${language}_cover_A5.pdf`;
+      const cover_command = `prince "http://127.0.0.1:8080/${language}/${year}/ebook/cover" -o ${cover_pdf_file}`;
+      await run_command(`cover ${year} ${language}`, cover_command);
+
+      const remove_cover_pages = `pdftk ${cover_pdf_file} cat 2-end output ${cover_pdf_file}.tmp && ${move} ${cover_pdf_file}.tmp ${cover_pdf_file}`;
+      await run_command(`pdftk ${year} ${language}`, remove_cover_pages);
+    }
   }
 };
 

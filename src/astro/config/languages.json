@@ -1,0 +1,93 @@
+{
+  "defaultLanguage": "en",
+  "languages": [
+    {
+      "code": "de",
+      "localName": "Deutsch",
+      "dir": "ltr"
+    },
+    {
+      "code": "en",
+      "localName": "English",
+      "dir": "ltr"
+    },
+    {
+      "code": "es",
+      "localName": "Español",
+      "dir": "ltr"
+    },
+    {
+      "code": "fr",
+      "localName": "Français",
+      "dir": "ltr"
+    },
+    {
+      "code": "hi",
+      "localName": "हिन्दी",
+      "dir": "ltr"
+    },
+    {
+      "code": "it",
+      "localName": "Italiano",
+      "dir": "ltr"
+    },
+    {
+      "code": "ja",
+      "localName": "日本語",
+      "dir": "ltr"
+    },
+    {
+      "code": "nl",
+      "localName": "Nederlands",
+      "dir": "ltr"
+    },
+    {
+      "code": "pl",
+      "localName": "Polski",
+      "dir": "ltr"
+    },
+    {
+      "code": "pt",
+      "localName": "Português",
+      "dir": "ltr"
+    },
+    {
+      "code": "ru",
+      "localName": "Русский",
+      "dir": "ltr"
+    },
+    {
+      "code": "tr",
+      "localName": "Türkçe",
+      "dir": "ltr"
+    },
+    {
+      "code": "uk",
+      "localName": "Українська",
+      "dir": "ltr"
+    },
+    {
+      "code": "zh-CN",
+      "localName": "简体中文",
+      "dir": "ltr",
+      "aliases": ["zh-cn", "zh-hans", "zh-sg", "zh"]
+    },
+    {
+      "code": "zh-TW",
+      "localName": "繁體中文",
+      "dir": "ltr",
+      "aliases": ["zh-cht", "zh-hant", "zh-hk", "zh-mo", "zh-tw"]
+    }
+  ],
+  "aliases": {
+    "zh-cht": "zh-TW",
+    "zh-hant": "zh-TW",
+    "zh-hk": "zh-TW",
+    "zh-mo": "zh-TW",
+    "zh-tw": "zh-TW",
+    "zh-cn": "zh-CN",
+    "zh-hans": "zh-CN",
+    "zh-sg": "zh-CN",
+    "zh": "zh-CN"
+  }
+}

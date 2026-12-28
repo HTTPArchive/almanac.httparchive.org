@@ -43,18 +43,12 @@ if [ "$#" -gt 0 ]; then
     echo "- Copying ${FILES}"
     cp -r "${FILES}" "/tmp/lint/"
   done
-  # Delete some templates that don't lint
-  rm -rf /tmp/lint/templates/*/*/chapters
-  rm -rf /tmp/lint/templates/*/*/ebook.html
 else
   echo "Copying all files"
-  # Copy everything except node_folders and env
+  # Copy everything except node_modules, env, and dist
   cp -r ../.github /tmp/lint
   mkdir /tmp/lint/src
-  find ./ -maxdepth 1 -not -name "." -not -name "node_modules" -not -name "env" -exec cp -r {} /tmp/lint/src/ \;
-  # Delete some templates that don't lint
-  rm -rf /tmp/lint/src/templates/*/*/chapters
-  rm -rf /tmp/lint/src/templates/*/*/ebook.html
+  find ./ -maxdepth 1 -not -name "." -not -name "node_modules" -not -name "env" -not -name "dist" -exec cp -r {} /tmp/lint/src/ \;
   # Delete some large files
   rm -rf /tmp/lint/src/static/fonts
   rm -rf /tmp/lint/src/static/images
@@ -69,8 +63,6 @@ export VALIDATE_HTML=true
 export VALIDATE_JAVASCRIPT_ES=true
 export VALIDATE_JSON=true
 export VALIDATE_MARKDOWN=true
-export VALIDATE_PYTHON_PYLINT=true
-export VALIDATE_PYTHON_FLAKE8=true
 export VALIDATE_SQLFLUFF=true
 export VALIDATE_YAML=true
 export USE_FIND_ALGORITHM=true

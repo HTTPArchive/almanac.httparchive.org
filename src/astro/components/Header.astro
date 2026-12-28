@@ -1,0 +1,128 @@
+---
+import type { LanguageConfig, YearConfig } from '../lib/types.ts';
+import { getContentIndex } from '../lib/content-index.ts';
+import { getYearOverride, t } from '../lib/i18n.ts';
+import NavDropdowns from './NavDropdowns.astro';
+
+interface Props {
+  lang: string;
+  year: string;
+  language: LanguageConfig;
+  yearConfig: YearConfig;
+  currentPath: string;
+  currentSlug?: string;
+  currentTitle?: string;
+  supportedLanguages: LanguageConfig[];
+  supportedYears: string[];
+  enSupportedYears: string[];
+  buildUrl: (targetLang: string, targetYear: string) => string;
+}
+
+const props = Astro.props;
+const { lang, year, currentSlug = '' } = props;
+const index = getContentIndex();
+const defaultYear = index.defaultYear;
+const callForContributorsLink = String(
+  getYearOverride(lang, year, 'call_for_contributors_link') ?? ''
+).trim();
+const showCallForContributorsBanner =
+  getYearOverride(lang, year, 'show_call_for_contributors_banner') === 'true';
+
+let announcement = '';
+if (year < defaultYear) {
+  const hasTarget =
+    Boolean(currentSlug) &&
+    (index.chapterExists(lang, defaultYear, currentSlug) ||
+      index.pageExists(lang, defaultYear, currentSlug));
+  announcement = t(lang, 'announcement_previous_edition', {
+    lang,
+    defaultYear,
+    slug: hasTarget ? currentSlug : '',
+  });
+} else if (showCallForContributorsBanner && callForContributorsLink.length > 0) {
+  announcement = t(lang, 'announcement_call_for_contributors', {
+    callForContributorsLink,
+    currentYear: new Date().getFullYear(),
+  });
+}
+
+const logoHtml = t(lang, 'web_almanac_logo') || `<span class="logo-text">The Web Almanac</span>`;
+---
+<div id="skiptocontent" data-pagefind-ignore>
+  <a href="#maincontent">{t(lang, 'skip_navigation')}</a>
+</div>
+{announcement && (
+  <aside class="banner" data-pagefind-ignore>
+    <div class="container" set:html={announcement} />
+  </aside>
+)}
+<header id="header" class="alt-bg" data-pagefind-ignore>
+  <div class="container">
+    <div class="top-header">
+      <a class="navigation-logo" href={`/${lang}/${year}/`} set:html={logoHtml} />
+      <nav id="header-page-navigation" aria-label={t(lang, 'page_navigation')}>
+        <ul>
+          <NavDropdowns switcherName="header" {...props} />
+        </ul>
+      </nav>
+      <nav id="menu" aria-labelledby="menu-btn">
+        <button
+          type="button"
+          class="menu-btn"
+          id="menu-btn"
+          aria-label={t(lang, 'open_the_menu')}
+          aria-expanded="false"
+          data-open-text={t(lang, 'open_the_menu')}
+          data-close-text={t(lang, 'close_the_menu')}
+        >
+          <span class="menu-btn-bar"></span>
+          <span class="menu-btn-bar"></span>
+          <span class="menu-btn-bar"></span>
+        </button>
+        <ul class="menu">
+          <NavDropdowns switcherName="mobile" {...props} />
+          <li id="mobile-misc" class="misc">
+            <ul class="misc">
+              <li>
+                <a href="https://httparchive.org/" aria-labelledby="ha-logo-mobile">
+                  <svg width="70" height="35" role="img">
+                    <title id="ha-logo-mobile">{t(lang, 'http_archive_link')}</title>
+                    <use href="#ha-logo"></use>
+                  </svg>
+                </a>
+              </li>
+              <li>
+                <ul class="social-media">
+                  <li>
+                    <a href="https://x.com/HTTPArchive" aria-labelledby="twitter-logo-mobile">
+                      <svg width="20" height="20" role="img">
+                        <title id="twitter-logo-mobile">Twitter</title>
+                        <use href="#twitter-logo"></use>
+                      </svg>
+                    </a>
+                  </li>
+                  <li>
+                    <a href="https://bsky.app/profile/httparchive.org" aria-labelledby="bluesky-logo-mobile">
+                      <svg width="20" height="20" role="img">
+                        <title id="bluesky-logo-mobile">Bluesky</title>
+                        <use href="#bluesky-logo"></use>
+                      </svg>
+                    </a>
+                  </li>
+                  <li>
+                    <a href="https://github.com/HTTPArchive/almanac.httparchive.org" aria-labelledby="github-logo-mobile">
+                      <svg width="22" height="20" role="img">
+                        <title id="github-logo-mobile">GitHub</title>
+                        <use href="#github-logo"></use>
+                      </svg>
+                    </a>
+                  </li>
+                </ul>
+              </li>
+            </ul>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </div>
+</header>

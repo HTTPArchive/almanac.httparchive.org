@@ -34,6 +34,7 @@ jobs:
         uses: super-linter/super-linter/slim@v9
         env:
           DEFAULT_BRANCH: main
+          CSS_FILE_NAME: .stylelintrc.json
           ENABLE_GITHUB_PULL_REQUEST_SUMMARY_COMMENT: false
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VALIDATE_BASH: true
@@ -43,8 +44,6 @@ jobs:
           VALIDATE_JAVASCRIPT_ES: true
           VALIDATE_JSON: true
           VALIDATE_MARKDOWN: true
-          VALIDATE_PYTHON_PYLINT: true
-          VALIDATE_PYTHON_FLAKE8: true
           VALIDATE_YAML: true
 
   dependabot:
@@ -68,10 +67,8 @@ jobs:
 
       - name: Enable auto-merge for Dependabot PRs
         if: |
-          steps.metadata.outputs.update-type != 'version-update:semver-major' && (
-            contains(steps.metadata.outputs.dependency-names, 'prettier') ||
-            contains(steps.metadata.outputs.dependency-names, 'super-linter')
-          )
+          steps.metadata.outputs.update-type != 'version-update:semver-major' &&
+          contains(steps.metadata.outputs.dependency-names, 'super-linter')
         run: gh pr merge --admin --squash "$PR_URL"
         env:
           PR_URL: ${{github.event.pull_request.html_url}}

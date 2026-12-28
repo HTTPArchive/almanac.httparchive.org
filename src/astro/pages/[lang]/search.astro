@@ -1,0 +1,117 @@
+---
+import { getContentIndex } from '../../lib/content-index.ts';
+import { t } from '../../lib/i18n.ts';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export async function getStaticPaths() {
+  const index = getContentIndex();
+  return index.getAvailableLanguagesForLangPage('search').map((l) => ({
+    params: { lang: l.code },
+  }));
+}
+
+const { lang } = Astro.params;
+const index = getContentIndex();
+const year = index.defaultYear;
+const title = `${t(lang, 'search_title')} | ${t(lang, 'organization') || 'The Web Almanac by HTTP Archive'}`;
+const description = title;
+const currentPath = `/${lang}/search`;
+const supportedLanguages = index.getAvailableLanguagesForLangPage('search');
+const SITE_ORIGIN = 'https://almanac.httparchive.org';
+---
+<BaseLayout
+  lang={lang}
+  year={year}
+  title={title}
+  description={description}
+  currentPath={currentPath}
+  currentSlug="search"
+  imageUrl={`${SITE_ORIGIN}/static/images/methodology-characters-bg.png`}
+  imageWidth={984}
+  imageHeight={354}
+  supportedLanguages={supportedLanguages}
+  supportedYears={index.getSupportedYears()}
+  enSupportedYears={index.getSupportedYears()}
+  buildUrl={(targetLang) => `/${targetLang}/search`}
+  noindex={true}
+  pagefindIgnoreBody={true}
+  breadcrumbItems={[{ name: lang, item: `${SITE_ORIGIN}/${lang}/` }]}
+>
+  <Fragment slot="head">
+    <link rel="stylesheet" href="/pagefind/pagefind-ui.css" />
+    <style>
+      #search-area {
+        min-height: 160px;
+        margin-top: 1.5rem;
+      }
+      .en-btn {
+        margin: 2rem auto 2rem;
+        text-align: center;
+      }
+      .pagefind-fallback {
+        padding: 1rem;
+        border: 1px solid #d0d7de;
+        border-radius: 6px;
+        background: #f6f8fa;
+        color: #1A2B49;
+      }
+    </style>
+  </Fragment>
+
+  <main id="maincontent" class="main" data-pagefind-ignore>
+    <h1 class="title title-lg">{t(lang, 'search_title')}</h1>
+
+    <div id="search-area">
+      <div id="pagefind-search"></div>
+      <div id="pagefind-fallback" class="pagefind-fallback" hidden>
+        <p>Search index is not yet built. Run <code>npm run astro:build</code> to generate the Pagefind index.</p>
+      </div>
+    </div>
+
+    {lang !== 'en' && (
+      <div class="en-btn">
+        <a href="/en/search" class="alt btn" id="english-search-link">{t(lang, 'search_in_english')}</a>
+      </div>
+    )}
+  </main>
+
+  <script slot="scripts" is:inline define:vars={{ lang, noResultsLabel: t(lang, 'no_results') || 'No results found' }}>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var q = params.get('q') || '';
+      var enLink = document.getElementById('english-search-link');
+      if (enLink && q) {
+        enLink.href = '/en/search?q=' + encodeURIComponent(q);
+      }
+
+      var script = document.createElement('script');
+      script.src = '/pagefind/pagefind-ui.js';
+      script.async = true;
+      script.onload = function () {
+        if (typeof window.PagefindUI !== 'function') {
+          var fb = document.getElementById('pagefind-fallback');
+          if (fb) fb.hidden = false;
+          return;
+        }
+        var ui = new window.PagefindUI({
+          element: '#pagefind-search',
+          showSubResults: true,
+          showImages: false,
+          translations: {
+            zero_results: noResultsLabel,
+          },
+        });
+        if (q) {
+          ui.triggerSearch(q);
+          var input = document.querySelector('#pagefind-search input[type="search"]');
+          if (input) input.value = q;
+        }
+      };
+      script.onerror = function () {
+        var fb = document.getElementById('pagefind-fallback');
+        if (fb) fb.hidden = false;
+      };
+      document.head.appendChild(script);
+    })();
+  </script>
+</BaseLayout>

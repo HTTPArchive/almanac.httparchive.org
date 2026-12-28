@@ -33,10 +33,11 @@
                 "ignoreProperties": ["prince-pdf-display-doc-title","prince-pdf-tag-type"]
             }
         ],
-        "property-no-vendor-prefix": [
+        "property-no-vendor-prefix": null,
+        "selector-pseudo-class-no-unknown": [
             true,
             {
-                "ignoreProperties": ["appearance", "grid-row", "grid-column", "text-size-adjust", "transform", "transition"]
+                "ignorePseudoClasses": ["target-current"]
             }
         ],
         "selector-pseudo-element-no-unknown": [
@@ -52,11 +53,6 @@
                 "ignoreKeywords": ["Art","A4","A5","currentColor"]
             }
         ],
-        "value-no-vendor-prefix": [
-            true,
-            {
-                "ignoreValues": ["grid", "sticky"]
-            }
-        ]
+        "value-no-vendor-prefix": null
     }
 }

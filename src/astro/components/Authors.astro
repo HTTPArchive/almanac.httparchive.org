@@ -1,0 +1,135 @@
+---
+import type { ChapterMetadata, YearContributor } from '../lib/types.ts';
+import { t } from '../lib/i18n.ts';
+
+interface Props {
+  lang: string;
+  year: string;
+  metadata: ChapterMetadata;
+  contributors: Record<string, YearContributor>;
+}
+
+const { lang, year, metadata, contributors } = Astro.props;
+const authors = metadata.authors ?? [];
+
+function resolveAvatarSrc(avatarUrl: string): string {
+  return /^\d+$/.test(avatarUrl)
+    ? `https://avatars.githubusercontent.com/u/${avatarUrl}?v=4&s=200`
+    : avatarUrl;
+}
+
+function normalizeBio(raw: unknown): string {
+  if (typeof raw !== 'string') return '';
+  return raw.replaceAll('&quot;', '"').replaceAll('&amp;', '&');
+}
+---
+{authors.length > 0 && (
+  <h2 id="authors">
+    <a href="#authors" class="anchor-link">
+      {authors.length === 1 ? t(lang, 'author') : t(lang, 'authors')}
+    </a>
+  </h2>
+  <ul>
+    {authors.map((author) => {
+      const authordata = contributors[author];
+      if (!authordata) {
+        return (
+          <li>
+            <div class="info">
+              <span class="name">{author}</span>
+            </div>
+          </li>
+        );
+      }
+      const bio = normalizeBio(metadata[`${author}_bio`]);
+      const hasSocial = Boolean(
+        authordata.twitter || authordata.mastodon || authordata.bluesky || authordata.github || authordata.linkedin || authordata.website
+      );
+      return (
+        <li>
+          <div aria-hidden="true">
+            <a href={`/${lang}/${year}/contributors#${author}`} tabindex="-1">
+              <img
+                class="avatar"
+                alt={`${authordata.name} avatar`}
+                src={resolveAvatarSrc(authordata.avatar_url)}
+                height="200"
+                width="200"
+                loading="lazy"
+              />
+            </a>
+          </div>
+          <div class="info">
+            <a href={`/${lang}/${year}/contributors#${author}`}>
+              <span class="name">{authordata.name || author}</span>
+            </a>
+            {hasSocial && (
+              <div class="social">
+                {authordata.twitter && (
+                  <a class="twitter" href={`https://x.com/${authordata.twitter}`} aria-labelledby={`author-${author}-twitter`}>
+                    <svg width="22" height="22" role="img">
+                      <title id={`author-${author}-twitter`}>{t(lang, 'onTwitter', { twitterHandle: authordata.twitter })}</title>
+                      <use href="#twitter-logo"></use>
+                    </svg>
+                    @{authordata.twitter}
+                  </a>
+                )}
+                {authordata.mastodon && (
+                  <a class="mastodon" href={authordata.mastodon} aria-labelledby={`author-${author}-mastodon`}>
+                    <svg width="22" height="22" role="img">
+                      <title id={`author-${author}-mastodon`}>{t(lang, 'onMastodon', { mastodonHandle: authordata.mastodon })}</title>
+                      <use href="#mastodon-logo"></use>
+                    </svg>
+                    {authordata.mastodon.startsWith('http') ? authordata.mastodon : `@${authordata.mastodon}`}
+                  </a>
+                )}
+                {authordata.bluesky && (
+                  <a class="bluesky" href={`https://bsky.app/profile/${authordata.bluesky}`} aria-labelledby={`author-${author}-bluesky`}>
+                    <svg width="22" height="22" role="img">
+                      <title id={`author-${author}-bluesky`}>{t(lang, 'onBluesky', { blueskyHandle: authordata.bluesky })}</title>
+                      <use href="#bluesky-logo"></use>
+                    </svg>
+                    @{authordata.bluesky}
+                  </a>
+                )}
+                {authordata.github && (
+                  <a class="github" href={`https://github.com/${authordata.github}`} aria-labelledby={`author-${author}-github`}>
+                    <svg width="22" height="20">
+                      <title id={`author-${author}-github`}>{t(lang, 'onGitHub', { gitHubHandle: authordata.github })}</title>
+                      <use href="#github-logo"></use>
+                    </svg>
+                    {authordata.github}
+                  </a>
+                )}
+                {authordata.linkedin && (
+                  <a class="linkedin" href={`https://www.linkedin.com/in/${authordata.linkedin}/`} aria-labelledby={`author-${author}-linkedin`}>
+                    <svg width="22" height="22">
+                      <title id={`author-${author}-linkedin`}>{t(lang, 'onLinkedIn', { authorName: authordata.name })}</title>
+                      <use href="#linkedin-logo"></use>
+                    </svg>
+                    {authordata.linkedin}
+                  </a>
+                )}
+                {authordata.website && (
+                  <a class="website" href={authordata.website} aria-labelledby={`author-${author}-website`}>
+                    <svg width="22" height="22">
+                      <title id={`author-${author}-website`}>{t(lang, 'website', { authorName: authordata.name })}</title>
+                      <use href="#globe-logo"></use>
+                    </svg>
+                    {authordata.website}
+                  </a>
+                )}
+              </div>
+            )}
+            {authordata.tagline && (
+              <div class="tagline">{authordata.tagline}</div>
+            )}
+            {bio && (
+              <div class="bio" set:html={bio} />
+            )}
+          </div>
+        </li>
+      );
+    })}
+  </ul>
+)}

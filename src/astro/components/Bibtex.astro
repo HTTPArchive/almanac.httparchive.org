@@ -1,0 +1,59 @@
+---
+import type { ChapterMetadata, ChapterOutlineConfig, LanguageConfig, YearContributor } from '../lib/types.ts';
+import { t } from '../lib/i18n.ts';
+
+interface Props {
+  lang: string;
+  year: string;
+  language: LanguageConfig;
+  metadata: ChapterMetadata;
+  chapterConfig: ChapterOutlineConfig;
+  contributors: Record<string, YearContributor>;
+}
+
+const { lang, year, language, metadata, chapterConfig, contributors } = Astro.props;
+
+const uniqueIds = Array.from(
+  new Set([
+    ...(metadata.authors ?? []),
+    ...(metadata.reviewers ?? []),
+    ...(metadata.analysts ?? []),
+    ...(metadata.editors ?? []),
+  ])
+);
+
+// BibTeX spec always separates name parts with ", " and multiple authors with " and ".
+const formattedAuthors = uniqueIds
+  .map((id) => {
+    const rawName = contributors[id]?.name ?? id;
+    const parts = rawName.trim().split(/\s+/);
+    if (parts.length === 1) return parts[0];
+    const last = parts[parts.length - 1];
+    const first = parts[0];
+    const middle = parts.length > 2 ? ` ${parts.slice(1, -1).join(' ')}` : '';
+    return `${last}, ${first}${middle}`;
+  })
+  .join(' and ');
+
+const citationTitle = (metadata.title ?? chapterConfig.title).replace(/\s+/g, '');
+const journalTitle = t(lang, 'citation_journal_title', { year }) || `The ${year} Web Almanac`;
+const doiLine = metadata.doi ? `\ndoi = "${metadata.doi}",` : '';
+
+const bibtexText = `@inbook{WebAlmanac.${year}.${citationTitle},
+author = "${formattedAuthors}",
+title = "${metadata.title}",
+booktitle = "${journalTitle}",
+chapter = ${chapterConfig.chapter_number},
+publisher = "HTTP Archive",
+year = "${year}",
+language = "${language.localName}",${doiLine}
+url = "https://almanac.httparchive.org/en/${year}/${metadata.chapter}"
+}`;
+---
+<h2 id="cite">
+  <a href="#cite" class="anchor-link">{t(lang, 'citation')}</a>
+</h2>
+<details>
+  <summary>BibTeX</summary>
+  <pre id="bibtex-citation">{bibtexText}</pre>
+</details>

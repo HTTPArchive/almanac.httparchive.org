@@ -1,0 +1,324 @@
+---
+import type { FeaturedChapterItem, LanguageConfig } from '../../../lib/types.ts';
+import { getContentIndex, readChapterMarkdown } from '../../../lib/content-index.ts';
+import { getLocalizedChapterTitle, getYearOverride, t } from '../../../lib/i18n.ts';
+import { parseFrontmatter, renderSimpleMarkdown } from '../../../lib/markdown/index.ts';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+
+export async function getStaticPaths() {
+  const index = getContentIndex();
+  const paths: Array<{ params: { lang: string; year: string } }> = [];
+  for (const year of index.getSupportedYears()) {
+    for (const lang of index.getSupportedLanguagesForYear(year)) {
+      paths.push({ params: { lang: lang.code, year } });
+    }
+  }
+  return paths;
+}
+
+const { lang, year } = Astro.params;
+const index = getContentIndex();
+const defaultYear = index.defaultYear;
+const previousYear = index.getPreviousYear(year) ?? year;
+const yearConfig = index.getYearConfig(year)!;
+const featuredYear = year <= defaultYear ? year : previousYear;
+const featuredYearConfig = index.getYearConfig(featuredYear) ?? yearConfig;
+
+const supportedLanguages: LanguageConfig[] = index.getSupportedLanguagesForYear(year);
+const supportedYears = index.getSupportedYears();
+const currentPath = `/${lang}/${year}/`;
+const SITE_ORIGIN = 'https://almanac.httparchive.org';
+
+const organization = t(lang, 'organization') || 'The Web Almanac';
+const introTitle = t(lang, 'intro_title', { year }) || `The ${year} Web Almanac`;
+const introSubTitle = t(lang, 'intro_sub_title', { year }) || "HTTP Archive's annual state of the web report";
+const description = t(lang, 'description', { year }) || introSubTitle;
+const title = `${introTitle} | ${organization}`;
+const contributorsCount = Object.keys(yearConfig.contributors).length;
+const chapterCount = yearConfig.outline.reduce(
+  (sum, part) => sum + part.chapters.filter((ch) => !ch.todo).length,
+  0
+);
+const totalWebsites = String(getYearOverride(lang, year, 'total_websites') ?? '');
+const dataset = String(getYearOverride(lang, year, 'dataset') ?? '');
+const stat1 = String(getYearOverride(lang, year, 'methodology_stat_1') ?? '');
+const stat2 = String(getYearOverride(lang, year, 'methodology_stat_2') ?? '');
+
+const dateInfo = index.getFileDateInfo(`templates/${lang}/${year}/index.html`);
+
+// Build featured chapters list from chapter frontmatter (prefer current lang, fallback to en)
+const featuredItems: FeaturedChapterItem[] = [];
+for (const part of featuredYearConfig.outline) {
+  for (const ch of part.chapters) {
+    if (ch.todo) continue;
+    const localizedMd = readChapterMarkdown(lang, featuredYear, ch.slug);
+    const enMd = readChapterMarkdown('en', featuredYear, ch.slug);
+    const localizedMeta = localizedMd ? parseFrontmatter(localizedMd).rawMetadata : null;
+    const enMeta = enMd ? parseFrontmatter(enMd).rawMetadata : null;
+
+    const useLocalized = Boolean(
+      localizedMeta?.featured_quote && String(localizedMeta.featured_quote).trim() !== '...'
+    );
+    const meta = useLocalized ? localizedMeta : enMeta;
+    const quoteLang = useLocalized ? lang : 'en';
+    const quote = String(meta?.featured_quote ?? '').trim();
+    if (!quote || quote === '...') continue;
+
+    const stats: Array<{ stat: string; label: string }> = [];
+    for (let i = 1; i <= 3; i += 1) {
+      const stat = String(meta?.[`featured_stat_${i}`] ?? '').trim();
+      const label = String(meta?.[`featured_stat_label_${i}`] ?? '').trim();
+      if (stat && stat !== '...') {
+        stats.push({
+          stat: renderSimpleMarkdown(stat),
+          label: renderSimpleMarkdown(label),
+        });
+      }
+    }
+
+    featuredItems.push({
+      slug: ch.slug,
+      title: getLocalizedChapterTitle(lang, ch.slug, featuredYear) || ch.title,
+      quote: renderSimpleMarkdown(quote.replaceAll('&quot;', '"')),
+      stats,
+      quoteLang,
+    });
+  }
+}
+
+const initialFeatured = featuredItems[0] ?? null;
+const svgViewBox =
+  year === '2022'
+    ? '0 0 56 16'
+    : year === '2024' || year === '2025' || year === '2020'
+      ? '0 0 57 16'
+      : '0 0 50 16';
+const svgTextX = year === '2022' || year === '2024' || year === '2025' || year === '2020' ? '9' : '8';
+
+const searchActionLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  url: `${SITE_ORIGIN}/${lang}/`,
+  potentialAction: {
+    '@type': 'SearchAction',
+    target: {
+      '@type': 'EntryPoint',
+      urlTemplate: `${SITE_ORIGIN}/${lang}/search?q={search_term_string}`,
+    },
+    'query-input': 'required name=search_term_string',
+  },
+};
+---
+<BaseLayout
+  lang={lang}
+  year={year}
+  title={title}
+  description={description}
+  currentPath={currentPath}
+  imageUrl={`${SITE_ORIGIN}/static/images/home-hero-${year}.png`}
+  imageWidth={1200}
+  imageHeight={600}
+  datePublished={dateInfo.date_published}
+  dateModified={dateInfo.date_modified}
+  supportedLanguages={supportedLanguages}
+  supportedYears={supportedYears}
+  enSupportedYears={supportedYears}
+  buildUrl={(targetLang, targetYear) => `/${targetLang}/${targetYear}/`}
+  wrapContainer={false}
+  prefetchPageCss={true}
+  extraStylesheets={['/static/css/index.css']}
+  extraStructuredData={[searchActionLd]}
+  breadcrumbItems={[{ name: lang, item: `${SITE_ORIGIN}/${lang}/` }]}
+>
+  <link slot="head" rel="preload" href="/static/fonts/Poppins-Light.woff2" as="font" type="font/woff2" crossorigin />
+
+  <main id="maincontent">
+    <section id="intro" class="intro-container">
+      <div class="intro">
+        <div class="intro-year">{year}</div>
+        <h1 class="title title-lg title-alt">{introTitle}</h1>
+        <h2 set:html={introSubTitle} />
+        {year > defaultYear ? (
+          <p class="coming-soon">{t(lang, 'coming_soon')}</p>
+        ) : (
+          <Fragment set:html={t(lang, 'mission', { year, chapterCount })} />
+        )}
+        {year <= defaultYear ? (
+          <a href={`/${lang}/${year}/table-of-contents`} class="btn">
+            {t(lang, 'start_exploring')}
+          </a>
+        ) : (
+          <a href={`/${lang}/${previousYear}/table-of-contents`} class="btn">
+            {t(lang, 'read_last_years_almanac', { previousYear })}
+          </a>
+        )}
+      </div>
+      <div class="intro-image-wrapper">
+        <svg viewBox={svgViewBox}>
+          <text x={svgTextX} y="15">{year}</text>
+        </svg>
+        <img src="/static/images/home-hero.png" alt="" width="820" height="562" fetchpriority="high" />
+      </div>
+    </section>
+
+    {initialFeatured && (
+      <section id="featured-chapter" class="featured-chapter">
+        <div class="featured-chapter-content">
+          <h2
+            class="title title-center"
+            set:html={
+              year <= defaultYear
+                ? t(lang, 'featured_chapter')
+                : t(lang, 'featured_chapter_last_year', { previousYear })
+            }
+          />
+          <h3 id="featured-chapter-title">{initialFeatured.title}</h3>
+          <blockquote
+            id="featured-chapter-quote"
+            lang={initialFeatured.quoteLang !== lang ? initialFeatured.quoteLang : undefined}
+            set:html={initialFeatured.quote}
+          />
+          <div
+            id="featured-chapter-stats"
+            class="featured-chapter-content-data"
+            lang={initialFeatured.quoteLang !== lang ? initialFeatured.quoteLang : undefined}
+          >
+            {initialFeatured.stats.map((item) => (
+              <div class="featured-chapter-content-data-item">
+                <div class="no-wrap" set:html={item.stat} />
+                <div set:html={item.label} />
+              </div>
+            ))}
+          </div>
+          <a
+            id="featured-chapter-link"
+            href={`/${lang}/${featuredYear}/${initialFeatured.slug}`}
+            class="btn"
+            set:html={
+              year <= defaultYear
+                ? t(lang, 'read_chapter', { chapter: initialFeatured.title })
+                : t(lang, 'read_last_years_chapter', { previousYear, chapter: initialFeatured.title })
+            }
+          />
+        </div>
+        <script
+          type="application/json"
+          id="featured-chapters-data"
+          set:html={JSON.stringify({
+            items: featuredItems,
+            lang,
+            featuredYear,
+            isCurrentOrPast: year <= defaultYear,
+            readTemplate:
+              year <= defaultYear
+                ? t(lang, 'read_chapter', { chapter: '__CHAPTER__' })
+                : t(lang, 'read_last_years_chapter', { previousYear, chapter: '__CHAPTER__' }),
+          })}
+        />
+      </section>
+    )}
+
+    {year <= defaultYear && (
+      <>
+        <section id="contributors" class="contributors-container alt-bg">
+          <div class="container">
+            <div class="contributors">
+              <h2 class="title title-alt">{t(lang, 'contributors_title')}</h2>
+              <p set:html={t(lang, 'contributors_description', { contributorCount: contributorsCount, year })} />
+              <a href={`/${lang}/${year}/contributors`} class="alt btn">
+                {t(lang, 'contributors_link')}
+              </a>
+            </div>
+            <div class="people" aria-hidden="true">
+              <div class="people-number">{contributorsCount}</div>
+              <img id="character-markup" class="character" src="/static/images/character-markup.png" alt="" width="154" height="252" loading="lazy" />
+              <img id="character-star" class="character" src="/static/images/character-star.png" alt="" width="245" height="254" loading="lazy" />
+              <img id="character-hat" class="character" src="/static/images/character-hat.png" alt="" width="186" height="207" loading="lazy" />
+            </div>
+          </div>
+        </section>
+
+        <section id="methodology" class="methodology-container">
+          <div class="methodology">
+            <h2 class="title title-center">{t(lang, 'methodology_title')}</h2>
+            <div class="methodology-data">
+              <div class="websites-tested">
+                <div>{t(lang, 'methodology_stat_1_title')}</div>
+                <div>{stat1}</div>
+              </div>
+              <div class="data-processed">
+                <div>{t(lang, 'methodology_stat_2_title')}</div>
+                <div>{stat2}</div>
+              </div>
+            </div>
+            <p
+              class="methodology-info"
+              set:html={t(lang, 'methodology_description', {
+                chapterCount,
+                year,
+                totalWebsites,
+                dataset,
+              })}
+            />
+            <a href={`/${lang}/${year}/methodology`} class="alt btn">
+              {t(lang, 'methodology_link')}
+            </a>
+            <img class="methodology-characters" src="/static/images/methodology-characters.png" alt="" width="984" height="354" loading="lazy" />
+          </div>
+        </section>
+      </>
+    )}
+  </main>
+
+  <script slot="scripts" is:inline>
+    (function () {
+      var dataEl = document.getElementById('featured-chapters-data');
+      if (!dataEl) return;
+      try {
+        var payload = JSON.parse(dataEl.textContent || '{}');
+        var items = payload.items || [];
+        if (items.length <= 1) return;
+        var params = new URLSearchParams(window.location.search);
+        var reqSlug = params.get('feat');
+        var selected = reqSlug ? items.find(function (it) { return it.slug === reqSlug; }) : null;
+        if (!selected) {
+          selected = items[Math.floor(Math.random() * items.length)];
+        }
+        var titleEl = document.getElementById('featured-chapter-title');
+        var quoteEl = document.getElementById('featured-chapter-quote');
+        var statsEl = document.getElementById('featured-chapter-stats');
+        var linkEl = document.getElementById('featured-chapter-link');
+        if (titleEl) titleEl.textContent = selected.title;
+        if (quoteEl) {
+          quoteEl.innerHTML = selected.quote;
+          if (selected.quoteLang && selected.quoteLang !== payload.lang) {
+            quoteEl.setAttribute('lang', selected.quoteLang);
+          } else {
+            quoteEl.removeAttribute('lang');
+          }
+        }
+        if (statsEl) {
+          if (selected.quoteLang && selected.quoteLang !== payload.lang) {
+            statsEl.setAttribute('lang', selected.quoteLang);
+          } else {
+            statsEl.removeAttribute('lang');
+          }
+          statsEl.innerHTML = (selected.stats || [])
+            .map(function (s) {
+              return '<div class="featured-chapter-content-data-item"><div class="no-wrap">' + s.stat + '</div><div>' + s.label + '</div></div>';
+            })
+            .join('');
+        }
+        if (linkEl) {
+          var escapedTitle = String(selected.title)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+          linkEl.setAttribute('href', '/' + payload.lang + '/' + payload.featuredYear + '/' + selected.slug);
+          linkEl.innerHTML = (payload.readTemplate || '__CHAPTER__').replace('__CHAPTER__', escapedTitle);
+        }
+      } catch (_) {}
+    })();
+  </script>
+</BaseLayout>

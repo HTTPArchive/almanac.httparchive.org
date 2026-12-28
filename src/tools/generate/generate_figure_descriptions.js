@@ -39,6 +39,7 @@ const generate_descriptions = async (chapter_match) => {
 
         console.log(`Generating descriptions for the ${year} ${chapter} chapter:`);
         let markdown = await fs.readFile(file, 'utf-8');
+        let updated = false;
 
         // Matches figure_markup and captures the content inside (...)
         const figure_regexp = /{{[\s]*figure_markup\(([\s\S]*?)\)[\s]*}}/g;
@@ -82,7 +83,10 @@ const generate_descriptions = async (chapter_match) => {
                             // Use a more specific replacement if possible to avoid colliding with other identical blocks
                             // Since each block should have a unique image, we can use that to find the exact block if needed
                             // but simple string replacement works if each block is unique in the file.
-                            markdown = markdown.replace(block.full, updatedBlock);
+                            if (updatedBlock !== block.full) {
+                                markdown = markdown.replace(block.full, updatedBlock);
+                                updated = true;
+                            }
                         }
                     } catch (err) {
                         console.error(`  Error processing OCR for ${image_file}:`, err);
@@ -93,8 +97,12 @@ const generate_descriptions = async (chapter_match) => {
             }
         }
 
-        await fs.writeFile(file, markdown);
-        console.log(`Finished updating ${file}`);
+        if (updated) {
+            await fs.writeFile(file, markdown);
+            console.log(`Finished updating ${file}`);
+        } else {
+            console.log(`No missing descriptions to update in ${file}`);
+        }
     }
 };
 

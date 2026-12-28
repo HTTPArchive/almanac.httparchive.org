@@ -1,5 +1,7 @@
 #!/bin/bash
 
+set -euo pipefail
+
 LIGHTHOUSE_CONFIG_FILE="../.github/lighthouse/lighthouse-config-dev.json"
 LIGHTHOUSE_PROD_CONFIG_FILE="../.github/lighthouse/lighthouse-config-prod.json"
 
@@ -15,7 +17,7 @@ If a commit is given then only URLs changes are tested otherwise all.
 EOH
 }
 
-OPTIND=1 # Reseting is good practive
+OPTIND=1 # Resetting is good practice
 production=0
 while getopts "h?p" opt; do
     case "$opt" in
@@ -31,9 +33,11 @@ shift "$((OPTIND-1))" # Discard the options and sentinel --
 
 # This script must be run from src directory
 if [ -d "src" ]; then
-  cd src || exit
+  cd src
 fi
 
+RUN_TYPE="${RUN_TYPE:-}"
+COMMIT_SHA="${COMMIT_SHA:-}"
 LIGHTHOUSE_URLS=""
 
 # Set some URLs that should always be checked on pull requests
@@ -59,43 +63,39 @@ if [ "${production}" == "1" ]; then
     # Get the production URLs from the production sitemap (except PDFs and Stories)
     LIGHTHOUSE_URLS=$(curl -s https://almanac.httparchive.org/sitemap.xml | grep "<loc" | grep -v "/static/" | grep -v stories | sed 's/ *<loc>//g' | sed 's/<\/loc>//g' | sed 's/$/?nowebmentions/g' )
 
-    # Temporarily remove chapters failing in Lighthouse - TODO Try removing this on next Lighthouse upgrade
-    #LIGHTHOUSE_URLS=$(echo "${LIGHTHOUSE_URLS}" | grep -v "/en/2021/cdn" | grep -v '/2021/ecommerce')
-
     # Switch to the Production Config file
     LIGHTHOUSE_CONFIG_FILE="${LIGHTHOUSE_PROD_CONFIG_FILE}"
 
-elif [ "${RUN_TYPE}" == "pull_request" ] && [ "${COMMIT_SHA}" != "" ]; then
+elif [ "${RUN_TYPE}" == "pull_request" ] && [ -n "${COMMIT_SHA}" ]; then
 
-    # If this is part of pull request then get list of files as those changed
-    # Uses similar logic to GitHub Super Linter (https://github.com/super-linter/super-linter/blob/master/lib/buildFileList.sh)
-    # First checkout main to get list of differences
-    git pull --quiet
-    git checkout main
-    # Then get the changes
-    CHANGED_FILES=$(git diff --name-only "main...${COMMIT_SHA}" --diff-filter=d content templates | grep -v base.html | grep -v ejs | grep -v base_ | grep -v sitemap | grep -v error.html | grep -v stories | grep -v embed.html | grep -v "/embeds/" )
+    # Diff against origin/main directly without switching branches (works on detached HEAD)
+    CHANGED_FILES=$(git diff --name-only "origin/main...HEAD" --diff-filter=d content astro | grep -Ev '(\.(json|mjs|js|ts|css|scss)$|base_|sitemap|error|stories|/embeds/|/components/|/layouts/|/lib/|/tests/|/i18n/|/public/|/legacy/)' || true)
     echo "Changed files: ${CHANGED_FILES}"
 
-    # Then back to the pull request changes
-    git checkout --progress --force "${COMMIT_SHA}"
-
-    # Transform the files to http://127.0.0.1:8080 URLs
-    LIGHTHOUSE_URLS=$(echo "${CHANGED_FILES}" | sed 's/src\/content/http:\/\/127.0.0.1:8080/g' | sed 's/\.md//g' | sed 's/\/base\//\/en\/2019\//g' | sed 's/src\/templates/http:\/\/127.0.0.1:8080/g' | sed 's/index\.html//g' | sed 's/\.html//g' | sed 's/_/-/g' | sed 's/\/2019\/accessibility-statement/\/accessibility-statement/g' | sed 's/\/2019\/search/\/search/g' | sed -E 's/(http:\/\/.*)$/\1?nowebmentions/g' )
+    if [ -n "${CHANGED_FILES}" ]; then
+      # Transform src/content/ and src/astro/ files to http://127.0.0.1:8080 URLs
+      LIGHTHOUSE_URLS=$(echo "${CHANGED_FILES}" \
+        | sed 's|^src/content/|http://127.0.0.1:8080/|g' \
+        | sed 's|^src/astro/content-pages/|http://127.0.0.1:8080/|g' \
+        | sed 's|^src/astro/pages/|http://127.0.0.1:8080/|g' \
+        | sed 's|\.md$||g' \
+        | sed 's|\.astro$||g' \
+        | sed 's|/index$||g' \
+        | sed 's|_|-|g' \
+        | grep -v '\[' \
+        | grep -E '^http://127\.0\.0\.1:8080/' \
+        | sed -E 's|^(http://.*)$|\1?nowebmentions|g' || true)
+    fi
     echo "URLs to test: ${LIGHTHOUSE_URLS}"
 
-    # Temporarily remove chapters failing in Lighthouse - TODO Try removing this on next Lighthouse upgrade
-    # LIGHTHOUSE_URLS=$(echo "${LIGHTHOUSE_URLS}" | grep -v "/en/2021/cdn" | grep -v '/2021/ecommerce')
-
     # Add base URLs and strip out newlines
-    LIGHTHOUSE_URLS=$(echo -e "${LIGHTHOUSE_URLS}\n${BASE_URLS}" | sort -u | sed '/^$/d')
+    LIGHTHOUSE_URLS=$(printf '%s\n%s\n' "${LIGHTHOUSE_URLS}" "${BASE_URLS}" | sort -u | sed '/^$/d')
 
 else
 
-    # Else test every URL (except PDFs and Stories) in the sitemap
-    LIGHTHOUSE_URLS=$(grep loc templates/sitemap.xml | grep -v "/static/" | grep -v stories | sed 's/ *<loc>//g' | sed 's/<\/loc>//g' | sed 's/https:\/\/almanac.httparchive.org/http:\/\/127.0.0.1:8080/g' | sed 's/$/?nowebmentions/g' )
+    # Else test every URL (except PDFs and Stories) in the built sitemap
+    LIGHTHOUSE_URLS=$(grep "<loc" dist/sitemap.xml | grep -v "/static/" | grep -v stories | sed 's/ *<loc>//g' | sed 's/<\/loc>//g' | sed 's/https:\/\/almanac.httparchive.org/http:\/\/127.0.0.1:8080/g' | sed 's/$/?nowebmentions/g' )
 
-    # Temporarily remove chapters failing in Lighthouse - TODO Try removing this on next Lighthouse upgrade
-    #LIGHTHOUSE_URLS=$(echo "${LIGHTHOUSE_URLS}" | grep -v "/en/2021/cdn" | grep -v '/2021/ecommerce')
 fi
 
 echo "URLS to check:"
