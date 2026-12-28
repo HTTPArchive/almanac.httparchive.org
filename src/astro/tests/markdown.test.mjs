@@ -465,6 +465,10 @@ authors: [alice]
     assert.ok(!fnOnly.includes('<span class="fn">https://x.com/foo</span>'));
 
     assert.equal(renderSimpleMarkdown('Hello **world** & friends'), 'Hello <strong>world</strong> & friends');
+    assert.equal(
+      renderSimpleMarkdown('Blog at <a hreflang="en" href="https://houssein.me/">https://houssein.me/</a> and <a hreflang="en" href="https://www.tunetheweb.com">www.tunetheweb.com</a>.'),
+      'Blog at <a hreflang="en" href="https://houssein.me/">https://houssein.me/</a> and <a hreflang="en" href="https://www.tunetheweb.com">www.tunetheweb.com</a>.'
+    );
     assert.ok(parseFrontmatter('---\ntitle: Hi\n---\nBody').rawMetadata.title === 'Hi');
   });
 });
