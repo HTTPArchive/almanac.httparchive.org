@@ -1,0 +1,58 @@
+######################################
+## Custom Web Almanac GitHub action ##
+######################################
+#
+# Phase 2 placeholder: deploys the static Astro build to a dedicated Firebase Hosting
+# site inside the `httparchive` GCP project (separate from the default `httparchive.org` site).
+#
+# Before enabling `push` on `main`:
+#   1. Add `firebase.json` (with `"site": "almanac-httparchive"`) and `.firebaserc`.
+#   2. Add the `GCP_SA_KEY` repository secret (Firebase Hosting Admin on `httparchive`).
+#
+name: Deploy to Production (Firebase Hosting)
+
+on:
+  workflow_dispatch:
+  # Phase 2 cutover: uncomment once the Hosting site, firebase.json, and GCP_SA_KEY are ready.
+  # push:
+  #   branches:
+  #     - main
+
+permissions:
+  checks: write
+  contents: read
+
+env:
+  FIREBASE_HOSTING_SITE: 'almanac-httparchive'
+
+jobs:
+  deploy:
+    name: Build and Deploy to Firebase Hosting (Production)
+    runs-on: ubuntu-latest
+    if: github.repository == 'HTTPArchive/almanac.httparchive.org'
+    steps:
+      - name: Checkout branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Setup Node.js for use with actions
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '26'
+          cache: 'npm'
+          cache-dependency-path: src/package-lock.json
+
+      - name: Install dependencies
+        working-directory: src
+        run: npm ci
+
+      - name: Build website
+        working-directory: src
+        run: npm run build
+
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3
+        with:
+          credentials_json: '${{ secrets.GCP_SA_KEY }}'
+
+      - name: Deploy to Firebase Hosting (Live)
+        run: npx -y firebase-tools@latest deploy --only "hosting:${FIREBASE_HOSTING_SITE}" --project httparchive --non-interactive

@@ -1,0 +1,228 @@
+{
+  "hosting": {
+    "site": "almanac-httparchive",
+    "public": "src/dist",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "!**/.well-known/**",
+      "**/node_modules/**"
+    ],
+    "cleanUrls": true,
+    "headers": [
+      {
+        "source": "**",
+        "headers": [
+          {
+            "key": "Content-Security-Policy",
+            "value": "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' *.google-analytics.com www.googletagmanager.com 'unsafe-inline' 'wasm-unsafe-eval'; font-src 'self'; connect-src 'self' webmention.io discuss.httparchive.org *.google-analytics.com www.googletagmanager.com; img-src 'self' https: data:; frame-src 'self' docs.google.com www.youtube.com www.googletagmanager.com; object-src 'self'; base-uri 'none'"
+          },
+          {
+            "key": "Strict-Transport-Security",
+            "value": "max-age=31556926; includeSubDomains"
+          },
+          {
+            "key": "X-Content-Type-Options",
+            "value": "nosniff"
+          },
+          {
+            "key": "X-Frame-Options",
+            "value": "SAMEORIGIN"
+          },
+          {
+            "key": "Permissions-Policy",
+            "value": "camera=(), geolocation=(), magnetometer=(), microphone=(), payment=(), usb=()"
+          },
+          {
+            "key": "Referrer-Policy",
+            "value": "strict-origin-when-cross-origin"
+          },
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=600"
+          }
+        ]
+      },
+      {
+        "source": "/en/2020/stories/**",
+        "headers": [
+          {
+            "key": "Content-Security-Policy",
+            "value": "default-src 'self'; style-src 'self' 'unsafe-inline' fonts.googleapis.com; script-src 'self' cdn.ampproject.org *.google-analytics.com www.googletagmanager.com; font-src 'self' fonts.gstatic.com; connect-src 'self' discuss.httparchive.org *.google-analytics.com www.googletagmanager.com cdn.ampproject.org; img-src 'self' https: data:; frame-src 'self' docs.google.com www.youtube.com www.googletagmanager.com; frame-ancestors *; object-src 'none'; base-uri 'none'"
+          }
+        ]
+      },
+      {
+        "source": "/en/2022/embeds/**",
+        "headers": [
+          {
+            "key": "Content-Security-Policy",
+            "value": "default-src 'self'; style-src 'self' 'unsafe-inline' www.gstatic.com; script-src 'self' www.gstatic.com *.google-analytics.com www.googletagmanager.com 'unsafe-inline'; font-src 'self'; connect-src 'self' webmention.io discuss.httparchive.org *.google-analytics.com www.googletagmanager.com; img-src 'self' https: data:; frame-src 'self' docs.google.com www.youtube.com www.googletagmanager.com; object-src 'self'; base-uri 'none'"
+          }
+        ]
+      },
+      {
+        "source": "/**/*.xml",
+        "headers": [
+          {
+            "key": "Content-Security-Policy",
+            "value": "default-src 'self'; script-src 'self'; style-src 'unsafe-inline'; img-src 'self' data:"
+          }
+        ]
+      },
+      {
+        "source": "/static/**",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=10800"
+          }
+        ]
+      },
+      {
+        "source": "/pagefind/**",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=10800"
+          }
+        ]
+      },
+      {
+        "source": "/static/fonts/**",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=31536000, immutable"
+          }
+        ]
+      },
+      {
+        "source": "/_astro/**",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=31536000, immutable"
+          }
+        ]
+      }
+    ],
+    "redirects": [
+      {
+        "source": "/",
+        "destination": "/en/2025/",
+        "type": 302
+      },
+      {
+        "source": "/static/pdfs/:pdf",
+        "destination": "https://cdn.httparchive.org/v1/static/almanac/ebooks/:pdf",
+        "type": 301
+      },
+      {
+        "source": "/static/images/:year/:chapter/favicon.ico",
+        "destination": "/static/images/favicon.ico",
+        "type": 301
+      },
+      {
+        "regex": "^/static/images/20(\\d{2})/http2/(.+)$",
+        "destination": "/static/images/20$1/http/$2",
+        "type": 301
+      },
+      {
+        "regex": "^/static/images/2019/(privacy|jamstack|capabilities)/(.+)$",
+        "destination": "/static/images/2020/$1/$2",
+        "type": 301
+      },
+      {
+        "regex": "^/static/css/2019\\.css.*$",
+        "destination": "/static/css/almanac.css",
+        "type": 301
+      },
+      {
+        "regex": "^/apple-touch[^/]*/?$",
+        "destination": "/static/images/apple-touch-icon.png",
+        "type": 301
+      },
+      {
+        "regex": "^/(zh|zh-hans|zh-chs|zh-cn|ZH|ZH-HANS|ZH-CHS|ZH-CN)/?$",
+        "destination": "/zh-CN/",
+        "type": 302
+      },
+      {
+        "regex": "^/(zh-hant|zh-cht|zh-tw|ZH-HANT|ZH-CHT|ZH-TW)/?$",
+        "destination": "/zh-TW/",
+        "type": 302
+      },
+      {
+        "regex": "^/(de|en|es|fr|hi|it|ja|nl|pl|pt|ru|tr|uk|zh-CN|zh-TW)/?$",
+        "destination": "/$1/2025/",
+        "type": 302
+      },
+      {
+        "source": "/:lang/:year/search",
+        "destination": "/:lang/search",
+        "type": 301
+      },
+      {
+        "source": "/:lang/:year/http-2",
+        "destination": "/:lang/:year/http",
+        "type": 302
+      },
+      {
+        "source": "/:lang/:year/http2",
+        "destination": "/:lang/:year/http",
+        "type": 302
+      },
+      {
+        "source": "/:lang/:year/http3",
+        "destination": "/:lang/:year/http",
+        "type": 302
+      },
+      {
+        "source": "/:lang/:year/html",
+        "destination": "/:lang/:year/markup",
+        "type": 302
+      },
+      {
+        "source": "/:lang/:year/interop",
+        "destination": "/:lang/:year/interoperability",
+        "type": 302
+      },
+      {
+        "source": "/:lang/:year/js",
+        "destination": "/:lang/:year/javascript",
+        "type": 302
+      },
+      {
+        "source": "/:lang/:year/mobileweb",
+        "destination": "/:lang/:year/mobile-web",
+        "type": 302
+      },
+      {
+        "source": "/:lang/:year/pageweight",
+        "destination": "/:lang/:year/page-weight",
+        "type": 302
+      },
+      {
+        "source": "/:lang/:year/resourcehints",
+        "destination": "/:lang/:year/resource-hints",
+        "type": 302
+      },
+      {
+        "source": "/:lang/:year/thirdparties",
+        "destination": "/:lang/:year/third-parties",
+        "type": 302
+      },
+      {
+        "source": "/:lang/:year/third-party",
+        "destination": "/:lang/:year/third-parties",
+        "type": 302
+      }
+    ]
+  },
+  "emulators": {
+    "hosting": {
+      "port": 8080
+    }
+  }
+}
