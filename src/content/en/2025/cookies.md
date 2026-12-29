@@ -135,7 +135,7 @@ On both desktop and mobile devices, roughly 40% of cookies are first-party and a
 {{ figure_markup(
   image="first-and-third-party-prevalence.png-by-rank-mobile.png",
   caption="First- and third-party prevalence of cookies by rank on mobile clients.",
-  description="Bar chart showing the prevalence of first- and third-party cookies on mobile clients according to the popularity of the website. We see that more popular websites set significantly more third-party cookies. For the top 1k most popular websites on desktop clients, 78% of cookies set are third-party, while for the top 1M websites, 60% of cookies are third-party.",
+  description="Bar chart showing the prevalence of first- and third-party cookies on mobile clients according to the popularity of the website. We see that more popular websites set significantly more third-party cookies. For the top 1k most popular websites on mobile clients, 78% of cookies set are third-party, while for the top 1M websites, 60% of cookies are third-party.",
   chart_url="https://docs.google.com/spreadsheets/d/e/2PACX-1vSzdHAn-vwJ-Z05NYWZrImgKaX0q5D-jgWay8FD9lMDj2jr3cEjozE083JOSi6cZZX37vVD2TjEKw28/pubchart?oid=76250674&format=interactive",
   sheets_gid="1982273020",
   sql_file="prevalence_type_attributes_per_rank.sql"
@@ -173,7 +173,7 @@ The data showcases the different [cookie attributes](https://developer.mozilla.o
 On [compatible browsers](https://developer.mozilla.org/docs/Web/Privacy/Privacy_sandbox/Partitioned_cookies#browser_compatibility), partitioned cookies prevent third-party cookies to be used for cross-site tracking by placing them into a storage partitioned per top-level site.
 
 {{ figure_markup(
-  caption="Percent of `Partition` cookies on mobile pages.",
+  caption="Percent of `Partitioned` cookies on mobile pages.",
   content="8.6%",
   classes="big-number",
   sheets_gid="1982273020",
@@ -211,7 +211,7 @@ So, in the past year YouTube appears to have altered how these cookies were set 
 
 In 2025, we continue to observe that 1% of first-party cookies are set as partitioned; this might be a bit surprising as the CHIPS proposal is mainly about partitioning third-party cookies, and even if it mentions a <a hreflang="en" href="https://github.com/privacycg/CHIPS?tab=readme-ov-file#first-party-chips">specific uncommon case</a> for partitioned first-party cookies, the <a hreflang="en" href="https://github.com/privacycg/CHIPS/issues/51">behavior requirement</a> appears unclear in first-party context. One reason could be that some cookies are always set the same way—that is, the web server setting them is not distinguishing whether it is currently first-party or third-party.
 
-In 2025, more than 90% of these first-party partitioned cookies are Cloudflare's `cf_clearance` cookie related to bot detection. Comparing to [2024's analysis](/2024/cookies#fig-8), we remark that the first-party partitioned cookie `receive-cookie-deprecation`, set by domains participating in Privacy Sandbox APIs tests, is not as popular anymore. Perhaps, this observation can be explained by a pause or reduction of adoption of these APIs due to Google's corresponding announcements in this past year.
+In 2025, more than 90% of these first-party partitioned cookies are Cloudflare's `cf_clearance` cookie related to bot detection. Comparing to [2024's analysis](../2024/cookies#fig-8), we remark that the first-party partitioned cookie `receive-cookie-deprecation`, set by domains participating in Privacy Sandbox APIs tests, is not as popular anymore. Perhaps, this observation can be explained by a pause or reduction of adoption of these APIs due to Google's corresponding announcements in this past year.
 
 ### Session
 
@@ -611,7 +611,7 @@ We can chart the cumulative distribution function (cdf) of the size of all the c
 {{ figure_markup(
   image="size-cookies-cdf-desktop-mobile.png",
   caption="Size of cookies per website (cdf) for desktop and mobile pages.",
-  description="The graph shows the cumulative distribution function for the number of cookies set on desktop and mobile pages. We see a very similar distribution for cookies sizes for both desktop and mobile clients.",
+  description="The graph shows the cumulative distribution function for the size of cookies set on desktop and mobile pages. We see a very similar distribution for cookies sizes for both desktop and mobile clients.",
   chart_url="https://docs.google.com/spreadsheets/d/e/2PACX-1vSzdHAn-vwJ-Z05NYWZrImgKaX0q5D-jgWay8FD9lMDj2jr3cEjozE083JOSi6cZZX37vVD2TjEKw28/pubchart?oid=1496593333&format=interactive",
   sheets_gid="1499552173",
   sql_file = 'size_cookies_cdf.sql'
