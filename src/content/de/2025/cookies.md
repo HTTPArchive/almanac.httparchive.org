@@ -2,12 +2,12 @@
 #See https://github.com/HTTPArchive/almanac.httparchive.org/wiki/Authors'-Guide#metadata-to-add-at-the-top-of-your-chapters
 title: Cookies
 description: Kapitel über Cookies im Web Almanac 2025, das die Verbreitung und Struktur von Cookies im Web behandelt.
-hero_alt: Heldenbild von Web-Almanac-Charakteren, die einen großen Cookie tragen, während Krümel von einer anderen Figur herumgeworfen werden. Eine weitere Web-Almanac-Figur folgt der Cookie-Spur mit Detektivhut und Lupe.
+hero_alt: Titelbild von Web-Almanac-Charakteren, die einen großen Cookie tragen, während Krümel von einer anderen Figur herumgeworfen werden. Eine weitere Web-Almanac-Figur folgt der Cookie-Spur mit Detektivhut und Lupe.
 authors: [yohhaan]
 reviewers: [JannisBush, martinakraus]
 analysts: [ChrisBeeti]
 editors: [bsmth, tunetheweb]
-translators: [mika943]
+translators: [mika943, IVI-I]
 results: https://docs.google.com/spreadsheets/d/1ZirsnaXgbOMzBmt0X2eMMu3rVJvWCtQgE7pNG7fKcvc/edit
 yohhaan_bio: Yohan Beugin ist Doktorand am Department of Computer Sciences der University of Wisconsin–Madison, wo er Mitglied der Security and Privacy Research Group ist und von Prof. Patrick McDaniel betreut wird. Er interessiert sich für den Aufbau sichererer, datenschutzfreundlicherer und vertrauenswürdigerer Systeme. Sein aktueller Forschungsschwerpunkt liegt bisher auf Tracking und Datenschutz in der Online-Werbung sowie der Sicherheit von Open-Source-Software.
 featured_quote: Insgesamt bleiben Cookies eine grundlegende Komponente des Webs, die weiterhin Datenschutz- und Sicherheitsrisiken für Nutzer darstellt. Sowohl First- als auch Third-Party-Cookies werden zum Tracking verwendet, und während mehrere Webbrowser (Brave, Safari, Firefox usw.) Third-Party-Cookies eingestellt oder eingeschränkt haben, hat Google 2025 entschieden, diese in Chrome weiterhin zu unterstützen und die meisten seiner Privacy-Sandbox-Vorschläge einzustellen.
@@ -40,7 +40,7 @@ Wenn ein Nutzer eine Website besucht, interagiert er mit einem Webserver, der de
 
 Cookies werden von einem Webserver gesetzt und können von zwei Arten sein: _First-Party_- und _Third-Party_-Cookies. First-Party-Cookies werden von derselben Domain gesetzt wie die Website, die der Nutzer besucht, während Third-Party-Cookies von einer anderen Domain gesetzt werden.
 
-Third-Party-Cookies können von einem Drittanbieter stammen oder von einer anderen Website oder einem anderen Dienst, der zur selben „First Party" wie die übergeordnete Website gehört. _Third-Party-Cookies_ sind eigentlich _Cross-Site-Cookies_.
+Third-Party-Cookies können von einem Drittanbieter stammen oder von einer anderen Website oder einem anderen Dienst, der zur selben „First Party“ wie die übergeordnete Website gehört. _Third-Party-Cookies_ sind eigentlich _Cross-Site-Cookies_.
 
 Stellen wir uns zum Beispiel vor, dass der Inhaber der Domain `example.com` auch `example.net` besitzt und dass folgende Cookies für einen Nutzer gesetzt werden, der `https://www.example.com` besucht:
 
@@ -83,7 +83,7 @@ Stellen wir uns zum Beispiel vor, dass der Inhaber der Domain `example.com` auch
         <td>`cookie_e`</td>
         <td>`login.example.net`</td>
         <td>Third-Party</td>
-        <td>Andere Domain als die besuchte Website, auch wenn sie in diesem Beispiel demselben Inhaber gehört (Cross-Site-Cookie derselben „First Party" wie die übergeordnete Website)</td>
+        <td>Andere Domain als die besuchte Website, auch wenn sie in diesem Beispiel demselben Inhaber gehört (Cross-Site-Cookie derselben „First Party“ wie die übergeordnete Website)</td>
       </tr>
     </tbody>
   </table>
@@ -109,7 +109,7 @@ Cookies sind zwar grundlegend für das Funktionieren des Webs, bergen jedoch Dat
 {{ figure_markup(
   image="first-and-third-party-prevalence.png",
   caption="Verbreitung von First- und Third-Party-Cookies.",
-  description="Balkendiagramm, das die Verbreitung von First- und Third-Party-Cookies auf Desktop- und Mobilgeräten zeigt. Desktop: 41 % First-Party und 59 % Third-Party Cookies. Mobil: 40 % First-Party und 60 % Third-Party.",
+  description="Balkendiagramm, das die Verbreitung von First- und Third-Party-Cookies auf Desktop- und Mobilgeräten zeigt. Desktop: 41 % First-Party- und 59 % Third-Party-Cookies. Mobil: 40 % First-Party und 60 % Third-Party.",
   chart_url="https://docs.google.com/spreadsheets/d/e/2PACX-1vSzdHAn-vwJ-Z05NYWZrImgKaX0q5D-jgWay8FD9lMDj2jr3cEjozE083JOSi6cZZX37vVD2TjEKw28/pubchart?oid=133146154&format=interactive",
   sheets_gid="1982273020",
   sql_file="prevalence_type_attributes_per_rank.sql"
@@ -135,7 +135,7 @@ Sowohl auf Desktop- als auch auf Mobilgeräten sind etwa 40 % der Cookies First-
 {{ figure_markup(
   image="first-and-third-party-prevalence.png-by-rank-mobile.png",
   caption="Verbreitung von First- und Third-Party-Cookies nach Rang auf Mobilgeräten.",
-  description="Balkendiagramm, das die Verbreitung von First- und Third-Party-Cookies auf Mobilgeräten in Abhängigkeit von der Beliebtheit der Website zeigt. Wir sehen, dass beliebtere Websites deutlich mehr Third-Party-Cookies setzen. Bei den Top-1.000 beliebtesten Websites auf Desktop-Geräten sind 78 % der gesetzten Cookies Third-Party, während es bei den Top-1M-Websites 60 % sind.",
+  description="Balkendiagramm, das die Verbreitung von First- und Third-Party-Cookies auf Mobilgeräten in Abhängigkeit von der Beliebtheit der Website zeigt. Wir sehen, dass beliebtere Websites deutlich mehr Third-Party-Cookies setzen. Bei den Top-1.000 beliebtesten Websites auf Mobilgeräten sind 78 % der gesetzten Cookies Third-Party, während es bei den Top-1M-Websites 60 % sind.",
   chart_url="https://docs.google.com/spreadsheets/d/e/2PACX-1vSzdHAn-vwJ-Z05NYWZrImgKaX0q5D-jgWay8FD9lMDj2jr3cEjozE083JOSi6cZZX37vVD2TjEKw28/pubchart?oid=76250674&format=interactive",
   sheets_gid="1982273020",
   sql_file="prevalence_type_attributes_per_rank.sql"
@@ -173,8 +173,8 @@ Die Daten zeigen die unterschiedlichen [Cookie-Attribute](https://developer.mozi
 Auf [kompatiblen Browsern](https://developer.mozilla.org/docs/Web/Privacy/Privacy_sandbox/Partitioned_cookies#browser_compatibility) verhindern partitionierte Cookies, dass Third-Party-Cookies für Cross-Site-Tracking verwendet werden, indem sie in einem nach übergeordneter Website partitionierten Speicher abgelegt werden.
 
 {{ figure_markup(
-  caption="Prozentsatz der `Partition`-Cookies auf mobilen Seiten.",
-  content="8.6%",
+  caption="Prozentsatz der `Partitioned`-Cookies auf mobilen Seiten.",
+  content="8,6%",
   classes="big-number",
   sheets_gid="1982273020",
   sql_file="prevalence_attributes_per_type.sql"
@@ -197,12 +197,12 @@ Das vorherige Diagramm zeigt die 10 häufigsten partitionierten Cookies (Name un
 
 Interessanterweise sind die Cookies, die 2024 noch recht verbreitet waren (auf etwa 9 % der Websites mit partitionierten Cookies), nicht mehr vorhanden; zwei dieser Cookies wurden von YouTube gesetzt, und ein weiteres war das Cookie `receive-cookie-deprecation`, das von Domains gesetzt wurde, die an der [Testphase](https://developers.google.com/privacy-sandbox/private-advertising/setup/web/chrome-facilitated-testing) der Privacy Sandbox von Chrome teilnahmen. Stattdessen macht Cloudflares Cookie `cf_clearance` die gesamten Top 10 der häufigsten partitionierten Third-Party-Cookies im Jahr 2025 aus.
 
-Es scheint also, dass YouTube im vergangenen Jahr verändert hat, wie diese Cookies auf `youtube.com` und auf in andere Websites eingebetteten Video-iFrames gesetzt werden. Mögliche Gründe, die diese Änderungen erklären könnten, sind: fehlerhafte Konfiguration, A/B-Tests und wahrscheinlicher Infrastruktur- oder Richtlinienänderungen infolge von Googles Ankündigungen zur Pausierung und anschließenden Einstellung der Privacy-Sandbox-APIs, obwohl die Unterstützung für partitionierte Cookies (CHIPS-Vorschlag) weiterhin fortbesteht.
+Es scheint also, dass YouTube im vergangenen Jahr verändert hat, wie diese Cookies auf `youtube.com` und auf in andere Websites eingebetteten Video-iFrames gesetzt werden. Mögliche Gründe, die diese Änderungen erklären könnten, sind: fehlerhafte Konfiguration, A/B-Tests sowie wahrscheinliche Infrastruktur- oder Richtlinienänderungen infolge von Googles Ankündigungen zur Pausierung und anschließenden Einstellung der Privacy-Sandbox-APIs, obwohl die Unterstützung für partitionierte Cookies (CHIPS-Vorschlag) weiterhin fortbesteht.
 
 {{ figure_markup(
   image="top-first-party-CHIPS.png",
   caption="Top partitionierte Cookies (CHIPS) im First-Party-Kontext.",
-  description="Ein Diagramm, das die Top-First-Party-partitionierten-Cookies zeigt. Das häufigste Cookie `cf_clearance` wird von Cloudflare auf etwa 92 % der Seiten mit partitionierten Cookies gesetzt und steht im Zusammenhang mit Bot-Erkennung.",
+  description="Ein Diagramm, das die häufigsten partitionierten First-Party-Cookies zeigt. Das häufigste Cookie `cf_clearance` wird von Cloudflare auf etwa 92 % der Seiten mit partitionierten Cookies gesetzt und steht im Zusammenhang mit Bot-Erkennung.",
   chart_url="https://docs.google.com/spreadsheets/d/e/2PACX-1vSzdHAn-vwJ-Z05NYWZrImgKaX0q5D-jgWay8FD9lMDj2jr3cEjozE083JOSi6cZZX37vVD2TjEKw28/pubchart?oid=1232746047&format=interactive",
   sheets_gid="581303793",
   sql_file="CHIPS_top_20_first_party_cookies.sql"
@@ -211,7 +211,7 @@ Es scheint also, dass YouTube im vergangenen Jahr verändert hat, wie diese Cook
 
 Im Jahr 2025 beobachten wir weiterhin, dass 1 % der First-Party-Cookies als partitioniert gesetzt werden; das mag etwas überraschend sein, da sich der CHIPS-Vorschlag hauptsächlich auf die Partitionierung von Third-Party-Cookies bezieht, und selbst wenn er einen <a hreflang="en" href="https://github.com/privacycg/CHIPS?tab=readme-ov-file#first-party-chips">speziellen, ungewöhnlichen Fall</a> für partitionierte First-Party-Cookies erwähnt, erscheint die <a hreflang="en" href="https://github.com/privacycg/CHIPS/issues/51">Verhaltensanforderung</a> im First-Party-Kontext unklar. Ein Grund könnte sein, dass manche Cookies immer auf dieselbe Weise gesetzt werden – das heißt, der Webserver, der sie setzt, unterscheidet nicht, ob es sich aktuell um First-Party oder Third-Party handelt.
 
-Im Jahr 2025 sind mehr als 90 % dieser First-Party-partitionierten Cookies das Cookie `cf_clearance` von Cloudflare, das mit Bot-Erkennung in Zusammenhang steht. Im Vergleich zur [Analyse von 2024](/2024/cookies#fig-8) stellen wir fest, dass das First-Party-partitionierte Cookie `receive-cookie-deprecation`, gesetzt von Domains, die an Tests der Privacy-Sandbox-APIs teilnahmen, nicht mehr so verbreitet ist. Möglicherweise lässt sich diese Beobachtung durch eine Pause oder eine verringerte Verbreitung dieser APIs erklären, bedingt durch Googles entsprechende Ankündigungen im vergangenen Jahr.
+Im Jahr 2025 sind mehr als 90 % dieser First-Party-partitionierten Cookies das Cookie `cf_clearance` von Cloudflare, das mit Bot-Erkennung in Zusammenhang steht. Im Vergleich zur [Analyse von 2024](../2024/cookies#fig-8) stellen wir fest, dass das First-Party-partitionierte Cookie `receive-cookie-deprecation`, gesetzt von Domains, die an Tests der Privacy-Sandbox-APIs teilnahmen, nicht mehr so verbreitet ist. Möglicherweise lässt sich diese Beobachtung durch eine Pause oder eine verringerte Verbreitung dieser APIs erklären, bedingt durch Googles entsprechende Ankündigungen im vergangenen Jahr.
 
 ### Session
 
@@ -239,7 +239,7 @@ Das Attribut [`SameSite`](https://developer.mozilla.org/docs/Web/HTTP/Cookies#co
 Um mehr über das `SameSite`-Attribut zu erfahren, siehe folgende Referenzen:
 
 - [`SameSite`-Cookies erklärt](https://web.dev/articles/samesite-cookies-explained)
-- ["Same-Site" und "Same-Origin"](https://web.dev/articles/same-site-same-origin)
+- [„Same-Site“ und „Same-Origin“](https://web.dev/articles/same-site-same-origin)
 - [Was sind die Bestandteile einer URL?](https://web.dev/articles/url-parts)
 
 {{ figure_markup(
@@ -602,7 +602,7 @@ Die Tabellen zeigen weitere Statistiken zur Anzahl der pro Website beobachteten 
   <figcaption>{{ figure_link(caption="Statistiken zur Größe der gesetzten Cookies auf den Top-1-Million-Mobile-Seiten.", sheets_gid="1499552173", sql_file="size_cookies_quantiles.sql") }}</figcaption>
 </figure>
 
-Wir stellen fest, dass die mittlere Größe aller beobachteten Cookies 40 Byte beträgt, mit einem Maximum von 4 KB, was den in <a hreflang="en" href="https://datatracker.ietf.org/doc/html/rfc6265#section-6.1">RFC 6265</a> definierten Grenzwerten entspricht.
+Wir stellen fest, dass die mediane Größe aller beobachteten Cookies 40 Byte beträgt, mit einem Maximum von 4 KB, was den in <a hreflang="en" href="https://datatracker.ietf.org/doc/html/rfc6265#section-6.1">RFC 6265</a> definierten Grenzwerten entspricht.
 
 Ähnlich wie im [Vorjahr](../2024/cookies#size-of-cookies) beobachten wir einige Cookies mit einer Größe von nur einem Byte; diese werden wahrscheinlich versehentlich durch leere `Set-Cookie`-Header gesetzt.
 
@@ -611,7 +611,7 @@ Wir können die kumulative Verteilungsfunktion (CDF) der Größe aller auf den T
 {{ figure_markup(
   image="size-cookies-cdf-desktop-mobile.png",
   caption="Größe der Cookies pro Website (CDF) für Desktop- und mobile Seiten.",
-  description="Die Grafik zeigt die kumulative Verteilungsfunktion für die Anzahl der auf Desktop- und mobilen Seiten gesetzten Cookies. Wir sehen eine sehr ähnliche Verteilung der Cookie-Größen sowohl für Desktop- als auch für Mobilgeräte.",
+  description="Die Grafik zeigt die kumulative Verteilungsfunktion für die Größe der auf Desktop- und mobilen Seiten gesetzten Cookies. Wir sehen eine sehr ähnliche Verteilung der Cookie-Größen sowohl für Desktop- als auch für Mobilgeräte.",
   chart_url="https://docs.google.com/spreadsheets/d/e/2PACX-1vSzdHAn-vwJ-Z05NYWZrImgKaX0q5D-jgWay8FD9lMDj2jr3cEjozE083JOSi6cZZX37vVD2TjEKw28/pubchart?oid=1496593333&format=interactive",
   sheets_gid="1499552173",
   sql_file = 'size_cookies_cdf.sql'
@@ -736,7 +736,7 @@ Wir können die kumulative Verteilungsfunktion (CDF) der Größe aller auf den T
   <figcaption>{{ figure_link(caption="Statistiken zum Alter der gesetzten Cookies auf den Top-1-Million-Mobile-Seiten.", sheets_gid="718820729", sql_file="age_expire_cookies_quantiles.sql") }}</figcaption>
 </figure>
 
-Cookies erhalten bei ihrer Erstellung ein Ablaufdatum. Während Session-Cookies sofort nach Ende der Sitzung ablaufen ([siehe vorheriger Abschnitt](#session)), tun die meisten First- und Third-Party-Cookies dies nicht und haben ein mittleres Alter von einem vollen Jahr.
+Cookies erhalten bei ihrer Erstellung ein Ablaufdatum. Während Session-Cookies sofort nach Ende der Sitzung ablaufen ([siehe vorheriger Abschnitt](#session)), tun die meisten First- und Third-Party-Cookies dies nicht und haben ein medianes Alter von einem vollen Jahr.
 
 Je länger Cookies bestehen bleiben, desto länger können sie zur Wiederidentifizierung oder zum Cross-Site-Tracking genutzt werden, weshalb die meisten Tracking-Cookies typischerweise so eingestellt werden, dass sie für längere Zeit im Browser gespeichert bleiben.
 
@@ -748,8 +748,8 @@ Die Beobachtungen aus diesem Kapitel bestätigen [die Schlussfolgerungen aus der
 
 - Eine Mehrheit (60 %) der im Web angetroffenen Cookies sind Third-Party-Cookies, und beliebte Websites haben deutlich mehr Third-Party-Cookies als weniger beliebte Seiten.
 - Die häufigsten Cookies lassen sich mit Werbung, Tracking und Analyse-Anwendungsfällen verknüpfen.
-- Cookies sind tendenziell langlebig, mit einer mittleren durchschnittlichen Lebensdauer von 12 Monaten.
+- Cookies sind tendenziell langlebig, mit einer medianen Lebensdauer von 12 Monaten.
   Kurzlebige Session-Cookies machen nur 19 % der First-Party- und 7 % der Third-Party-Cookies aus.
 - Andere Einschränkungen der Cookie-Funktionen werden sehr wenig bis gar nicht genutzt: Während 10 % der Third-Party-Cookies partitioniert sind (ein leichter Anstieg gegenüber den 6 % im Vorjahr), haben 100 % der Third-Party-Cookies `SameSite=None` gesetzt, was es ihnen ermöglicht, bei Cross-Site-Anfragen gesendet zu werden. Zudem ist die Verbreitung von Cookie-Präfixen praktisch nicht vorhanden.
 
-Schließlich: Während mehrere Webbrowser Third-Party-Cookies aus Datenschutzgründen [eingestellt oder eingeschränkt](https://developer.mozilla.org/docs/Web/Privacy/Guides/Third-party_cookies#how_do_browsers_handle_third-party_cookies) haben, hat Google entschieden, <a hreflang="en" href="https://privacysandbox.com/news/update-on-plans-for-privacy-sandbox-technologies/">diese in Chrome weiterhin zu unterstützen</a>. Google stellt zudem die meisten Technologien aus seiner Privacy-Sandbox-Initiative ein, die ursprünglich darauf ausgelegt war, _„ein florierendes Web-Ökosystem zu schaffen, das die Nutzer respektiert und standardmäßig privatsphärenfreundlich ist"_. Folglich bleiben Cookies – unabhängig davon, ob Tracker Third-Party-Cookies verwenden oder andere Techniken (First-Party-Syncing, Fingerprinting usw.) entwickeln, um Nutzer online zu verfolgen – eine grundlegende Komponente des Webs, die weiterhin Datenschutz- und Sicherheitsrisiken für Nutzer darstellt.
+Schließlich: Während mehrere Webbrowser Third-Party-Cookies aus Datenschutzgründen [eingestellt oder eingeschränkt](https://developer.mozilla.org/docs/Web/Privacy/Guides/Third-party_cookies#how_do_browsers_handle_third-party_cookies) haben, hat Google entschieden, <a hreflang="en" href="https://privacysandbox.com/news/update-on-plans-for-privacy-sandbox-technologies/">diese in Chrome weiterhin zu unterstützen</a>. Google stellt zudem die meisten Technologien aus seiner Privacy-Sandbox-Initiative ein, die ursprünglich darauf ausgelegt war, _„ein florierendes Web-Ökosystem zu schaffen, das die Nutzer respektiert und standardmäßig privatsphärenfreundlich ist“_. Folglich bleiben Cookies – unabhängig davon, ob Tracker Third-Party-Cookies verwenden oder andere Techniken (First-Party-Syncing, Fingerprinting usw.) entwickeln, um Nutzer online zu verfolgen – eine grundlegende Komponente des Webs, die weiterhin Datenschutz- und Sicherheitsrisiken für Nutzer darstellt.
