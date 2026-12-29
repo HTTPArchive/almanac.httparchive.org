@@ -1,13 +1,13 @@
 ---
 #See https://github.com/HTTPArchive/almanac.httparchive.org/wiki/Authors'-Guide#metadata-to-add-at-the-top-of-your-chapters
-title: Third Parties
-description: Kapitel über Third Parties im Web Almanac 2025, das Daten dazu behandelt, welche Drittanbieter im Web genutzt werden, sowie eine Analyse der Einbindungsketten von Drittanbietern.
-hero_alt: Heldenbild von Web-Almanac-Charakteren, die verschiedene Dinge in eine Webseite einstecken.
+title: Drittanbieter
+description: Kapitel über Drittanbieter im Web Almanac 2025, das Daten dazu behandelt, welche Drittanbieter im Web genutzt werden, sowie eine Analyse der Einbindungsketten von Drittanbietern.
+hero_alt: Titelbild von Web-Almanac-Charakteren, die verschiedene Dinge in eine Webseite einstecken.
 authors: [jazlan01, abubakaraziz]
 reviewers: [tunetheweb]
 analysts: [jazlan01]
 editors: [tunetheweb]
-translators: [mika943]
+translators: [mika943, IVI-I]
 jazlan01_bio: Muhammad Jazlan ist Doktorand im zweiten Jahr der Informatik an der University of California, Davis. Sein Forschungsschwerpunkt liegt auf der Messung, Erkennung und Eindämmung von Tracking im Web.
 abubakaraziz_bio: Muhammad Abu Bakar Aziz ist Doktorand der Informatik an der Northeastern University in Boston. Sein Forschungsschwerpunkt liegt auf Web-Datenschutz. Insbesondere untersucht er empirisch, wie Drittanbieter und Online-Werbetreibende Datenschutzgesetze wie CCPA und DSGVO einhalten.
 results: https://docs.google.com/spreadsheets/d/1FPssodcLgX8iFWFXDrthWVkBCUTl5_IJon2cyaZVudU/edit
@@ -17,7 +17,7 @@ featured_stat_label_1: Seiten mit mindestens einem Drittanbieter
 featured_stat_2: 16
 featured_stat_label_2: Median der Anzahl von Drittanbieter-Domains auf einer Seite
 featured_stat_3: 18%
-featured_stat_label_3: Prozentsatz der Websites, die TCF Standard verwenden
+featured_stat_label_3: Prozentsatz der Websites, die den TCF-Standard verwenden
 doi: 10.5281/zenodo.18246420
 ---
 
@@ -39,7 +39,7 @@ Zunächst legen wir einige Definitionen und Begriffe fest, die in unserer gesamt
 
 ### Sites und Seiten
 
-In diesem Kapitel verwenden wir, wie in den Vorjahren, den Begriff Site, um den registrierbaren Teil einer bestimmten Domain zu bezeichnen, der häufig als *erweiterte Top-Level-Domain plus eins* (eTLD+1) bezeichnet wird. Für die URL `https://www.bar.com/` ist die eTLD+1 zum Beispiel `bar.com`, und für die URL `https://foo.co.uk` ist die eTLD+1 `foo.co.uk`. Mit Seite (oder Webseite) meinen wir eine eindeutige URL oder, genauer gesagt, das Dokument (zum Beispiel HTML oder JavaScript), das sich unter der jeweiligen URL befindet.
+In diesem Kapitel verwenden wir, wie in den Vorjahren, den Begriff Site, um den registrierbaren Teil einer bestimmten Domain zu bezeichnen, der häufig als *effektive Top-Level-Domain plus eins* (eTLD+1) bezeichnet wird. Für die URL `https://www.bar.com/` ist die eTLD+1 zum Beispiel `bar.com`, und für die URL `https://foo.co.uk` ist die eTLD+1 `foo.co.uk`. Mit Seite (oder Webseite) meinen wir eine eindeutige URL oder, genauer gesagt, das Dokument (zum Beispiel HTML oder JavaScript), das sich unter der jeweiligen URL befindet.
 
 ### Was ist ein Drittanbieter?
 
@@ -55,7 +55,7 @@ Außerdem wird es zunehmend üblich, dass Drittanbieter als First Party getarnt 
 
 - **CNAME-Cloaking** beinhaltet die Verwendung eines CNAME-Eintrags, um den Inhalt eines Drittanbieters so erscheinen zu lassen, als käme er von der First-Party-Domain. In dieser Analyse betrachten wir CNAME-getarnte Dienste als First Parties.
 
-- **Server-seitiges Tracking** ist ein aufkommender Trend, bei dem der Website-Inhaber den Tracker als First Party einbindet und alle Anfragen über die First-Party-Domain leitet, wodurch der Tracker als First Party erscheint. Zum Beispiel kann eine Website `www.example.com` server-seitiges Google Tag Manager mit Google Analytics einbinden und die Subdomain `sst.example.com` tarnen, um Anfragen an einen Google-Tag-Manager-Container zu senden. Auf diese Weise stammen Anfragen an Drittanbieter vom Server des Tag-Managers und nicht vom Browser des Nutzers.
+- **Server-seitiges Tracking** ist ein aufkommender Trend, bei dem der Website-Inhaber den Tracker als First Party einbindet und alle Anfragen über die First-Party-Domain leitet, wodurch der Tracker als First Party erscheint. Zum Beispiel kann eine Website `www.example.com` den server-seitigen Google Tag Manager mit Google Analytics einbinden und die Subdomain `sst.example.com` tarnen, um Anfragen an einen Google-Tag-Manager-Container zu senden. Auf diese Weise stammen Anfragen an Drittanbieter vom Server des Tag-Managers und nicht vom Browser des Nutzers.
 
 In unserer Analyse behandeln wir solche Fälle als First-Party-Interaktionen, da die Kommunikation mit dem Drittanbieter Server-zu-Server erfolgt und in den client-seitigen HTTP-Archive-Daten nicht direkt beobachtbar ist. Daher stellen unsere Messungen eine Untergrenze der tatsächlichen Verbreitung von Drittanbietern im Web dar.
 
@@ -105,7 +105,7 @@ Im Vergleich zum [Vorjahr](../2024/third-parties#prevalence) beobachten wir eine
   )
 }}
 
-Im Vergleich zum Vorjahr beobachten wir einen deutlichen Rückgang des Medians der Anzahl von Drittanbieter-Domains über alle Website-Ränge hinweg, mit einem besonders großen Rückgang bei niedrig eingestuften Websites.
+Im Vergleich zum Vorjahr beobachten wir einen deutlichen Rückgang des Medians der Anzahl von Drittanbieter-Domains über alle Website-Ränge hinweg, mit einem besonders großen Rückgang bei den beliebtesten Websites (niedrige CrUX-Ränge).
 
 Dieser Rückgang könnte mehrere Gründe haben. Erstens werden Drittanbieter zunehmend durch `CNAME`-Cloaking und server-seitiges Tracking verschleiert, was ihre Sichtbarkeit in client-seitigen Messungen verringern kann. Zweitens interagieren HTTP-Archive-Crawler nicht mit Webseiten und scrollen die Seite nicht nach unten, was verhindern kann, dass manche Drittanbieter aufgrund von Lazy Loading korrekt geladen werden. Dadurch werden möglicherweise weniger Drittanbieter-Anfragen beobachtet.
 
@@ -121,7 +121,7 @@ Wir beobachten zudem, dass Desktop-Seiten im Allgemeinen mehr Drittanbieter enth
   )
 }}
 
-Niedrig eingestufte Websites laden mehr Drittanbieter-Anfragen. Die Top 1.000 verzeichnen einen Median von 129 Anfragen auf Desktop und 106 auf Mobilgeräten, verglichen mit 83 auf Desktop und 79 auf Mobilgeräten über alle Websites hinweg.
+Beliebtere Websites (niedrige CrUX-Ränge) laden mehr Drittanbieter-Anfragen. Die Top 1.000 verzeichnen einen Median von 129 Anfragen auf Desktop und 106 auf Mobilgeräten, verglichen mit 83 auf Desktop und 79 auf Mobilgeräten über alle Websites hinweg.
 
 Im Jahresvergleich sind Drittanbieter-Anfragen über alle Ränge hinweg gestiegen. Die Top-1.000-Websites zeigen einen Anstieg von 15 Anfragen auf Desktop und 15 auf Mobilgeräten [im Vergleich zu 2024](../2024/third-parties#fig-3), während der breitere Datensatz um fünf Anfragen auf Desktop und fünf auf Mobilgeräten zugenommen hat. Dieser Aufwärtstrend tritt trotz des zuvor beobachteten Rückgangs der Anzahl eindeutiger Drittanbieter-Domains auf, was darauf hindeutet, dass einzelne Drittanbieter mehr Anfragen pro Seite senden.
 
@@ -165,7 +165,7 @@ Die Top-10-Drittanbieter-Domains werden von Google-eigenen Diensten dominiert, d
 
 ## Weitergabe von Einwilligung (Consent) unter Drittanbietern
 
-In diesem Abschnitt untersuchen wir, wie verschiedene Drittanbieter die Nutzereinwilligung im Web übertragen. <a hreflang="en" href="https://petsymposium.org/popets/2024/popets-2024-0120.pdf">Frühere Forschung</a> hat gezeigt, dass Drittanbieter häufig auf branchenübliche Frameworks zurückgreifen, um Einwilligungsinformationen zu übermitteln. In unserer Analyse konzentrieren wir uns hauptsächlich auf die drei Consent-Standards des IAB: das <a hreflang="en" href="https://iabeurope.eu/transparency-consent-framework/">Transparency and Consent Framework (TCF)</a>, das <a hreflang="en" href="https://iabtechlab.com/standards/ccpa/">CCPA Framework</a> und das <a hreflang="en" href="https://iabtechlab.com/gpp/">Global Privacy Protocol (GPP)</a>.
+In diesem Abschnitt untersuchen wir, wie verschiedene Drittanbieter die Nutzereinwilligung im Web übertragen. <a hreflang="en" href="https://petsymposium.org/popets/2024/popets-2024-0120.pdf">Frühere Forschung</a> hat gezeigt, dass Drittanbieter häufig auf branchenübliche Frameworks zurückgreifen, um Einwilligungsinformationen zu übermitteln. In unserer Analyse konzentrieren wir uns hauptsächlich auf die drei Consent-Standards des IAB: das <a hreflang="en" href="https://iabeurope.eu/transparency-consent-framework/">Transparency and Consent Framework (TCF)</a>, das <a hreflang="en" href="https://iabtechlab.com/standards/ccpa/">CCPA Framework</a> und die <a hreflang="en" href="https://iabtechlab.com/gpp/">Global Privacy Platform (GPP)</a>.
 
 Diese Frameworks definieren, wie Einwilligungsinformationen codiert und zwischen Websites und Drittanbietern ausgetauscht werden. Zunächst ermitteln wir, welche Consent-Standards bei den in unserem Datensatz beobachteten Drittanbietern am weitesten verbreitet sind. Um zu bestimmen, welches Framework ein Drittanbieter verwendet, stützen wir uns auf das Vorhandensein bestimmter Parameter in den Anfrage-URLs. Details zu den verschiedenen Standards finden sich unten:
 
@@ -189,7 +189,7 @@ Wir analysieren die Verbreitung von Consent-Signalen über Website-Ränge, Dritt
   )
 }}
 
-Wir stellen fest, dass der TCF-Standard der dominierende Consent-Standard ist, insbesondere bei niedrig eingestuften Websites, wo er 36 % erreicht, verglichen mit 18 % über alle Websites. Diese höhere Verbreitung stimmt mit den strengeren Opt-in-Einwilligungsanforderungen unter der DSGVO überein. Der USP-Standard ist der zweithäufigste, mit einer Verbreitung von 9–17 % über die Ränge hinweg. Dies spiegelt die Nutzung des IAB-CCPA-Consent-Frameworks wider, das als Reaktion auf den CCPA eingeführt wurde. Die GPP-Verbreitung bleibt mit 3–6 % minimal, trotz ihres Ziels, Consent-Frameworks über Rechtsräume hinweg zu vereinheitlichen.
+Wir stellen fest, dass der TCF-Standard der dominierende Consent-Standard ist, insbesondere bei den beliebtesten Websites (niedrige CrUX-Ränge), wo er 36 % erreicht, verglichen mit 18 % über alle Websites. Diese höhere Verbreitung stimmt mit den strengeren Opt-in-Einwilligungsanforderungen unter der DSGVO überein. Der USP-Standard ist der zweithäufigste, mit einer Verbreitung von 9–17 % über die Ränge hinweg. Dies spiegelt die Nutzung des IAB-CCPA-Consent-Frameworks wider, das als Reaktion auf den CCPA eingeführt wurde. Die GPP-Verbreitung bleibt mit 3–6 % minimal, trotz ihres Ziels, Consent-Frameworks über Rechtsräume hinweg zu vereinheitlichen.
 
 ### Verteilung der Consent-Standards über verschiedene Kategorien
 
@@ -217,7 +217,7 @@ Wir beobachten unterschiedliche Präferenzen bei Consent-Standards je nach Dritt
   )
 }}
 
-Unter den am höchsten eingestuften Websites empfängt `pubmatic.com` das höchste Volumen an Consent-Signalen, gefolgt von `adservice.google.com` auf Platz zwei. Die Mehrheit der Domains, die das meiste Consent-Signal-Volumen empfangen, sind Werbe- und Ad-Tech-Anbieter – Ad-Exchanges, DSPs und Ad-Server. Das ergibt intuitiv Sinn, da in vielen Rechtsräumen Drittanbieter aus den Bereichen Werbung und Analytics die Einwilligung der Nutzer einholen müssen, bevor sie Nutzerdaten für Werbung und andere Zwecke verwenden.
+Unter den beliebtesten Websites empfängt `pubmatic.com` das höchste Volumen an Consent-Signalen, gefolgt von `adservice.google.com` auf Platz zwei. Die Mehrheit der Domains, die das meiste Consent-Signal-Volumen empfangen, sind Werbe- und Ad-Tech-Anbieter – Ad-Exchanges, DSPs und Ad-Server. Das ergibt intuitiv Sinn, da in vielen Rechtsräumen Drittanbieter aus den Bereichen Werbung und Analytics die Einwilligung der Nutzer einholen müssen, bevor sie Nutzerdaten für Werbung und andere Zwecke verwenden.
 
 ## Einbindung
 
