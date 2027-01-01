@@ -4,4 +4,4 @@ gunicorn==27.0.1
 pytest==9.2.0
 pytest-watch==4.2.0
 pytest-cov==7.1.0
-sqlfluff==4.5.0
+sqlfluff==4.6.1
